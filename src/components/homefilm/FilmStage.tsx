@@ -866,10 +866,14 @@ export function FilmStage({ profile, onUnsupported }: { profile: FilmProfile; on
       ? Promise.all([
           document.fonts.load('540 40px InterVariable'),
           document.fonts.load('400 12px "JetBrains Mono"'),
-        ]).then(
-          () => undefined,
-          () => undefined,
-        )
+          document.fonts.load('500 12px "JetBrains Mono"'),
+        ])
+          // then anything else the page has started loading meanwhile
+          .then(() => document.fonts.ready)
+          .then(
+            () => undefined,
+            () => undefined,
+          )
       : Promise.resolve()
     // A face that arrives late (slow connection, timeout) re-splits the text.
     const onFontsLoaded = () => {
