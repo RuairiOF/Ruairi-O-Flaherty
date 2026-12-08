@@ -129,6 +129,11 @@
   opacity: 0.62;
 }
 
+/* over the film the picture behind is busier than paper: keep the label firmer */
+.nav.is-clear .nav__time span:first-child {
+  opacity: 0.85;
+}
+
 .nav__menu {
   display: inline-flex;
   align-items: center;
