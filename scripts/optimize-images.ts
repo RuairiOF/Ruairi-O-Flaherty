@@ -4,7 +4,10 @@
  *  - sanitizes filenames (spaces/parens -> dashes) and rewrites references in src/ + index.html
  *  - caps the full-size webp at 2000px on the longest side (q78)
  *  - generates responsive variants `name-w{320,640,960,1440,2000}.webp` (never upscaled)
- *  - emits src/content/image-manifest.json with { width, height, lqip, variants } per public path
+ *  - emits src/content/image-manifest.json: [width, height, average colour] per public path, for
+ *    the images the site's source actually mentions. The page reserves each image's space from
+ *    its size and fills it with its colour until it arrives. Variant widths are derived from the
+ *    width (every one of 320, 640, 960, 1440, 2000 below it exists).
  * Idempotent: variant files are skipped as sources; unchanged full-size files are re-encoded
  * only when they exceed the cap or aren't webp yet.
  */
@@ -26,16 +29,9 @@ const MAX_DIMENSION = 2000
 const QUALITY = 78
 const VARIANT_PATTERN = /-w\d+\.webp$/i
 
-interface ManifestEntry {
-  width: number
-  height: number
-  lqip: string
-  variants: { w: number; src: string }[]
-}
+type ManifestEntry = [width: number, height: number, colour: string]
 
-// Hand-made homepage assets, loaded directly by home.css and work.ts at a fixed
-// size: leave them exactly as they are.
-const SKIP_DIRS = new Set([join(IMAGES_DIR, 'home')])
+const SKIP_DIRS = new Set<string>()
 
 function walk(directory: string): string[] {
   const files: string[] = []
@@ -133,12 +129,17 @@ async function main(): Promise<void> {
     const fullWidth = Math.round(srcWidth * scale)
     const fullHeight = Math.round(srcHeight * scale)
 
+    // Lossless WebP (a few product renders) is several times the size of a
+    // good lossy copy: re-encode those too.
+    const head = ext === '.webp' ? (await readFile(sourcePath)).subarray(0, 64).toString('latin1') : ''
+    const lossless = head.includes('VP8L')
+
     // Full-size (capped) webp.
-    if (needsCap || ext !== '.webp') {
+    if (needsCap || ext !== '.webp' || lossless) {
       const buffer = await sharp(sourcePath)
         .rotate()
         .resize({ width: MAX_DIMENSION, height: MAX_DIMENSION, fit: 'inside', withoutEnlargement: true })
-        .webp({ quality: QUALITY, effort: 6, smartSubsample: true })
+        .webp({ quality: lossless && !needsCap ? 86 : QUALITY, effort: 6, smartSubsample: true })
         .toBuffer()
       // Only replace an existing webp if the re-encode actually helps.
       if (ext !== '.webp' || buffer.byteLength < sourceStat.size) {
@@ -152,7 +153,6 @@ async function main(): Promise<void> {
 
     // Responsive variants.
     const stemPath = webpPath.slice(0, -'.webp'.length)
-    const variants: { w: number; src: string }[] = []
     for (const width of VARIANT_WIDTHS) {
       if (width >= fullWidth) break
       const variantPath = `${stemPath}-w${width}.webp`
@@ -164,27 +164,34 @@ async function main(): Promise<void> {
           .webp({ quality: QUALITY, effort: 6, smartSubsample: true })
           .toFile(variantPath)
       }
-      variants.push({ w: width, src: publicPath(variantPath) })
     }
-    variants.push({ w: fullWidth, src: publicPath(webpPath) })
 
-    // LQIP: tiny blurred placeholder inlined as a data URI.
-    const lqipBuffer = await sharp(webpPath).resize({ width: 16 }).webp({ quality: 20 }).toBuffer()
+    // The colour shown while the image loads: its average, as hex.
+    const { channels } = await sharp(webpPath).removeAlpha().stats()
+    const hex = channels
+      .slice(0, 3)
+      .map((c) => Math.round(c.mean).toString(16).padStart(2, '0'))
+      .join('')
 
     const finalStat = await stat(webpPath)
     afterTotal += finalStat.size
-    manifest[publicPath(webpPath)] = {
-      width: fullWidth,
-      height: fullHeight,
-      lqip: `data:image/webp;base64,${lqipBuffer.toString('base64')}`,
-      variants,
-    }
+    manifest[publicPath(webpPath)] = [fullWidth, fullHeight, `#${hex}`]
   }
 
   await rewriteReferences(conversionRenames)
 
-  const sorted = Object.fromEntries(Object.entries(manifest).sort(([a], [b]) => a.localeCompare(b)))
-  await writeFile(MANIFEST_PATH, JSON.stringify(sorted, null, 2))
+  // Only the images the site mentions go into the bundle.
+  const sourceText = (
+    await Promise.all(
+      walk(resolve(PROJECT_ROOT, 'src'))
+        .filter((f) => TEXT_FILE_EXTENSIONS.has(extname(f).toLowerCase()) && f !== MANIFEST_PATH)
+        .map((f) => readFile(f, 'utf8')),
+    )
+  ).join('\n')
+  const used = Object.entries(manifest).filter(([path]) => sourceText.includes(path.slice(1)))
+  const sorted = Object.fromEntries(used.sort(([a], [b]) => a.localeCompare(b)))
+  const lines = Object.entries(sorted).map(([k, v]) => `  ${JSON.stringify(k)}: ${JSON.stringify(v)}`)
+  await writeFile(MANIFEST_PATH, `{\n${lines.join(',\n')}\n}\n`)
 
   const mb = (n: number) => `${(n / (1024 * 1024)).toFixed(1)} MB`
   console.log(`Processed ${sources.length} images.`)

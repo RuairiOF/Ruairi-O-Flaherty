@@ -1,31 +1,17 @@
 {
-  "name": "Ruair\u00ed O\u2019Flaherty | Mechanical engineering",
-  "short_name": "Ruair\u00ed O\u2019Flaherty",
-  "description": "Mechanical engineering at UCD, projects and work experience.",
+  "name": "Ruairí O’Flaherty",
+  "short_name": "Ruairí O’Flaherty",
+  "description": "Mechanical engineering student at UCD. Projects, work experience and 3D printing.",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",
   "lang": "en-IE",
   "dir": "ltr",
-  "theme_color": "#f5f4ef",
-  "background_color": "#f5f4ef",
-  "categories": [
-    "portfolio",
-    "business",
-    "productivity"
-  ],
+  "theme_color": "#f4f3ef",
+  "background_color": "#f4f3ef",
   "icons": [
-    {
-      "src": "/favicon.svg",
-      "sizes": "any",
-      "type": "image/svg+xml",
-      "purpose": "any"
-    },
-    {
-      "src": "/images/branding/Main_Logo.webp",
-      "sizes": "1024x1024",
-      "type": "image/webp",
-      "purpose": "any"
-    }
+    { "src": "/favicon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" },
+    { "src": "/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "/apple-touch-icon.png", "sizes": "180x180", "type": "image/png", "purpose": "any" }
   ]
 }
