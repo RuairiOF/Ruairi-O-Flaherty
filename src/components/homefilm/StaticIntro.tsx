@@ -8,6 +8,7 @@ const STILLS: Record<string, { frame: number; fig: string; caption: string }> = 
   design: { frame: 46, fig: '01', caption: 'Printhead, exploded view' },
   build: { frame: 70, fig: '02', caption: 'Printhead, assembled' },
   ship: { frame: 150, fig: '03', caption: 'Deployment' },
+  print: { frame: 232, fig: '04', caption: 'First layer' },
   now: { frame: 300, fig: '05', caption: FILM_CREDIT },
 }
 

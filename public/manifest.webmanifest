@@ -5,7 +5,6 @@
   "start_url": "/",
   "scope": "/",
   "display": "standalone",
-  "orientation": "portrait-primary",
   "lang": "en-IE",
   "dir": "ltr",
   "theme_color": "#f5f4ef",
@@ -18,15 +17,15 @@
   "icons": [
     {
       "src": "/favicon.svg",
-      "sizes": "32x32",
+      "sizes": "any",
       "type": "image/svg+xml",
       "purpose": "any"
     },
     {
       "src": "/images/branding/Main_Logo.webp",
-      "sizes": "512x512",
+      "sizes": "1024x1024",
       "type": "image/webp",
-      "purpose": "any maskable"
+      "purpose": "any"
     }
   ]
 }

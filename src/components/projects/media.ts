@@ -93,6 +93,7 @@ export interface MetricHighlight {
   kind: 'metric'
   value: number
   decimals: number
+  prefix: string
   suffix: string
   label: string
   source: string
@@ -105,7 +106,7 @@ export interface NoteHighlight {
 
 export type ParsedHighlight = MetricHighlight | NoteHighlight
 
-const METRIC_RE = /(\d[\d,]*(?:\.\d+)?)\s*(%|\/5|\+|k(?![a-z])|K(?![a-z])|M(?![a-z]))/
+const METRIC_RE = /([€£$])?(\d[\d,]*(?:\.\d+)?)\s*(k\+|%|\/5|\+|k(?![a-z])|K(?![a-z])|M(?![a-z]))/
 
 function tidy(text: string): string {
   const trimmed = text.replace(/^[\s,;:.\-–—]+/, '').replace(/[\s,;:]+$/, '')
@@ -123,13 +124,16 @@ export function parseHighlight(text: string): ParsedHighlight {
   const match = METRIC_RE.exec(text)
   if (!match || match.index === undefined) return { kind: 'note', label: text }
 
-  const [full, digits, rawSuffix] = match
+  const [full, currency = '', digits, rawSuffix] = match
   const numeric = digits.replace(/,/g, '')
   const value = Number.parseFloat(numeric)
   if (!Number.isFinite(value)) return { kind: 'note', label: text }
 
   const after = tidy(text.slice(match.index + full.length))
   const before = tidy(text.slice(0, match.index))
+  // "Close to 50% below…" has words on both sides of the number: splitting it
+  // would drop the qualifier and overstate the figure, so keep it as a note.
+  if (after && before) return { kind: 'note', label: text }
   const label = after || before
   if (!label) return { kind: 'note', label: text }
 
@@ -139,6 +143,7 @@ export function parseHighlight(text: string): ParsedHighlight {
     kind: 'metric',
     value,
     decimals,
+    prefix: currency,
     suffix: rawSuffix === 'K' ? 'k' : rawSuffix,
     label,
     source: text,

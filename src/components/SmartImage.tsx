@@ -44,11 +44,14 @@ export default function SmartImage({
   const meta = entries[src]
   const [loaded, setLoaded] = useState(false)
   const base = import.meta.env.BASE_URL.replace(/\/$/, '')
+  // Some image folders have spaces in their names; a raw space splits a srcset
+  // candidate in two, so the browser drops it.
+  const url = (p: string) => `${base}${p}`.replace(/ /g, '%20').replace(/,/g, '%2C')
 
   if (!meta) {
     return (
       <img
-        src={`${base}${src}`}
+        src={url(src)}
         alt={alt}
         loading={priority ? 'eager' : 'lazy'}
         decoding="async"
@@ -59,11 +62,11 @@ export default function SmartImage({
     )
   }
 
-  const srcSet = meta.variants.map((v) => `${base}${v.src} ${v.w}w`).join(', ')
+  const srcSet = meta.variants.map((v) => `${url(v.src)} ${v.w}w`).join(', ')
 
   return (
     <img
-      src={`${base}${src}`}
+      src={url(src)}
       srcSet={srcSet}
       sizes={sizes}
       alt={alt}

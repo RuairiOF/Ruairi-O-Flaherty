@@ -99,7 +99,6 @@ export default function ProjectRow({
               {String(index + 1).padStart(2, '0')}
             </span>
             <span aria-hidden="true" className="h-px flex-1 bg-line/10" />
-            {project.featured && <span className="eyebrow">Featured</span>}
           </div>
 
           <div className="flex items-center gap-3">

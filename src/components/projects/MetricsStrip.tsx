@@ -31,6 +31,7 @@ export default function MetricsStrip({ highlights }: MetricsStripProps) {
               <CountUp
                 to={metric.value}
                 decimals={metric.decimals}
+                prefix={metric.prefix}
                 suffix={metric.suffix}
                 className="gradient-text font-display text-4xl font-semibold tracking-tight sm:text-5xl"
               />

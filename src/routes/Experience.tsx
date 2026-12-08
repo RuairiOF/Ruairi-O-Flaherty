@@ -106,7 +106,7 @@ export function Experience() {
                         {entry.links.patch && (
                           <TimelineLink
                             href={entry.links.patch}
-                            label="Patch profile"
+                            label="Patch website"
                           />
                         )}
                       </div>

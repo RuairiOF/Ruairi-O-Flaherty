@@ -41,11 +41,12 @@ function toPublicAbsolute(pathOrUrl?: string): string | undefined {
   return toAbsoluteUrl(pathOrUrl, siteConfig.url)
 }
 
+/** Profiles that are his own (GitHub, LinkedIn); the EirPost site is a business, not a profile. */
 function getSocialProfiles(): string[] {
-  const links = Object.values(cvData.person.links).filter(
+  const { github, linkedin } = cvData.person.links
+  return [github, linkedin].filter(
     (value): value is string => Boolean(value && value.startsWith('http')),
   )
-  return Array.from(new Set(links))
 }
 
 export function buildBreadcrumbSchema(items: BreadcrumbItem[]): JsonLdSchema {
@@ -62,10 +63,13 @@ export function buildBreadcrumbSchema(items: BreadcrumbItem[]): JsonLdSchema {
 }
 
 export function buildPersonSchema(): JsonLdSchema {
-  const alumniOf = cvData.education.map((entry) => ({
-    '@type': 'EducationalOrganization',
-    name: entry.institution,
-  }))
+  // Only schools attended; the Leaving Certificate entry is an exam, not a school.
+  const alumniOf = cvData.education
+    .filter((entry) => /university|college|institute|school/i.test(entry.institution))
+    .map((entry) => ({
+      '@type': 'EducationalOrganization',
+      name: entry.institution,
+    }))
 
   return pruneUndefined({
     '@context': 'https://schema.org',
@@ -77,7 +81,7 @@ export function buildPersonSchema(): JsonLdSchema {
     address: cvData.person.location
       ? {
           '@type': 'PostalAddress',
-          addressLocality: cvData.person.location,
+          addressLocality: cvData.person.location.split(',')[0].trim(),
           addressCountry: 'IE',
         }
       : undefined,

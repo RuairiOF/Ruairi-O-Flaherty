@@ -46,25 +46,25 @@ export function NotFound() {
           <p className="eyebrow mb-6">Error / 404</p>
 
           <div className="flex justify-center overflow-hidden">
-            <FuzzyText fontSize="clamp(5rem, 18vw, 11rem)" fontWeight={600}>
+            <FuzzyText fontSize="clamp(5rem, 18vw, 11rem)" fontWeight={600} fontFamily="'InterVariable', 'Inter', system-ui, sans-serif">
               404
             </FuzzyText>
           </div>
 
           <h1 className="heading-3 mt-6 text-ink">Page not found</h1>
           <p className="prose mx-auto mt-4 max-w-md text-lg">
-            This address may have changed. You can return home or browse the projects below.
+            This address may have changed. You can go back, return home or try one of the pages below.
           </p>
 
           <div className="mt-10 flex flex-col items-center justify-center gap-4 sm:flex-row">
             <StarBorder as={Link} to="/" size="lg" variant="primary">
               <Home className="mr-2 h-5 w-5" aria-hidden="true" />
-              Go Home
+              Go home
             </StarBorder>
 
             <button type="button" onClick={goBack} className="btn btn-secondary btn-lg">
               <ArrowLeft className="mr-2 h-5 w-5" aria-hidden="true" />
-              Go Back
+              Go back
             </button>
           </div>
 

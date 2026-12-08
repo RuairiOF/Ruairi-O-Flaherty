@@ -4,66 +4,12 @@ import {
   useRef,
   useState,
   type ReactNode,
-  type RefObject,
 } from 'react'
 import { createPortal } from 'react-dom'
 import { ChevronLeft, ChevronRight, X } from 'lucide-react'
 import SmartImage from './SmartImage'
 
-/* ------------------------------------------------------------------------ */
-/* Shared dialog hooks                                                      */
-/* ------------------------------------------------------------------------ */
-
-/** Locks body scroll while `active`. Safe to nest (ref-counted). */
-let scrollLocks = 0
-export function useScrollLock(active: boolean) {
-  useEffect(() => {
-    if (!active) return
-    scrollLocks += 1
-    const prev = document.body.style.overflow
-    document.body.style.overflow = 'hidden'
-    return () => {
-      scrollLocks -= 1
-      if (scrollLocks === 0) document.body.style.overflow = prev
-    }
-  }, [active])
-}
-
-const FOCUSABLE =
-  'a[href], button:not([disabled]), textarea, input, select, [tabindex]:not([tabindex="-1"])'
-
-/** Traps Tab focus inside `ref` while `active`; restores focus on release. */
-export function useFocusTrap(ref: RefObject<HTMLElement>, active: boolean) {
-  useEffect(() => {
-    if (!active || !ref.current) return
-    const container = ref.current
-    const previouslyFocused = document.activeElement as HTMLElement | null
-
-    const first = container.querySelector<HTMLElement>(FOCUSABLE)
-    first?.focus()
-
-    const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key !== 'Tab') return
-      const focusable = Array.from(container.querySelectorAll<HTMLElement>(FOCUSABLE))
-      if (focusable.length === 0) return
-      const firstEl = focusable[0]
-      const lastEl = focusable[focusable.length - 1]
-      if (e.shiftKey && document.activeElement === firstEl) {
-        e.preventDefault()
-        lastEl.focus()
-      } else if (!e.shiftKey && document.activeElement === lastEl) {
-        e.preventDefault()
-        firstEl.focus()
-      }
-    }
-
-    container.addEventListener('keydown', onKeyDown)
-    return () => {
-      container.removeEventListener('keydown', onKeyDown)
-      previouslyFocused?.focus()
-    }
-  }, [ref, active])
-}
+import { useFocusTrap, useScrollLock } from '../lib/dialog'
 
 /* ------------------------------------------------------------------------ */
 /* Generic glass dialog shell                                               */

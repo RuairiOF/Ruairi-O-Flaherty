@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { CASES, CONTACT, DISCIPLINES, EDUCATION, MORE, ROLES, type CaseStudy, type Plate as PlateData, type Stat } from './work'
 import { useDublinTime } from './useDublinTime'
@@ -21,7 +21,16 @@ function Plate({ data, to, cursor = 'View project' }: { data: PlateData; to: str
     <Link to={to} className="rh-plate" data-plate data-cursor={cursor} aria-label={`${data.alt}. ${cursor}`}>
       <span className="rh-plate__reveal" data-plate-reveal>
         <span className="rh-plate__move" data-plate-move>
-          <img className="rh-plate__img" src={data.colour} alt="" loading="lazy" decoding="async" />
+          {/* eager (at low priority): a lazy image inside the fully clipped wrapper
+              only starts loading when the wipe opens, which showed an empty plate */}
+          <img
+            className="rh-plate__img"
+            src={data.colour}
+            alt=""
+            loading="eager"
+            decoding="async"
+            {...({ fetchpriority: 'low' } as Record<string, string>)}
+          />
         </span>
       </span>
       <span className="rh-plate__mark rh-plate__mark--tl" aria-hidden="true" />
@@ -281,11 +290,14 @@ export function ToolsSection() {
 export function ContactSection() {
   const time = useDublinTime()
   const [copied, setCopied] = useState(false)
+  const copiedTimer = useRef(0)
+  useEffect(() => () => window.clearTimeout(copiedTimer.current), [])
   const copy = async () => {
     try {
       await navigator.clipboard.writeText(CONTACT.email)
       setCopied(true)
-      window.setTimeout(() => setCopied(false), 2200)
+      window.clearTimeout(copiedTimer.current)
+      copiedTimer.current = window.setTimeout(() => setCopied(false), 2200)
     } catch {
       window.location.href = `mailto:${CONTACT.email}`
     }

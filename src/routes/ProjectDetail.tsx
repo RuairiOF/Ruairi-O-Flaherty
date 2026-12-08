@@ -38,7 +38,7 @@ export function ProjectDetail() {
     return (
       <>
         <SEO
-          title={missingProjectSeo?.title || 'Project Not Found'}
+          title={missingProjectSeo?.title || 'Project not found'}
           description="The requested project could not be found."
           noindex
           nofollow
@@ -202,7 +202,8 @@ export function ProjectDetail() {
                 <div className="flex items-end justify-between gap-4">
                   <h2 className="heading-3 text-ink">Gallery</h2>
                   <span className="font-mono text-xs text-ink-muted">
-                    {media.images.length.toString().padStart(2, '0')} images
+                    {gridTiles.length.toString().padStart(2, '0')}{' '}
+                    {gridTiles.length === 1 ? 'image' : 'images'}
                   </span>
                 </div>
               </Reveal>

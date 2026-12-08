@@ -26,7 +26,7 @@ export function Photos() {
             <p className="eyebrow mb-4">Gallery</p>
             <h1 className="heading-1 text-ink">
               <BlurText as="span" text="3D printing" className="block" />{' '}
-              <span className="block gradient-text animate-fade-in">Photos</span>
+              <span className="block gradient-text animate-fade-in">photos</span>
             </h1>
             <p className="prose mt-6 text-lg">
               {galleryPhotos.length} photos of prints, prototypes and finished products

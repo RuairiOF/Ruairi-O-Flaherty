@@ -4,7 +4,7 @@ const basePath = import.meta.env?.BASE_URL || '/'
 
 export const cvData: CVData = {
   person: {
-    name: "Ruairí O'Flaherty",
+    name: 'Ruairí O’Flaherty',
     headline: 'Mechanical engineering student at UCD',
     location: 'Dublin, Ireland',
     email: 'ruairioflaherty1@gmail.com',
@@ -23,8 +23,8 @@ export const cvData: CVData = {
       details: 'UCD Entrance Scholar',
     },
     {
-      institution: 'Leaving Certificate',
-      degree: 'State Examinations',
+      institution: 'State Examinations Commission',
+      degree: 'Leaving Certificate',
       dates: '2023',
       location: 'Ireland',
       details:
@@ -54,7 +54,7 @@ export const cvData: CVData = {
       },
     },
     {
-      company: 'Patch at DogPatch Labs',
+      company: 'Patch at Dogpatch Labs',
       role: 'Software/Startup Fellow',
       dates: 'Summer 2025',
       location: 'Dublin, Ireland',
@@ -68,7 +68,7 @@ export const cvData: CVData = {
         'Startup Development',
       ],
       links: {
-        patch: 'https://www.joinpatch.org/ruair-oflaherty',
+        patch: 'https://www.joinpatch.org/',
       },
     },
     {
@@ -146,7 +146,7 @@ export const cvData: CVData = {
     },
     {
       slug: 'rofs-3d',
-      title: "ROF's 3D",
+      title: 'ROF’s 3D',
       description:
         'An online shop selling 3D-printed products, made on an eight-printer setup. More than 1,000 orders shipped.',
       longDescription:
@@ -178,7 +178,6 @@ export const cvData: CVData = {
       image: `${basePath}images/logos/Rofs3D_Logo.webp`,
       liveUrl: 'https://www.tiktok.com/@rofs3d.com',
       links: {
-        website: 'https://rofs3d.com',
         tiktok: 'https://www.tiktok.com/@rofs3d.com',
       },
       featured: true,
@@ -186,7 +185,7 @@ export const cvData: CVData = {
     },
     {
       slug: 'cashew',
-      title: "Cashew - Patch '25",
+      title: 'Cashew - Patch ’25',
       description:
         'A team project developed during Patch at Dogpatch Labs in summer 2025, from early user interviews to a demo-day product.',
       longDescription:
@@ -208,7 +207,6 @@ export const cvData: CVData = {
         'Product Management',
       ],
       image: `${basePath}images/logos/CashewLogo.webp`,
-      liveUrl: 'https://cashew.ie',
       links: {
         patch: 'https://www.joinpatch.org/',
       },
@@ -216,8 +214,8 @@ export const cvData: CVData = {
       priority: 4,
     },
     {
-      slug: 'sleeptracket100',
-      title: 'SleepTracket100',
+      slug: 'sleeptracker100',
+      title: 'SleepTracker100',
       description:
         'A Raspberry Pi beside the bed, using overnight audio to estimate sleep times and save voice notes about dreams.',
       longDescription:
@@ -555,7 +553,7 @@ export const cvData: CVData = {
         title: 'SolidWorks & Fusion 360',
         description:
           'Part modelling, assemblies, simulations and technical drawings in SolidWorks and Fusion 360.',
-        images: [],
+        images: [`${basePath}images/skills/Fusion360/Fusion360.webp`],
         tools: [
           'SolidWorks',
           'Fusion 360',
@@ -656,7 +654,8 @@ export const cvData: CVData = {
 
 // Site configuration
 export const siteConfig = {
-  title: `${cvData.person.name} - Portfolio`,
+  title: cvData.person.name,
+  homeTitle: `${cvData.person.name} | Mechanical engineering`,
   description: `Mechanical engineering, projects and work by ${cvData.person.name}`,
   url: 'https://www.ruairioflaherty.ie',
   author: cvData.person.name,

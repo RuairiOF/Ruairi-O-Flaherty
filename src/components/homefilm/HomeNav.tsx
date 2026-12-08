@@ -3,7 +3,7 @@ import { Link, useLocation } from 'react-router-dom'
 import { useFilmNav } from './navTone'
 import { scrollToElement, scrollToY } from './scroll'
 import { useDublinTime } from './useDublinTime'
-import { useFocusTrap, useScrollLock } from '../Lightbox'
+import { useFocusTrap, useScrollLock } from '../../lib/dialog'
 
 const LINKS: { label: string; href: string }[] = [
   { label: 'Work', href: '#work' },
@@ -129,7 +129,8 @@ export function HomeNav({ film, site = false }: { film: boolean; site?: boolean 
     setMenuOpen(false)
     const el = document.querySelector(href)
     scrollToElement(el)
-    history.replaceState(null, '', href)
+    // keep the router's own entry state, so Back/Forward still know this page
+    history.replaceState(history.state, '', href)
   }
 
   const classes = [
@@ -225,7 +226,7 @@ export function HomeNav({ film, site = false }: { film: boolean; site?: boolean 
                   {l.label}
                 </a>
               ) : (
-                <Link to={l.href} tabIndex={menuOpen ? 0 : -1}>
+                <Link to={l.href} tabIndex={menuOpen ? 0 : -1} onClick={() => setMenuOpen(false)}>
                   {l.label}
                 </Link>
               )}

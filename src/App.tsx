@@ -55,6 +55,12 @@ function SiteChrome() {
                 <Route path="/photos" element={<Photos />} />
                 <Route path="/contact" element={<Contact />} />
                 <Route path="/about" element={<Navigate to="/experience" replace />} />
+                {/* renamed or removed projects */}
+                <Route
+                  path="/projects/sleeptracket100"
+                  element={<Navigate to="/projects/sleeptracker100" replace />}
+                />
+                <Route path="/projects/laserlane" element={<Navigate to="/projects" replace />} />
                 <Route path="*" element={<NotFound />} />
               </Routes>
             </PageTransition>

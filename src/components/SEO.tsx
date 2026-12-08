@@ -23,7 +23,7 @@ export function SEO({
   publishedTime,
   modifiedTime,
 }: SEOComponentProps) {
-  const siteTitle = title ? `${title} | ${siteConfig.title}` : siteConfig.title
+  const siteTitle = title ? `${title} | ${siteConfig.title}` : siteConfig.homeTitle
   const canonicalUrl = useMemo(() => {
     const routePath = typeof window !== 'undefined' ? window.location.pathname : '/'
     return toAbsoluteUrl(url || routePath, siteConfig.url)
@@ -44,7 +44,7 @@ export function SEO({
 
   useEffect(() => {
     document.title = siteTitle
-    document.documentElement.lang = 'en'
+    document.documentElement.lang = 'en-IE'
 
     const updateMetaByName = (name: string, content: string) => {
       const selector = `meta[name="${name}"]`
@@ -128,7 +128,9 @@ export function SEO({
     updateLinkTag('alternate', canonicalUrl, { hreflang: 'en-IE' })
     updateLinkTag('alternate', toAbsoluteUrl('/', siteConfig.url), { hreflang: 'x-default' })
 
-    const existingJsonLd = document.querySelectorAll('script[data-seo-jsonld="true"]')
+    // Clear every block, including the ones baked into the prerendered HTML,
+    // so a page never carries duplicates or the previous page's data.
+    const existingJsonLd = document.head.querySelectorAll('script[type="application/ld+json"]')
     existingJsonLd.forEach((script) => script.remove())
 
     structuredDataList.forEach((schema, index) => {

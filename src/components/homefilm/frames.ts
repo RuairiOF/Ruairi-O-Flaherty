@@ -13,7 +13,7 @@ export const frameUrl = (profile: FilmProfile, i: number) =>
   `${BASE}film/v3/${profile === 'desktop' ? 'd' : 'm'}/f${String(i).padStart(4, '0')}.avif`
 
 /** WebP copies of the few frames shown as plain images, for browsers without AVIF. */
-const FALLBACK_STILLS = new Set([0, 184, 280, 600, 1200])
+const FALLBACK_STILLS = new Set([0, 184, 280, 600, 928, 1200])
 export const fallbackUrl = (profile: FilmProfile, i: number) =>
   profile === 'mobile'
     ? `${BASE}film/v3/fallback/m0000.webp`
@@ -73,6 +73,9 @@ export class FrameStore {
   private focusAt = 0
   private focusDir = 1
   private stopped = false
+  /** Background downloads wait while the reader is past the film. */
+  private paused = false
+  private readonly tries: Uint8Array
   private readonly abort = new AbortController()
   private readonly fetchConcurrency: number
   private readonly decodeConcurrency: number
@@ -95,6 +98,7 @@ export class FrameStore {
     this.blobs = new Array(count).fill(null)
     this.bitmaps = new Array(count).fill(null)
     this.status = new Uint8Array(count)
+    this.tries = new Uint8Array(count)
     this.decoding = new Uint8Array(count)
     this.lastUse = new Float64Array(count)
   }
@@ -119,16 +123,23 @@ export class FrameStore {
     }
   }
 
-  /** Share of the frames queued so far that have arrived. */
+  /** Share of the frames queued so far that have settled (arrived, or given up on). */
   bufferedShare(): number {
     let want = 0
     let have = 0
     for (let i = 0; i <= Math.min(this.horizon, this.count - 1); i++) {
       if (!this.wanted(i)) continue
       want++
-      if (this.status[i] === 2) have++
+      if (this.status[i] >= 2) have++
     }
     return want ? have / want : 1
+  }
+
+  /** Hold background downloads (the reader has moved on below the film). */
+  setPaused(paused: boolean) {
+    if (paused === this.paused) return
+    this.paused = paused
+    if (!paused) this.pumpFetch()
   }
 
   /** The reader is at frame i, moving in direction dir. */
@@ -181,7 +192,7 @@ export class FrameStore {
   }
 
   private pumpFetch() {
-    while (!this.stopped && this.fetching < this.fetchConcurrency && this.queue.length) {
+    while (!this.stopped && !this.paused && this.fetching < this.fetchConcurrency && this.queue.length) {
       const i = this.queue.shift() as number
       if (this.status[i] !== 0 || !this.wanted(i)) continue
       this.status[i] = 1
@@ -197,7 +208,19 @@ export class FrameStore {
           this.pumpDecode()
         })
         .catch(() => {
-          if (!this.stopped) this.status[i] = 3
+          if (this.stopped) return
+          // a dropped connection should not leave a hole in the film: try twice more
+          if (++this.tries[i] < 3) {
+            this.status[i] = 0
+            window.setTimeout(() => {
+              if (this.stopped || this.status[i] !== 0) return
+              this.queue.push(i)
+              this.pumpFetch()
+            }, 1200 * this.tries[i])
+          } else {
+            this.status[i] = 3
+            this.onFrame(i)
+          }
         })
         .finally(() => {
           this.fetching--

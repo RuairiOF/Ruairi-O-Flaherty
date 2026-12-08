@@ -13,6 +13,9 @@ const CURRENT_DATE = new Date().toISOString().split('T')[0]
 
 const ROUTE_ALIASES = [
   { from: '/about', to: '/experience' },
+  // renamed or removed projects: keep old links working
+  { from: '/projects/sleeptracket100', to: '/projects/sleeptracker100' },
+  { from: '/projects/laserlane', to: '/projects' },
 ]
 
 function escapeRegExp(value: string): string {
@@ -117,7 +120,7 @@ function injectJsonLd(html: string, schemas: Record<string, unknown>[]): string 
 }
 
 function applyPageSeo(template: string, page: SeoPageConfig): string {
-  const pageTitle = page.title ? `${page.title} | ${siteConfig.title}` : siteConfig.title
+  const pageTitle = page.title ? `${page.title} | ${siteConfig.title}` : siteConfig.homeTitle
   const pageDescription = createMetaDescription(page.description || siteConfig.description)
   const pageKeywords = (page.keywords || siteConfig.keywords).join(', ')
   const canonicalUrl = toAbsoluteUrl(page.path, siteConfig.url)

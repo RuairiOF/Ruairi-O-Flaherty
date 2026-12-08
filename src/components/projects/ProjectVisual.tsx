@@ -16,10 +16,11 @@ interface ProjectVisualProps {
 }
 
 const systemNodes = [
-  { label: 'Find', icon: Search },
-  { label: 'Slice', icon: SlidersHorizontal },
-  { label: 'Send', icon: Printer },
-  { label: 'Restock', icon: Boxes },
+  // status matches the stage list on the Printbot page
+  { label: 'Find', icon: Search, status: 'working' },
+  { label: 'Slice', icon: SlidersHorizontal, status: 'working' },
+  { label: 'Send', icon: Printer, status: 'working' },
+  { label: 'Restock', icon: Boxes, status: 'prototype' },
 ]
 
 /**
@@ -127,7 +128,7 @@ export default function ProjectVisual({
             (compact ? 'grid-cols-2' : 'grid-cols-2 md:grid-cols-4')
           }
         >
-          {systemNodes.map(({ label, icon: Icon }, index) => (
+          {systemNodes.map(({ label, icon: Icon, status }, index) => (
             <div
               key={label}
               className="relative rounded-xl border border-white/10 bg-white/[0.06] p-3 backdrop-blur-md sm:p-5"
@@ -146,7 +147,7 @@ export default function ProjectVisual({
               </p>
               {!compact && (
                 <p className="mt-1 font-mono text-[9px] uppercase tracking-[0.16em] text-white/40">
-                  job accepted
+                  {status}
                 </p>
               )}
             </div>
@@ -160,7 +161,7 @@ export default function ProjectVisual({
             </span>
             <ArrowRight className="h-4 w-4 text-white" />
             <span className="text-right font-mono text-[10px] uppercase tracking-[0.16em] text-emerald-300">
-              stock target met
+              print queue
             </span>
           </div>
         )}

@@ -10,7 +10,6 @@ import { scrollToY } from './scroll'
 import { ABOUT_FACTS, ABOUT_TEXT, FILM_CREDIT, HERO_EYEBROW, HERO_LEAD, HERO_PLACE } from './copy'
 import {
   CALLOUTS,
-  CALLOUT_FADE,
   CHAPTERS,
   DEPTH_END_FRAME,
   DEPTH_MAX_M,
@@ -32,6 +31,10 @@ import {
 gsap.registerPlugin(SplitText)
 
 const LAST_TICK = (FRAME_COUNT - 1) / FRAMES_PER_TICK
+/** Phone nav bar height: callouts above this line fade out. */
+const NAV_CLEAR_PX = 46
+/** Outro progress past which About is shown and the film can be played. */
+const PLAYABLE = 0.84
 const DEPTH_PX_PER_M = 26
 const PAPER_LUMA = 244
 /** Scroll (in viewport heights) over which the hero clears. */
@@ -87,7 +90,8 @@ function figureRect(w: number, h: number): Rect {
  * top and bottom of the picture rather than narrowing it.
  */
 function phoneWindow(w: number, h: number): Rect {
-  const wh = Math.round(Math.min(w * 1.25, Math.max(w * 0.9, h - 236)))
+  // very short screens keep at least half the height for the words
+  const wh = Math.round(Math.min(w * 1.25, Math.max(Math.min(w * 0.9, h * 0.5), h - 236)))
   return { x: 0, y: 0, w, h: wh }
 }
 
@@ -222,6 +226,9 @@ export function FilmStage({ profile, onUnsupported }: { profile: FilmProfile; on
 
     // ------------------------------------------------------------ frames
     let decodeErrors = 0
+    // Tablets and phones held sideways get the 1080p desktop film; keep fewer
+    // decoded frames there (each is about 8 MB) so iOS does not reload the tab.
+    const coarse = window.matchMedia('(pointer: coarse)').matches
     const store = new FrameStore((i) => frameUrl(profile, i), FRAME_COUNT, (i) => {
       loaderDirty = true
       if (Math.abs(i - focused) <= 64) dirty = true
@@ -229,8 +236,8 @@ export function FilmStage({ profile, onUnsupported }: { profile: FilmProfile; on
       fetchConcurrency: mobile ? 6 : 8,
       decodeConcurrency: mobile ? 3 : 4,
       // 1080p frames are 8 MB each once decoded; enough for the window, no more
-      cacheSize: mobile ? 72 : 52,
-      ahead: mobile ? 44 : 36,
+      cacheSize: mobile ? 72 : coarse ? 24 : 52,
+      ahead: mobile ? 44 : coarse ? 14 : 36,
       fullRate: fullRateAllowed(),
       onDecodeError: () => {
         decodeErrors++
@@ -302,6 +309,8 @@ export function FilmStage({ profile, onUnsupported }: { profile: FilmProfile; on
       const y = window.scrollY
       targetVh = Math.max(0, Math.min(totalVh, (y - sectionTop) / unit))
       onScreen = y + window.innerHeight > sectionTop && y < sectionTop + sectionHeight
+      // past the film the rest of the page gets the connection; resume on the way back
+      store.setPaused(y > sectionTop + sectionHeight + window.innerHeight)
     }
 
     // ------------------------------------------------------------ chapter text
@@ -454,7 +463,7 @@ export function FilmStage({ profile, onUnsupported }: { profile: FilmProfile; on
         gsap.set(p.items, { yPercent: i === activeBlock ? 0 : 110 })
         gsap.set(p.el, { autoAlpha: i === activeBlock ? 1 : 0 })
       })
-      gsap.set(aboutLines, { yPercent: aboutShown ? 0 : 110 })
+      if (aboutLines.length) gsap.set(aboutLines, { yPercent: aboutShown ? 0 : 110 })
       if (introDone) gsap.set([...heroChars, ...heroLeadLines], { yPercent: 0 })
       calloutOn.forEach((on, i) => gsap.set(calloutChars[i], { opacity: on ? 1 : 0 }))
     }
@@ -519,11 +528,12 @@ export function FilmStage({ profile, onUnsupported }: { profile: FilmProfile; on
     const render = () => {
       const sample = sampleAtVh(Math.min(targetVh, mobile ? FILM_VH : totalVh))
       const outro = mobile ? 0 : sample.outro
-      if (outro < 0.999) {
+      // the play button shows once the film is a figure beside About (outro > PLAYABLE)
+      if (outro <= PLAYABLE) {
         stopPlayback()
         playback.tick = 0
       }
-      const tick = playback.active || (outro >= 0.999 && playback.tick > 0) ? playback.tick : sample.frame
+      const tick = playback.active || (outro > PLAYABLE && playback.tick > 0) ? playback.tick : sample.frame
       const e = easeInOutCubic(outro)
 
       // picture and window, in the media element's own coordinates
@@ -568,6 +578,10 @@ export function FilmStage({ profile, onUnsupported }: { profile: FilmProfile; on
       }
       const idx = store.nearest(f48)
       const bmp = idx >= 0 ? store.bitmap(idx) : null
+      // On a slow connection the picture can be a nearby frame rather than the
+      // exact one; labels, text colour and the phone crop follow what is shown.
+      const shownF = bmp ? idx : f48
+      const shown = shownF / FRAMES_PER_TICK
       if (bmp) {
         ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
         ctx.fillStyle = '#f5f4ef'
@@ -585,14 +599,14 @@ export function FilmStage({ profile, onUnsupported }: { profile: FilmProfile; on
       // stage-coordinate mapping from the picture back into the film's own pixels
       const sx = img.w / (mobile ? MOBILE_WINDOW_W : FILM_WIDTH)
       const sy = img.h / FILM_HEIGHT
-      const cropX = mobile ? mobileCropX(f48) : 0
+      const cropX = mobile ? mobileCropX(shownF) : 0
       const toStageX = (fx: number) => mr.x + img.x + (fx - cropX) * sx
       const toStageY = (fy: number) => mr.y + img.y + fy * sy
       const screenLuma = (x: number, y: number) => {
         const lx = x - mr.x
         const ly = y - mr.y
         if (lx < clip.x || ly < clip.y || lx > clip.x + clip.w || ly > clip.y + clip.h) return PAPER_LUMA
-        return lumaAt(tick, cropX + (lx - img.x) / sx, (ly - img.y) / sy)
+        return lumaAt(shown, cropX + (lx - img.x) / sx, (ly - img.y) / sy)
       }
 
       // a hairline frames the picture as it becomes a figure
@@ -627,18 +641,23 @@ export function FilmStage({ profile, onUnsupported }: { profile: FilmProfile; on
       // balloons on the drawing get their numbers and part names
       callouts.forEach((el, i) => {
         const key = CALLOUTS[i].key
-        const want = outro === 0 && !playback.active && tick >= CALLOUT_APPEAR[key] - 0.2 && tick < CALLOUT_FADE[1]
+        const [f0, f1] = CALLOUTS[i].fade
+        const want = outro === 0 && !playback.active && shown >= CALLOUT_APPEAR[key] - 0.2 && shown < f1
         if (want !== calloutOn[i]) {
           calloutOn[i] = want
           if (want) typeIn(i)
           else typeOut(i)
         }
         if (!want) return
-        const pos = anchorAt(key, tick)
+        const pos = anchorAt(key, shown)
         if (!pos) return
-        const fade = 1 - clamp01((tick - CALLOUT_FADE[0]) / (CALLOUT_FADE[1] - CALLOUT_FADE[0]))
-        el.style.opacity = fade.toFixed(3)
-        el.style.transform = `translate3d(${toStageX(pos[0]).toFixed(1)}px, ${toStageY(pos[1]).toFixed(1)}px, 0)`
+        const fade = 1 - clamp01((shown - f0) / (f1 - f0))
+        const cy = toStageY(pos[1])
+        // on phones the bar runs across the top of the picture: a label that
+        // reaches it gives way rather than sitting on top of Menu
+        const clear = mobile ? clamp01((cy - NAV_CLEAR_PX) / 16) : 1
+        el.style.opacity = (fade * clear).toFixed(3)
+        el.style.transform = `translate3d(${toStageX(pos[0]).toFixed(1)}px, ${cy.toFixed(1)}px, 0)`
       })
 
       // instruments
@@ -680,7 +699,7 @@ export function FilmStage({ profile, onUnsupported }: { profile: FilmProfile; on
 
       // About sits beside the film once it has become a figure
       if (about) {
-        const wantAbout = outro > 0.84
+        const wantAbout = outro > PLAYABLE
         if (wantAbout !== aboutShown) showAbout(wantAbout)
       }
 
@@ -724,7 +743,7 @@ export function FilmStage({ profile, onUnsupported }: { profile: FilmProfile; on
       if (loaderDone) return
       const p = store.bufferedShare()
       loadBar.style.transform = `scaleX(${Math.min(1, p).toFixed(3)})`
-      loadPct.textContent = `${Math.min(100, Math.round(p * 100))}%`
+      loadPct.textContent = `${p >= 0.999 ? 100 : Math.min(99, Math.floor(p * 100))}%`
       if (p >= 0.999) {
         loaderDone = true
         loader.classList.add('is-done')
@@ -765,8 +784,14 @@ export function FilmStage({ profile, onUnsupported }: { profile: FilmProfile; on
     stage.addEventListener('click', onRailClick)
 
     // ------------------------------------------------------------ opening
+    let resplitAfterIntro = false
     const finishIntro = () => {
       introDone = true
+      if (resplitAfterIntro) {
+        resplitAfterIntro = false
+        buildSplits()
+        measureProbes()
+      }
       intro.open = 1
       intro.scale = 1
       setFilmNav({ ready: true })
@@ -822,7 +847,9 @@ export function FilmStage({ profile, onUnsupported }: { profile: FilmProfile; on
       started = true
       buildSplits()
       measureProbes()
-      if (!startAtTop) {
+      // Back/Forward or a section link may have moved the page since mount.
+      readScroll()
+      if (!startAtTop || targetVh >= 0.05) {
         skipIntro()
         return
       }
@@ -833,7 +860,30 @@ export function FilmStage({ profile, onUnsupported }: { profile: FilmProfile; on
         playIntro()
       }, wait)
     }
-    const fontsReady = (document.fonts?.ready ?? Promise.resolve()).then(() => undefined)
+    // Ask for the faces by name: document.fonts.ready can settle before the new
+    // text has been styled, and then the lines would be split in a fallback font.
+    const fontsReady = document.fonts
+      ? Promise.all([
+          document.fonts.load('540 40px InterVariable'),
+          document.fonts.load('400 12px "JetBrains Mono"'),
+        ]).then(
+          () => undefined,
+          () => undefined,
+        )
+      : Promise.resolve()
+    // A face that arrives late (slow connection, timeout) re-splits the text.
+    const onFontsLoaded = () => {
+      if (!alive || !started) return
+      // never pull the hero's letters out from under the opening animation
+      if (!introDone) {
+        resplitAfterIntro = true
+        return
+      }
+      buildSplits()
+      measureProbes()
+      dirty = true
+    }
+    document.fonts?.addEventListener('loadingdone', onFontsLoaded)
     const firstFrame = new Promise<void>((resolve) => {
       const check = () => {
         if (store.nearest(0, 0) >= 0 || !alive) resolve()
@@ -870,6 +920,7 @@ export function FilmStage({ profile, onUnsupported }: { profile: FilmProfile; on
       ro.disconnect()
       window.removeEventListener('scroll', readScroll)
       window.removeEventListener('resize', onWinResize)
+      document.fonts?.removeEventListener('loadingdone', onFontsLoaded)
       stage.removeEventListener('click', onRailClick)
       replay?.removeEventListener('click', onReplay)
       gsap.killTweensOf([intro, horizon, heroInner, heroEyebrow, hudInner, figIndex, figText])

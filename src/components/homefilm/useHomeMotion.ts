@@ -18,6 +18,8 @@ export function useHomeMotion(root: RefObject<HTMLElement>, enabled: boolean, ke
     const el = root.current
     if (!el || !enabled) return
     let alive = true
+    // the counters' end values, written back if the motion is ever torn down
+    const finals: [HTMLElement, string][] = []
     const fontsReady = Promise.race([
       document.fonts?.ready ?? Promise.resolve(),
       new Promise((resolve) => window.setTimeout(resolve, 2500)),
@@ -104,10 +106,24 @@ export function useHomeMotion(root: RefObject<HTMLElement>, enabled: boolean, ke
         const reveal = plate.querySelector('[data-plate-reveal]')
         const move = plate.querySelector('[data-plate-move]')
         if (!reveal || !move) return
-        gsap
-          .timeline({ scrollTrigger: { trigger: plate, start: 'top 88%', once: true } })
+        const img = plate.querySelector('img')
+        const tl = gsap
+          .timeline({ paused: true })
           .fromTo(reveal, { clipPath: 'inset(100% 0% 0% 0%)' }, { clipPath: 'inset(0% 0% 0% 0%)', duration: 1.5, ease: 'expo.inOut' })
           .fromTo(move, { scale: 1.3 }, { scale: 1, duration: 2.1, ease: 'expo.out' }, 0.2)
+        // open the plate once its picture can be drawn (or after a short wait),
+        // so the wipe never reveals an empty frame
+        ScrollTrigger.create({
+          trigger: plate,
+          start: 'top 88%',
+          once: true,
+          onEnter: () => {
+            const ready = img && !img.complete && img.decode ? img.decode().catch(() => undefined) : Promise.resolve()
+            Promise.race([ready, new Promise((r) => window.setTimeout(r, 1200))]).then(() => {
+              if (alive) tl.play()
+            })
+          },
+        })
 
       })
 
@@ -136,13 +152,16 @@ export function useHomeMotion(root: RefObject<HTMLElement>, enabled: boolean, ke
         })
         // written from the data, not read back, so a second mount can't capture a half-counted value
         const final = `${prefix}${fmt.format(target)}${suffix}`
+        finals.push([num, final])
         const o = { v: 0 }
         num.textContent = `${prefix}${fmt.format(0)}${suffix}`
         gsap.to(o, {
           v: target,
-          duration: 2,
-          ease: 'expo.out',
-          scrollTrigger: { trigger: num, start: 'top 94%', once: true },
+          duration: 1.3,
+          ease: 'power3.out',
+          // start with the row that fades in, not the number inside it: the number
+          // sits lower, so a row stopped near the bottom showed a visible 0
+          scrollTrigger: { trigger: num.closest<HTMLElement>('[data-reveal]') ?? num, start: 'top 94%', once: true },
           onUpdate: () => {
             num.textContent = `${prefix}${fmt.format(o.v)}${suffix}`
           },
@@ -176,6 +195,10 @@ export function useHomeMotion(root: RefObject<HTMLElement>, enabled: boolean, ke
       alive = false
       window.clearTimeout(refresh)
       ctx.revert()
+      // revert puts the counters back to 0; leave the real figures on the page
+      finals.forEach(([num, final]) => {
+        num.textContent = final
+      })
     }
   }, [root, enabled, key])
 }

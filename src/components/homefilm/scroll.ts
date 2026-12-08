@@ -29,3 +29,8 @@ export function scrollToElement(el: Element | null, offset = 0) {
   const top = el.getBoundingClientRect().top + window.scrollY - offset
   scrollToY(top)
 }
+
+/** Stops a running in-page scroll, so it cannot carry on into the next page. */
+export function stopScroll() {
+  gsap.killTweensOf(window)
+}

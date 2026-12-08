@@ -59,6 +59,10 @@ html.rh-home body {
   border-radius: 2px;
   box-shadow: none;
 }
+/* the cobalt ring disappears on the cobalt Tools panel */
+.rh .rh-tools :focus-visible {
+  outline-color: #fff;
+}
 
 .rh-mono {
   font-family: var(--mono);
@@ -148,6 +152,10 @@ html.rh-home body {
 }
 .rh-nav.is-hidden {
   transform: translate3d(0, -100%, 0);
+}
+/* keyboard focus inside a tucked-away bar brings it back into view */
+.rh-nav.is-hidden:focus-within {
+  transform: none;
 }
 
 .rh-wordmark {
@@ -1689,10 +1697,11 @@ html.rh-home body {
   margin-left: 0;
   padding: 0.18em 0.08em 0.25em;
 }
-/* room inside each letter's mask for the accent above and the descender below */
+/* room inside each letter's mask for the accent above and the descender below,
+   and either side: the fada on the í is wider than the narrow i it sits on */
 .rh-foot__mark .rh-char-mask {
-  padding: 0.16em 0 0.22em;
-  margin: -0.16em 0 -0.22em;
+  padding: 0.16em 0.12em 0.22em;
+  margin: -0.16em -0.12em -0.22em;
 }
 .rh-foot__bar {
   position: relative;

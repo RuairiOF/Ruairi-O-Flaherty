@@ -109,7 +109,7 @@ export const MORE: IndexRow[] = [
     image: photo('Patch_baltyboys-w640.webp'),
   },
   {
-    slug: 'sleeptracket100',
+    slug: 'sleeptracker100',
     index: '04',
     title: 'SleepTracker100',
     desc: 'A Raspberry Pi experiment in sleep tracking and voice notes.',
@@ -199,7 +199,7 @@ export const DISCIPLINES: Discipline[] = [
     tools: ['Python', 'TypeScript', 'React', 'Next.js', 'Flutter', 'Supabase', 'Docker'],
   },
   {
-    index: '03',
+    index: '04',
     name: 'Business',
     what: 'Postage, stock, pricing, customer support and accounts.',
     tools: ['Pricing', 'Logistics', 'Meta Ads', 'TikTok Ads', 'Content', 'P&L'],

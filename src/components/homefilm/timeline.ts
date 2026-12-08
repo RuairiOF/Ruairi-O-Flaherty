@@ -143,6 +143,15 @@ export const TEXT_BLOCKS: TextBlock[] = [
     body: 'EirPost grew out of the label-printing script I used for my own shop. I now work on the software and day-to-day shipping service.',
   },
   {
+    id: 'print',
+    from: 200,
+    to: 264,
+    index: '04',
+    label: 'Print',
+    title: 'Print files and queues',
+    body: 'Printbot is my software for finding 3D models, slicing print files and sending jobs to Bambu printers, with a queue for shop orders.',
+  },
+  {
     id: 'now',
     from: 270,
     to: 999,
@@ -156,18 +165,21 @@ export const TEXT_BLOCKS: TextBlock[] = [
 /** Hero copy is on screen until the camera starts to rise. */
 export const HERO_LAST_FRAME = 6
 
-/** Drawing callouts: label text per anchor, in drawing order. */
-export const CALLOUTS: { key: string; index: string; text: string }[] = [
-  { key: 'eye', index: '1', text: 'Lifting eye' },
-  { key: 'motor', index: '2', text: 'Motor' },
-  { key: 'gearbox', index: '3', text: 'Planetary gearbox' },
-  { key: 'coupling', index: '4', text: 'Coupling' },
-  { key: 'auger', index: '5', text: 'Auger screw' },
-  { key: 'barrel', index: '6', text: 'Barrel and feed inlet' },
-  { key: 'nozzle', index: '7', text: 'Nozzle' },
+/**
+ * Drawing callouts: label text per anchor, in drawing order. The footage keeps
+ * its leader lines on through the assembly, so each label follows its line and
+ * fades with it (`fade`, in ticks). The auger and barrel balloons slide into
+ * each other at tick 65, so those two go first.
+ */
+export const CALLOUTS: { key: string; index: string; text: string; fade: [number, number] }[] = [
+  { key: 'eye', index: '1', text: 'Lifting eye', fade: [70.2, 71.8] },
+  { key: 'motor', index: '2', text: 'Motor', fade: [70.2, 71.8] },
+  { key: 'gearbox', index: '3', text: 'Planetary gearbox', fade: [70.2, 71.8] },
+  { key: 'coupling', index: '4', text: 'Coupling', fade: [69.8, 71.5] },
+  { key: 'auger', index: '5', text: 'Auger screw', fade: [64.4, 65.7] },
+  { key: 'barrel', index: '6', text: 'Barrel and feed inlet', fade: [63.2, 64.4] },
+  { key: 'nozzle', index: '7', text: 'Nozzle', fade: [70.2, 71.8] },
 ]
-/** Callouts fade once the parts start to move. */
-export const CALLOUT_FADE: [number, number] = [53, 56]
 
 /** Instruments. */
 export const DEPTH_START_FRAME = 118 // camera passes under the surface
@@ -178,7 +190,7 @@ export const LAYER_RAMP: [number, number] = [268, 300]
 export const LAYER_TOTAL = 412
 
 /** The drawing sits under the right of the navigation bar; the bar keeps that side clear. */
-export const DRAWING_FRAMES: [number, number] = [27, 58]
+export const DRAWING_FRAMES: [number, number] = [27, 72]
 
 /** Footage runs at 12 frames a second. */
 export const FILM_FPS = 12

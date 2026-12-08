@@ -1,5 +1,5 @@
 import { ExternalLink, Github, Linkedin, Mail } from 'lucide-react'
-import { Link } from 'react-router-dom'
+import { Link, useLocation } from 'react-router-dom'
 import Magnet from './reactbits/Magnet'
 import { cvData } from '../content/cv'
 import { isExternalUrl } from '../lib/utils'
@@ -12,7 +12,12 @@ const buildDate = new Date(__BUILD_DATE__).toLocaleDateString('en-IE', {
   minute: '2-digit',
 })
 
+/** Pages laid out on the wide container; the footer lines up with them. */
+const WIDE_PAGES = new Set(['/projects', '/photos'])
+
 export function Footer() {
+  const { pathname } = useLocation()
+  const wide = WIDE_PAGES.has(pathname.replace(/\/+$/, '') || '/')
   const currentYear = new Date().getFullYear()
 
   const socialLinks = [
@@ -29,7 +34,7 @@ export function Footer() {
       key: 'linkedin',
     },
     {
-      name: 'Website',
+      name: 'EirPost',
       url: cvData.person.links.website,
       icon: ExternalLink,
       key: 'website',
@@ -53,7 +58,7 @@ export function Footer() {
 
   return (
     <footer className="mt-24 border-t border-line/10 bg-surface/30 backdrop-blur-sm">
-      <div className="shell py-14">
+      <div className={`${wide ? 'shell-wide' : 'shell'} py-14`}>
         <div className="grid gap-10 md:grid-cols-[1.2fr_1fr] md:gap-16">
           <div>
             <p className="eyebrow">Get in touch</p>

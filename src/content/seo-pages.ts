@@ -163,9 +163,9 @@ export const staticSeoPages: SeoPageConfig[] = [
   },
   {
     path: '/photos',
-    title: '3D Printing Gallery',
+    title: '3D printing photos',
     description: createMetaDescription(
-      `A visual gallery of products, prototypes, and manufacturing output from ${cvData.person.name}'s 3D printing portfolio.`
+      `Photos of 3D-printed products, prototypes and finished parts by ${cvData.person.name}.`
     ),
     keywords: createKeywords([
       '3d printing gallery',
@@ -179,8 +179,8 @@ export const staticSeoPages: SeoPageConfig[] = [
     structuredData: [
       buildWebPageSchema({
         path: '/photos',
-        title: `3D Printing Gallery | ${cvData.person.name}`,
-        description: `3D printing and manufacturing gallery for ${cvData.person.name}.`,
+        title: `3D printing photos | ${cvData.person.name}`,
+        description: `Photos of 3D-printed products and prototypes by ${cvData.person.name}.`,
         pageType: 'CollectionPage',
       }),
       buildBreadcrumbSchema([
@@ -212,7 +212,7 @@ export const staticSeoPages: SeoPageConfig[] = [
       buildWebPageSchema({
         path: '/contact',
         title: `Contact | ${cvData.person.name}`,
-        description: `Contact details and inquiry options for ${cvData.person.name}.`,
+        description: `How to contact ${cvData.person.name}.`,
         pageType: 'ContactPage',
       }),
       buildBreadcrumbSchema([
@@ -224,7 +224,7 @@ export const staticSeoPages: SeoPageConfig[] = [
   },
   {
     path: '/404',
-    title: 'Page Not Found',
+    title: 'Page not found',
     description: 'The page you are looking for could not be found.',
     noindex: true,
     nofollow: true,
@@ -235,9 +235,9 @@ export const staticSeoPages: SeoPageConfig[] = [
 ]
 
 function buildProjectSeoPage(project: Project): SeoPageConfig {
-  const description = createMetaDescription(
-    project.longDescription || project.description
-  )
+  // The short summary is written to stand alone; the long write-up gets cut
+  // mid-sentence when shortened to a meta description.
+  const description = createMetaDescription(project.description)
   const title = project.title
 
   return {

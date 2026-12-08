@@ -70,7 +70,7 @@ export function Contact() {
       url: person.links.linkedin ?? '',
       icon: Linkedin,
     },
-    { name: 'Website', handle: 'eirpost.ie', url: person.links.website ?? '', icon: Globe },
+    { name: 'EirPost', handle: 'eirpost.ie', url: person.links.website ?? '', icon: Globe },
   ].filter((social) => social.url.length > 0 && !social.url.includes('[TODO'))
 
   return (

@@ -54,14 +54,23 @@ export default function ProjectHero({
             )}
           </div>
         )}
+        {/* The title block overlaps the bottom of the cover: keep that band solid
+            so screenshots and diagrams never show through behind the text.
+            Drawn covers (no photo) stay crisp above it. */}
         <div
           aria-hidden="true"
-          className="absolute inset-0 bg-gradient-to-t from-bg via-bg/60 to-bg/20"
+          className={
+            cover
+              ? 'absolute inset-0 bg-gradient-to-t from-bg from-[22%] via-bg/70 via-[48%] to-bg/20'
+              : 'absolute inset-0 bg-gradient-to-t from-bg from-[20%] via-bg/40 via-[29%] to-transparent to-[38%]'
+          }
         />
-        <div
-          aria-hidden="true"
-          className="absolute inset-0 bg-gradient-to-r from-bg/70 via-transparent to-transparent"
-        />
+        {cover && (
+          <div
+            aria-hidden="true"
+            className="absolute inset-0 bg-gradient-to-r from-bg/70 via-transparent to-transparent"
+          />
+        )}
       </div>
 
       <div className="relative z-10 -mt-28 sm:-mt-36">
