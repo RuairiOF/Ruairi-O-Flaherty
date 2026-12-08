@@ -50,7 +50,7 @@ export function Projects() {
                   <span className="prow__pic">
                     <span className="prow__frame">
                       {m.cover ? (
-                        <Img src={m.cover} alt="" ratio={4 / 3} sizes="(min-width: 900px) 34vw, 100vw" />
+                        <Img src={m.cover} alt="" ratio={4 / 3} sizes="(min-width: 900px) 34vw, 100vw" priority={i === 0} />
                       ) : (
                         <Plate slug={p.slug} />
                       )}

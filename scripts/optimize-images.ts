@@ -188,7 +188,12 @@ async function main(): Promise<void> {
         .map((f) => readFile(f, 'utf8')),
     )
   ).join('\n')
-  const used = Object.entries(manifest).filter(([path]) => sourceText.includes(path.slice(1)))
+  // a path written out in full, or a file named on its own in a list that
+  // builds its folder's paths (the photo gallery)
+  const used = Object.entries(manifest).filter(([path]) => {
+    const name = basename(path)
+    return sourceText.includes(path.slice(1)) || sourceText.includes(`'${name}'`) || sourceText.includes(`"${name}"`)
+  })
   const sorted = Object.fromEntries(used.sort(([a], [b]) => a.localeCompare(b)))
   const lines = Object.entries(sorted).map(([k, v]) => `  ${JSON.stringify(k)}: ${JSON.stringify(v)}`)
   await writeFile(MANIFEST_PATH, `{\n${lines.join(',\n')}\n}\n`)

@@ -34,6 +34,7 @@ export function Photos() {
           photos={galleryPhotos}
           rowHeight={(w) => (w < 600 ? 180 : w < 1100 ? 260 : 340)}
           onOpen={setOpen}
+          eager={6}
         />
       </section>
       <Lightbox items={galleryPhotos} index={open} onClose={() => setOpen(null)} onNavigate={setOpen} />

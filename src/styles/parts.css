@@ -151,7 +151,7 @@
 
 .shead__title {
   grid-column: 1 / -1;
-  max-width: 22ch;
+  max-width: 13.76em;
 }
 
 .shead__aside {
@@ -229,7 +229,7 @@
 
 .phead__lead {
   grid-column: 1 / -1;
-  max-width: 40ch;
+  max-width: 24.9em;
   color: var(--ink-2);
 }
 

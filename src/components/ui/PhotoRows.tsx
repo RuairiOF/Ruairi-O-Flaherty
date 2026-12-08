@@ -15,6 +15,8 @@ interface Props {
   className?: string
   /** Gap between photos, px (matches --rs-gap). */
   gap?: number
+  /** How many photos from the start are on screen at once, so load straight away. */
+  eager?: number
 }
 
 const aspectOf = (src: string) => {
@@ -27,7 +29,7 @@ const aspectOf = (src: string) => {
  * are filled until they would be taller than the target; a short last row
  * keeps the same height rather than stretching.
  */
-export function PhotoRows({ photos, rowHeight, onOpen, className = '', gap = 12 }: Props) {
+export function PhotoRows({ photos, rowHeight, onOpen, className = '', gap = 12, eager = 0 }: Props) {
   const ref = useRef<HTMLDivElement>(null)
   // a first guess from the window, corrected before the first paint
   const [width, setWidth] = useState(() => Math.min(1600, window.innerWidth - 40))
@@ -73,7 +75,7 @@ export function PhotoRows({ photos, rowHeight, onOpen, className = '', gap = 12 
               const a = aspectOf(p.src)
               const share = `${a} ${a} 0`
               const content = (
-                <Img src={p.src} alt={p.alt} sizes={`${Math.ceil(a * target)}px`} />
+                <Img src={p.src} alt={p.alt} sizes={`${Math.ceil(a * target)}px`} priority={i < eager} />
               )
               return onOpen ? (
                 <button

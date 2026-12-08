@@ -234,7 +234,7 @@
 }
 
 .film__ch-title {
-  max-width: 13ch;
+  max-width: 8.13em;
   font-size: var(--fs-h1);
   font-weight: 500;
   line-height: 0.96;
@@ -243,7 +243,7 @@
 }
 
 .film__ch-body {
-  max-width: 34ch;
+  max-width: 21.16em;
   margin-top: clamp(14px, 2.2vh, 24px);
   font-size: var(--fs-lead);
   line-height: 1.42;
@@ -552,7 +552,7 @@
   .film__lead,
   .film__ch-body {
     font-size: 0.9375rem;
-    max-width: 42ch;
+    max-width: 26.46em;
   }
   .film__ch-label {
     margin-bottom: 8px;
@@ -603,7 +603,7 @@
   margin-top: 14px;
   font-size: 1rem;
   line-height: 1.5;
-  max-width: 36ch;
+  max-width: 22.64em;
 }
 
 .film--mobile .film__ch-label {
@@ -681,7 +681,7 @@
 }
 
 .intro__ch-body {
-  max-width: 44ch;
+  max-width: 27.63em;
   color: var(--ink-2);
 }
 
@@ -712,7 +712,7 @@
 }
 
 .about__text {
-  max-width: 34ch;
+  max-width: 21.16em;
 }
 
 @media (min-width: 900px) {
@@ -773,7 +773,7 @@
 }
 
 .feature__desc {
-  max-width: 40ch;
+  max-width: 24.9em;
   margin-top: clamp(16px, 2vw, 24px);
   font-size: var(--fs-lead);
   line-height: 1.45;
@@ -969,7 +969,7 @@
 }
 
 .role__sum {
-  max-width: 52ch;
+  max-width: 32.65em;
   color: rgb(255 255 255 / 0.9);
 }
 

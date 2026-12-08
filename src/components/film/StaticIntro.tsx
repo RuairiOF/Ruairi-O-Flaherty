@@ -14,7 +14,8 @@ export function StaticIntro() {
       <div className="wrap">
         <div className="intro__head">
           <h1 className="intro__name t-display" id="intro-title">
-            Ruairí O’Flaherty
+            Ruairí <br />
+            O’Flaherty
           </h1>
           <p className="intro__lead t-lead">
             {HERO.lead[0]} <br />

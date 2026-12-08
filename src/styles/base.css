@@ -11,11 +11,15 @@
   src: url('/fonts/inter-4.001-latin.woff2') format('woff2');
 }
 
-/* Metric-matched stand-in while Inter loads, so nothing reflows when it arrives. */
+/*
+ * Metric-matched stand-in while Inter loads, so nothing reflows when it
+ * arrives. Text widths are set in em rather than ch for the same reason:
+ * ch follows whichever face is showing.
+ */
 @font-face {
   font-family: 'Inter fallback';
   src: local('Arial'), local('Helvetica Neue'), local('Helvetica');
-  size-adjust: 107%;
+  size-adjust: 104.9%;
   ascent-override: 90.5%;
   descent-override: 22.5%;
   line-gap-override: 0%;
