@@ -244,6 +244,7 @@ Sitemap: ${toAbsoluteUrl('/sitemap.xml', siteConfig.url)}
 `
 }
 
+/** The jump itself stays on the same host, so preview deployments do not send readers to the live site. */
 function createRedirectPage(fromPath: string, toPath: string): string {
   const toAbsolute = toAbsoluteUrl(toPath, siteConfig.url)
   const fromAbsolute = toAbsoluteUrl(fromPath, siteConfig.url)
@@ -253,14 +254,14 @@ function createRedirectPage(fromPath: string, toPath: string): string {
   <head>
     <meta charset="utf-8" />
     <title>Redirecting...</title>
-    <meta http-equiv="refresh" content="0; url=${escapeHtml(toAbsolute)}" />
+    <meta http-equiv="refresh" content="0; url=${escapeHtml(toPath)}" />
     <link rel="canonical" href="${escapeHtml(toAbsolute)}" />
     <meta name="robots" content="noindex, follow" />
     <meta property="og:url" content="${escapeHtml(fromAbsolute)}" />
   </head>
   <body>
-    <p>Redirecting to <a href="${escapeHtml(toAbsolute)}">${escapeHtml(toAbsolute)}</a>.</p>
-    <script>window.location.replace(${JSON.stringify(toAbsolute)});</script>
+    <p>Redirecting to <a href="${escapeHtml(toPath)}">${escapeHtml(toAbsolute)}</a>.</p>
+    <script>window.location.replace(${JSON.stringify(toPath)});</script>
   </body>
 </html>
 `
