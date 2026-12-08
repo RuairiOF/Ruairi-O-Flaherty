@@ -3,7 +3,6 @@ import { Link } from 'react-router-dom'
 import { ArrowUpRight } from 'lucide-react'
 import SmartImage from '../SmartImage'
 import SpotlightCard from '../reactbits/SpotlightCard'
-import ShinyText from '../reactbits/ShinyText'
 import {
   gsap,
   useGSAP,
@@ -121,7 +120,7 @@ export default function ProjectRow({
               {project.tags.slice(0, 5).map(tag => (
                 <li
                   key={tag}
-                  className="glass-panel rounded-full px-3 py-1 font-mono text-[11px] uppercase tracking-wider text-ink-muted"
+                  className="glass-panel rounded-full px-3 py-1 text-xs text-ink-muted"
                 >
                   {tag}
                 </li>
@@ -135,7 +134,7 @@ export default function ProjectRow({
             aria-label={`View the ${project.title} case study`}
             className="mt-1 inline-flex w-max items-center gap-1.5 text-sm font-medium text-accent after:absolute after:inset-0 after:z-20 after:rounded-2xl after:content-['']"
           >
-            <ShinyText>View case study</ShinyText>
+            View case study
             <ArrowUpRight
               aria-hidden="true"
               className="h-4 w-4 transition-transform duration-base ease-out-expo group-hover:translate-x-0.5 group-hover:-translate-y-0.5"

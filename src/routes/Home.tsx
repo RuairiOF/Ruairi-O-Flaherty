@@ -8,12 +8,12 @@ import {
   Arrow,
   ContactSection,
   ExperienceSection,
-  HomeFooter,
   ToolsSection,
   WorkSection,
 } from '../components/homefilm/Sections'
 import { useCursorFx, useHomeMotion } from '../components/homefilm/useHomeMotion'
 import { stopScroll } from '../components/homefilm/scroll'
+import { Footer } from '../components/Footer'
 import '../styles/home.css'
 
 type Mode = 'desktop' | 'mobile' | 'static'
@@ -175,7 +175,7 @@ export function Home() {
         <ToolsSection />
         <ContactSection />
       </main>
-      <HomeFooter />
+      <Footer />
       <div className="rh-cursor" data-cursor-pill aria-hidden="true">
         <span data-cursor-label>View project</span>
         <Arrow />

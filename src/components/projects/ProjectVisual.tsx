@@ -52,7 +52,7 @@ export default function ProjectVisual({
                 className="h-6 w-6 text-accent sm:h-8 sm:w-8"
                 strokeWidth={1.6}
               />
-              <p className="mt-3 font-mono text-[10px] uppercase tracking-[0.18em] text-ink-muted">
+              <p className="mt-3 text-xs font-medium text-ink-muted">
                 Factory
               </p>
               <p className="mt-1 font-display text-lg font-semibold text-ink sm:text-2xl">
@@ -75,7 +75,7 @@ export default function ProjectVisual({
                 className="ml-auto h-6 w-6 text-accent-2 sm:h-8 sm:w-8"
                 strokeWidth={1.6}
               />
-              <p className="mt-3 font-mono text-[10px] uppercase tracking-[0.18em] text-ink-muted">
+              <p className="mt-3 text-xs font-medium text-ink-muted">
                 Direct
               </p>
               <p className="mt-1 font-display text-lg font-semibold text-ink sm:text-2xl">
@@ -90,7 +90,7 @@ export default function ProjectVisual({
                 Direct importing of Chinese-market bikes, including freight and
                 inspection.
               </p>
-              <p className="font-mono text-xs uppercase tracking-[0.2em] text-ink-muted">
+              <p className="text-sm font-medium text-ink-muted">
                 Sur-Ron / Talaria
               </p>
             </div>
@@ -114,13 +114,15 @@ export default function ProjectVisual({
           (compact ? 'max-w-xl px-5' : 'max-w-5xl px-6 sm:px-10')
         }
       >
-        <div className="mb-4 flex items-center justify-between font-mono text-[10px] uppercase tracking-[0.18em] text-white/55">
-          <span>printbot / pipeline</span>
-          <span className="flex items-center gap-2 text-emerald-300">
-            <span className="h-1.5 w-1.5 rounded-full bg-emerald-300 shadow-[0_0_12px_currentColor]" />
-            ready
-          </span>
-        </div>
+        {!compact && (
+          <div className="mb-4 flex items-center justify-between text-xs font-medium text-white/60">
+            <span>Print pipeline</span>
+            <span className="flex items-center gap-2 text-emerald-300">
+              <span className="h-1.5 w-1.5 rounded-full bg-emerald-300" />
+              Ready
+            </span>
+          </div>
+        )}
 
         <div
           className={
@@ -131,7 +133,7 @@ export default function ProjectVisual({
           {systemNodes.map(({ label, icon: Icon, status }, index) => (
             <div
               key={label}
-              className="relative rounded-xl border border-white/10 bg-white/[0.06] p-3 backdrop-blur-md sm:p-5"
+              className="relative rounded-xl border border-white/10 bg-white/[0.08] p-3 sm:p-5"
             >
               <div className="flex items-start justify-between">
                 <Icon
@@ -146,7 +148,7 @@ export default function ProjectVisual({
                 {label}
               </p>
               {!compact && (
-                <p className="mt-1 font-mono text-[9px] uppercase tracking-[0.16em] text-white/40">
+                <p className="mt-1 text-xs font-medium text-white/40">
                   {status}
                 </p>
               )}
@@ -156,12 +158,12 @@ export default function ProjectVisual({
 
         {!compact && (
           <div className="mt-4 grid grid-cols-[1fr_auto_1fr] items-center gap-3 rounded-xl border border-white/10 bg-black/25 px-4 py-3">
-            <span className="font-mono text-[10px] uppercase tracking-[0.16em] text-white/45">
+            <span className="text-xs font-medium text-white/45">
               Shopify order
             </span>
             <ArrowRight className="h-4 w-4 text-white" />
-            <span className="text-right font-mono text-[10px] uppercase tracking-[0.16em] text-emerald-300">
-              print queue
+            <span className="text-right text-xs font-medium text-emerald-300">
+              Print queue
             </span>
           </div>
         )}

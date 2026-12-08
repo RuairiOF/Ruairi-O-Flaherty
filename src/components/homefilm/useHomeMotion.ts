@@ -42,10 +42,10 @@ export function useHomeMotion(root: RefObject<HTMLElement>, enabled: boolean, ke
                 gsap.set(target, { autoAlpha: 1 })
                 return gsap.from(self.lines, {
                   yPercent: 112,
-                  duration: 1.25,
+                  duration: 0.8,
                   ease: 'expo.out',
-                  stagger: 0.08,
-                  scrollTrigger: { trigger: target, start: 'top 90%', once: true },
+                  stagger: 0.06,
+                  scrollTrigger: { trigger: target, start: 'top 96%', once: true },
                 })
               },
             })
@@ -76,16 +76,16 @@ export function useHomeMotion(root: RefObject<HTMLElement>, enabled: boolean, ke
       // Fades: one trigger per element, staggered against its siblings. (ScrollTrigger.batch
       // holds its callback until the next scroll event, so a long jump left things hidden.)
       const reveals = all(el, '[data-reveal]')
-      gsap.set(reveals, { opacity: 0, y: 26 })
+      gsap.set(reveals, { opacity: 0, y: 14 })
       reveals.forEach((item) => {
         const siblings = item.parentElement ? all(item.parentElement, ':scope > [data-reveal]') : [item]
         gsap.to(item, {
           opacity: 1,
           y: 0,
-          duration: 1.15,
+          duration: 0.6,
           ease: 'expo.out',
-          delay: Math.max(0, siblings.indexOf(item)) * 0.07,
-          scrollTrigger: { trigger: item, start: 'top 94%', once: true },
+          delay: Math.min(4, Math.max(0, siblings.indexOf(item))) * 0.04,
+          scrollTrigger: { trigger: item, start: 'top 98%', once: true },
         })
       })
 
@@ -95,9 +95,9 @@ export function useHomeMotion(root: RefObject<HTMLElement>, enabled: boolean, ke
           { scaleX: 0 },
           {
             scaleX: 1,
-            duration: 1.6,
+            duration: 0.9,
             ease: 'expo.inOut',
-            scrollTrigger: { trigger: rule.parentElement ?? rule, start: 'top 92%', once: true },
+            scrollTrigger: { trigger: rule.parentElement ?? rule, start: 'top 96%', once: true },
           },
         )
       })
@@ -109,17 +109,17 @@ export function useHomeMotion(root: RefObject<HTMLElement>, enabled: boolean, ke
         const img = plate.querySelector('img')
         const tl = gsap
           .timeline({ paused: true })
-          .fromTo(reveal, { clipPath: 'inset(100% 0% 0% 0%)' }, { clipPath: 'inset(0% 0% 0% 0%)', duration: 1.5, ease: 'expo.inOut' })
-          .fromTo(move, { scale: 1.3 }, { scale: 1, duration: 2.1, ease: 'expo.out' }, 0.2)
+          .fromTo(reveal, { clipPath: 'inset(100% 0% 0% 0%)' }, { clipPath: 'inset(0% 0% 0% 0%)', duration: 0.9, ease: 'expo.inOut' })
+          .fromTo(move, { scale: 1.12 }, { scale: 1, duration: 1.3, ease: 'expo.out' }, 0.1)
         // open the plate once its picture can be drawn (or after a short wait),
         // so the wipe never reveals an empty frame
         ScrollTrigger.create({
           trigger: plate,
-          start: 'top 88%',
+          start: 'top 96%',
           once: true,
           onEnter: () => {
             const ready = img && !img.complete && img.decode ? img.decode().catch(() => undefined) : Promise.resolve()
-            Promise.race([ready, new Promise((r) => window.setTimeout(r, 1200))]).then(() => {
+            Promise.race([ready, new Promise((r) => window.setTimeout(r, 600))]).then(() => {
               if (alive) tl.play()
             })
           },
@@ -132,9 +132,9 @@ export function useHomeMotion(root: RefObject<HTMLElement>, enabled: boolean, ke
       all(el, wide ? '[data-inset]' : '[data-none]').forEach((inset) => {
         gsap.fromTo(
           inset,
-          { y: 70 },
+          { y: 40 },
           {
-            y: -70,
+            y: -40,
             ease: 'none',
             scrollTrigger: { trigger: inset.parentElement ?? inset, start: 'top bottom', end: 'bottom top', scrub: true },
           },
@@ -157,11 +157,11 @@ export function useHomeMotion(root: RefObject<HTMLElement>, enabled: boolean, ke
         num.textContent = `${prefix}${fmt.format(0)}${suffix}`
         gsap.to(o, {
           v: target,
-          duration: 1.3,
+          duration: 1,
           ease: 'power3.out',
           // start with the row that fades in, not the number inside it: the number
           // sits lower, so a row stopped near the bottom showed a visible 0
-          scrollTrigger: { trigger: num.closest<HTMLElement>('[data-reveal]') ?? num, start: 'top 94%', once: true },
+          scrollTrigger: { trigger: num.closest<HTMLElement>('[data-reveal]') ?? num, start: 'top 98%', once: true },
           onUpdate: () => {
             num.textContent = `${prefix}${fmt.format(o.v)}${suffix}`
           },
@@ -179,10 +179,10 @@ export function useHomeMotion(root: RefObject<HTMLElement>, enabled: boolean, ke
           {
             opacity: 1,
             y: 0,
-            duration: 0.9,
+            duration: 0.5,
             ease: 'expo.out',
-            stagger: 0.03,
-            scrollTrigger: { trigger: list, start: 'top 95%', once: true },
+            stagger: 0.02,
+            scrollTrigger: { trigger: list, start: 'top 98%', once: true },
           },
         )
       })
@@ -223,16 +223,16 @@ export function useCursorFx(root: RefObject<HTMLElement>, key: unknown) {
 
     el.classList.add('rh-cursor-ready')
     gsap.set(pill, { xPercent: -50, yPercent: -50, x: -200, y: -200, opacity: 0, scale: 0.5 })
-    const pillX = gsap.quickTo(pill, 'x', { duration: 0.42, ease: 'power3' })
-    const pillY = gsap.quickTo(pill, 'y', { duration: 0.42, ease: 'power3' })
+    const pillX = gsap.quickTo(pill, 'x', { duration: 0.22, ease: 'power3' })
+    const pillY = gsap.quickTo(pill, 'y', { duration: 0.22, ease: 'power3' })
     let peekX: ((v: number) => void) | null = null
     let peekY: ((v: number) => void) | null = null
     let peekR: ((v: number) => void) | null = null
     if (peek) {
       gsap.set(peek, { x: -600, y: -600, yPercent: -50, opacity: 0, scale: 0.86 })
-      peekX = gsap.quickTo(peek, 'x', { duration: 0.75, ease: 'power3' })
-      peekY = gsap.quickTo(peek, 'y', { duration: 0.75, ease: 'power3' })
-      peekR = gsap.quickTo(peek, 'rotation', { duration: 0.9, ease: 'power3' })
+      peekX = gsap.quickTo(peek, 'x', { duration: 0.45, ease: 'power3' })
+      peekY = gsap.quickTo(peek, 'y', { duration: 0.45, ease: 'power3' })
+      peekR = gsap.quickTo(peek, 'rotation', { duration: 0.55, ease: 'power3' })
     }
 
     let pillOn = false

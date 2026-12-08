@@ -60,17 +60,20 @@ export function useRevealOnScroll<T extends HTMLElement = HTMLDivElement>(
       if (!el) return
       const items: gsap.TweenTarget = targets ? el.querySelectorAll(targets) : el
       const reduced = prefersReducedMotion()
+      // Anything already on screen when the page opens is simply there; only
+      // blocks further down fade in, quickly, as they arrive.
+      if (reduced || el.getBoundingClientRect().top < window.innerHeight * 0.92) return
 
       gsap.fromTo(
         items,
-        reduced ? { opacity: 0 } : { opacity: 0, y },
+        { opacity: 0, y: Math.min(y, 14) },
         {
           opacity: 1,
           y: 0,
-          duration: reduced ? DUR_FAST : duration,
+          duration: Math.min(duration, 0.5),
           ease: EASE_OUT_EXPO,
-          stagger: reduced ? 0 : stagger,
-          delay,
+          stagger: Math.min(stagger, 0.05),
+          delay: Math.min(delay, 0.05),
           scrollTrigger: {
             trigger: el,
             start: 'top 85%',

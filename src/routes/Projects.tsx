@@ -1,6 +1,5 @@
 import { useMemo } from 'react'
 import { SEO } from '../components/SEO'
-import BlurText from '../components/reactbits/BlurText'
 import ProjectRow from '../components/projects/ProjectRow'
 import Reveal from '../components/projects/Reveal'
 import { getAllProjects } from '../content/cv'
@@ -33,13 +32,7 @@ export function Projects() {
             <Reveal>
               <p className="eyebrow">Work</p>
             </Reveal>
-            <BlurText
-              as="h1"
-              text="Projects"
-              className="heading-1 mt-4 block text-ink"
-              duration={0.8}
-              stagger={0.06}
-            />
+            <h1 className="heading-1 mt-4 text-ink">Projects</h1>
             <Reveal delay={0.1}>
               <p className="prose mt-5 text-lg">
                 A few projects from university and my spare time: 3D printing,

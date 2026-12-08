@@ -1,6 +1,5 @@
 import { SEO } from '../components/SEO'
 import PhotoGrid from '../components/photos/PhotoGrid'
-import BlurText from '../components/reactbits/BlurText'
 import { galleryPhotos } from '../content/photos'
 import { getStaticSeoPage } from '../content/seo-pages'
 
@@ -24,10 +23,7 @@ export function Photos() {
         <div className="shell-wide">
           <header className="mb-12 max-w-3xl lg:mb-16">
             <p className="eyebrow mb-4">Gallery</p>
-            <h1 className="heading-1 text-ink">
-              <BlurText as="span" text="3D printing" className="block" />{' '}
-              <span className="block gradient-text animate-fade-in">photos</span>
-            </h1>
+            <h1 className="heading-1 text-ink">3D printing photos</h1>
             <p className="prose mt-6 text-lg">
               {galleryPhotos.length} photos of prints, prototypes and finished products
               from ROF’s 3D. Select a photo to see it full size.

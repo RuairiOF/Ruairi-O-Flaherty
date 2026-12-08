@@ -60,14 +60,14 @@ export default function ProjectDeepDive({ caseStudy }: ProjectDeepDiveProps) {
                 <div className="flex items-start justify-between gap-2">
                   <p
                     className={
-                      'font-mono text-[10px] uppercase tracking-[0.16em] ' +
+                      'text-xs font-medium ' +
                       (isSystem ? 'text-white/80' : 'text-accent')
                     }
                   >
                     {step.label}
                   </p>
                   {step.status && (
-                    <span className="rounded-full border border-white/25 bg-white/10 px-2 py-0.5 font-mono text-[8px] uppercase tracking-[0.12em] text-white">
+                    <span className="rounded-full border border-white/25 bg-white/10 px-2 py-0.5 text-xs font-medium text-white">
                       {step.status}
                     </span>
                   )}
@@ -115,7 +115,7 @@ export default function ProjectDeepDive({ caseStudy }: ProjectDeepDiveProps) {
             y={24}
           >
             <article className="glass-panel h-full rounded-2xl p-6 sm:p-7">
-              <p className="font-mono text-[10px] uppercase tracking-[0.18em] text-accent">
+              <p className="text-xs font-medium text-accent">
                 {section.eyebrow}
               </p>
               <h3 className="heading-4 mt-3 text-ink">{section.title}</h3>

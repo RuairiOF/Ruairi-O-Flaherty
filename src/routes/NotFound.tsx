@@ -43,7 +43,7 @@ export function NotFound() {
 
       <ClickSpark className="section flex min-h-[70vh] items-center">
         <div className="shell text-center">
-          <p className="eyebrow mb-6">Error / 404</p>
+          <p className="eyebrow mb-6">Error 404</p>
 
           <div className="flex justify-center overflow-hidden">
             <FuzzyText fontSize="clamp(5rem, 18vw, 11rem)" fontWeight={600} fontFamily="'InterVariable', 'Inter', system-ui, sans-serif">

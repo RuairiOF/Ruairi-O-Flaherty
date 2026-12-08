@@ -1,6 +1,5 @@
 import { useCallback, useMemo, useState } from 'react'
 import { SEO } from '../components/SEO'
-import BlurText from '../components/reactbits/BlurText'
 import Lightbox, { type LightboxItem } from '../components/Lightbox'
 import { SkillCard } from '../components/skills/SkillCard'
 import { SkillDialog } from '../components/skills/SkillDialog'
@@ -64,12 +63,7 @@ export function Skills() {
       <header className="section-sm">
         <div className="shell">
           <p className="eyebrow">Tools</p>
-          <BlurText
-            as="h1"
-            text="Skills and tools"
-            className="heading-1 mt-3 block text-ink"
-            stagger={0.06}
-          />
+          <h1 className="heading-1 mt-3 text-ink">Skills and tools</h1>
           <p className="prose mt-5 max-w-2xl text-lg">
             Tools I use for design, printing, software and running the shops.
             Each card has a short description and examples.

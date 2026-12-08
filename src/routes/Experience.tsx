@@ -1,7 +1,6 @@
 import { useMemo } from 'react'
 import { GraduationCap } from 'lucide-react'
 import { SEO } from '../components/SEO'
-import BlurText from '../components/reactbits/BlurText'
 import {
   Timeline,
   TimelineBullets,
@@ -54,13 +53,7 @@ export function Experience() {
       <header className="section-sm">
         <div className="shell">
           <p className="eyebrow">Work and study</p>
-          <BlurText
-            as="h1"
-            text="Experience"
-            className="heading-1 mt-3 block text-ink"
-            animateBy="chars"
-            stagger={0.03}
-          />
+          <h1 className="heading-1 mt-3 text-ink">Experience</h1>
           <p className="prose mt-5 max-w-2xl text-lg">
             My work placements, summer jobs and time at UCD.
           </p>

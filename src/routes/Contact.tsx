@@ -1,7 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { ArrowUpRight, Check, Copy, Github, Globe, Linkedin, Mail, Phone } from 'lucide-react'
 import { SEO } from '../components/SEO'
-import Magnet from '../components/reactbits/Magnet'
 import { cvData } from '../content/cv'
 import { getStaticSeoPage } from '../content/seo-pages'
 import { gsap, prefersReducedMotion } from '../lib/motion'
@@ -101,7 +100,7 @@ export function Contact() {
 
           {/* Email — click to copy */}
           <div className="mt-12 flex flex-col items-start gap-4 sm:flex-row sm:items-center">
-            <Magnet padding={20} magnetStrength={0.25}>
+            <div>
               <button
                 type="button"
                 onClick={copyEmail}
@@ -127,7 +126,7 @@ export function Contact() {
                   aria-hidden="true"
                 />
               </button>
-            </Magnet>
+            </div>
 
             <div className="flex flex-col gap-1">
               <a href={`mailto:${person.email}`} className="btn btn-ghost btn-sm w-fit">
@@ -155,7 +154,7 @@ export function Contact() {
                 {socials.map((social) => {
                   const Icon = social.icon
                   return (
-                    <Magnet key={social.name} className="w-full" padding={12} magnetStrength={0.2}>
+                    <div className="w-full">
                       <a
                         href={social.url}
                         target="_blank"
@@ -176,7 +175,7 @@ export function Contact() {
                           aria-hidden="true"
                         />
                       </a>
-                    </Magnet>
+                    </div>
                   )
                 })}
               </div>

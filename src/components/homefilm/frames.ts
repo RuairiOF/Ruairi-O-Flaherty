@@ -121,6 +121,8 @@ export class FrameStore {
       this.bitmaps[i]?.close()
       this.bitmaps[i] = null
     }
+    this.retired.forEach((b) => b.close())
+    this.retired = []
   }
 
   /** Share of the frames queued so far that have settled (arrived, or given up on). */
@@ -291,9 +293,34 @@ export class FrameStore {
         }
       }
       if (worst < 0) return
-      this.bitmaps[worst]?.close()
+      const old = this.bitmaps[worst]
+      if (old) this.closeLater(old)
       this.bitmaps[worst] = null
       this.cached--
     }
+  }
+
+  /** Releasing a decoded frame takes a few ms; do it between scroll frames, not during one. */
+  private retired: ImageBitmap[] = []
+  private retireTimer = 0
+  private closeLater(bmp: ImageBitmap) {
+    this.retired.push(bmp)
+    if (this.retireTimer) return
+    type Idle = (cb: (d: { timeRemaining: () => number }) => void, o?: { timeout: number }) => number
+    const idle = (window as Window & { requestIdleCallback?: Idle }).requestIdleCallback
+    const drain = (d?: { timeRemaining: () => number }) => {
+      this.retireTimer = 0
+      // in idle time, close as many as fit; otherwise a few at a time
+      let n = 0
+      while (this.retired.length && (d ? d.timeRemaining() > 2 || n === 0 : n < 4)) {
+        this.retired.shift()?.close()
+        n++
+      }
+      if (this.retired.length) schedule()
+    }
+    const schedule = () => {
+      this.retireTimer = idle ? idle(drain, { timeout: 500 }) : window.setTimeout(() => drain(), 60)
+    }
+    schedule()
   }
 }

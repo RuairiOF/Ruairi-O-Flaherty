@@ -80,7 +80,7 @@ export function TimelineItem({
 export function TimelineMeta({ dates, index }: { dates: string; index: number }) {
   return (
     <div className="flex items-center gap-3">
-      <span className="font-mono text-xs uppercase tracking-[0.18em] text-accent-2">{dates}</span>
+      <span className="text-sm font-medium text-accent-2">{dates}</span>
       <span aria-hidden="true" className="h-px flex-1 bg-line/10" />
       <span className="font-mono text-xs text-ink-muted">
         {String(index + 1).padStart(2, '0')}

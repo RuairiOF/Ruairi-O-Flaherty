@@ -806,15 +806,15 @@ export function FilmStage({ profile, onUnsupported }: { profile: FilmProfile; on
     const playIntro = () => {
       gsap
         .timeline({ onUpdate: () => void (dirty = true), onComplete: finishIntro })
-        .to(intro, { open: 1, duration: 1.5, ease: 'expo.inOut' }, 0)
-        .to(intro, { scale: 1, duration: 2.6, ease: 'expo.out' }, 0)
-        .to(horizon, { opacity: 0, duration: 0.7, ease: 'power2.out' }, 0.55)
-        .set(heroInner, { visibility: 'visible' }, 0.3)
-        .fromTo(heroChars, { yPercent: 112 }, { yPercent: 0, duration: 1.5, ease: 'expo.out', stagger: 0.026 }, 0.3)
-        .fromTo(heroEyebrow, { opacity: 0, y: 16 }, { opacity: 1, y: 0, duration: 1.1, ease: 'expo.out' }, 0.75)
-        .fromTo(heroLeadLines, { yPercent: -112 }, { yPercent: 0, duration: 1.3, ease: 'expo.out', stagger: 0.08 }, 0.5)
-        .to(hudInner, { opacity: 1, duration: 1.2, ease: 'power2.out' }, 1.0)
-        .add(() => setFilmNav({ ready: true }), 0.9)
+        .to(intro, { open: 1, duration: 1.1, ease: 'expo.inOut' }, 0)
+        .to(intro, { scale: 1, duration: 1.8, ease: 'expo.out' }, 0)
+        .to(horizon, { opacity: 0, duration: 0.5, ease: 'power2.out' }, 0.4)
+        .set(heroInner, { visibility: 'visible' }, 0.2)
+        .fromTo(heroChars, { yPercent: 112 }, { yPercent: 0, duration: 1.1, ease: 'expo.out', stagger: 0.02 }, 0.2)
+        .fromTo(heroEyebrow, { opacity: 0, y: 12 }, { opacity: 1, y: 0, duration: 0.9, ease: 'expo.out' }, 0.5)
+        .fromTo(heroLeadLines, { yPercent: -112 }, { yPercent: 0, duration: 1, ease: 'expo.out', stagger: 0.06 }, 0.35)
+        .to(hudInner, { opacity: 1, duration: 0.9, ease: 'power2.out' }, 0.7)
+        .add(() => setFilmNav({ ready: true }), 0.6)
     }
 
     // handled on the next frame, so a size change never feeds back into the same layout pass
@@ -830,11 +830,20 @@ export function FilmStage({ profile, onUnsupported }: { profile: FilmProfile; on
     resize()
     readScroll()
 
-    const startAtTop = targetVh < 0.05 && !reduceMotion
+    // The opening plays once per visit. Coming back to the homepage later
+    // (Back, the logo, a link) shows the page straight away.
+    let seenOpening = false
+    try {
+      seenOpening = sessionStorage.getItem('rh-opening') === '1'
+      sessionStorage.setItem('rh-opening', '1')
+    } catch {
+      /* storage blocked: play it */
+    }
+    const startAtTop = targetVh < 0.05 && !reduceMotion && !seenOpening
     if (startAtTop) {
       intro.open = 0
       intro.scale = 1.12
-      gsap.fromTo(horizon, { scaleX: 0 }, { scaleX: 1, duration: 0.95, ease: 'expo.inOut', delay: 0.05 })
+      gsap.fromTo(horizon, { scaleX: 0 }, { scaleX: 1, duration: 0.7, ease: 'expo.inOut', delay: 0.05 })
     }
 
     window.addEventListener('scroll', readScroll, { passive: true })
@@ -853,7 +862,7 @@ export function FilmStage({ profile, onUnsupported }: { profile: FilmProfile; on
         skipIntro()
         return
       }
-      const wait = Math.max(0, 880 - (performance.now() - mountedAt))
+      const wait = Math.max(0, 620 - (performance.now() - mountedAt))
       window.setTimeout(() => {
         if (!alive) return
         if (store.nearest(0, 0) < 0) intro.scale = 1

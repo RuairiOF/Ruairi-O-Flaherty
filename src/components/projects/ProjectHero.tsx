@@ -1,8 +1,6 @@
 import { Link } from 'react-router-dom'
 import { ArrowLeft, ArrowUpRight } from 'lucide-react'
 import SmartImage from '../SmartImage'
-import BlurText from '../reactbits/BlurText'
-import ShinyText from '../reactbits/ShinyText'
 import { isExternalUrl } from '../../lib/utils'
 import type { Project } from '../../types'
 import ProjectVisual from './ProjectVisual'
@@ -92,13 +90,7 @@ export default function ProjectHero({
                 className="glass-panel h-12 w-12 shrink-0 rounded-xl object-contain p-1.5 sm:h-16 sm:w-16 sm:p-2"
               />
             )}
-            <BlurText
-              as="h1"
-              text={project.title}
-              className="heading-1 block text-ink"
-              duration={0.8}
-              stagger={0.06}
-            />
+            <h1 className="heading-1 text-ink">{project.title}</h1>
           </div>
 
           <p className="prose mt-4 max-w-2xl text-base sm:text-lg">
@@ -116,7 +108,7 @@ export default function ProjectHero({
                         ·
                       </span>
                     )}
-                    <span className="uppercase tracking-wider">{tag}</span>
+                    <span>{tag}</span>
                   </li>
                 ))}
             </ul>
@@ -140,11 +132,7 @@ export default function ProjectHero({
                       }
                       className="inline-flex items-center gap-1 rounded-full border border-line/10 px-3 py-1.5 text-ink transition-colors duration-base hover:border-accent/40 hover:text-accent"
                     >
-                      {link.primary ? (
-                        <ShinyText>{link.label}</ShinyText>
-                      ) : (
-                        link.label
-                      )}
+                      {link.label}
                       <ArrowUpRight
                         aria-hidden="true"
                         className="h-3.5 w-3.5"

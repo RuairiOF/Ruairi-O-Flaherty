@@ -1,7 +1,6 @@
 import { Link } from 'react-router-dom'
 import { ArrowLeft, ArrowRight } from 'lucide-react'
 import SmartImage from '../SmartImage'
-import Magnet from '../reactbits/Magnet'
 import { getProjectMedia } from './media'
 import type { Project } from '../../types'
 
@@ -28,9 +27,9 @@ function NavCard({ project, direction }: NavCardProps) {
         isNext ? 'sm:flex-row-reverse sm:text-right' : ''
       }`}
     >
-      <Magnet className="shrink-0 text-ink-muted transition-colors duration-base group-hover:text-accent" padding={12}>
+      <span className="shrink-0 text-ink-muted transition-colors duration-base group-hover:text-accent">
         <Arrow aria-hidden="true" className="h-5 w-5" />
-      </Magnet>
+      </span>
 
       <div className="min-w-0 flex-1">
         <p className="eyebrow">{isNext ? 'Next project' : 'Previous project'}</p>

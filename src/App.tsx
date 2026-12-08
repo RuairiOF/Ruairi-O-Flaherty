@@ -1,39 +1,71 @@
-import { Suspense, lazy } from 'react'
-import { BrowserRouter as Router, Navigate, Routes, Route, useLocation } from 'react-router-dom'
+import { Suspense, lazy, useEffect } from 'react'
+import {
+  BrowserRouter as Router,
+  Navigate,
+  Routes,
+  Route,
+  useLocation,
+} from 'react-router-dom'
 import { Navbar } from './components/Navbar'
 import { Footer } from './components/Footer'
 import { SkipToContent } from './components/SkipToContent'
 import { ScrollToTop } from './components/ScrollToTop'
 
-const Home = lazy(() => import('./routes/Home').then((m) => ({ default: m.Home })))
-const Projects = lazy(() => import('./routes/Projects').then((m) => ({ default: m.Projects })))
+const loadHome = () => import('./routes/Home')
+const loadProjects = () => import('./routes/Projects')
+const loadProjectDetail = () => import('./routes/ProjectDetail')
+const loadExperience = () => import('./routes/Experience')
+const loadSkills = () => import('./routes/Skills')
+const loadContact = () => import('./routes/Contact')
+const loadPhotos = () => import('./routes/Photos')
+const loadNotFound = () => import('./routes/NotFound')
+
+const Home = lazy(() => loadHome().then(m => ({ default: m.Home })))
+const Projects = lazy(() => loadProjects().then(m => ({ default: m.Projects })))
 const ProjectDetail = lazy(() =>
-  import('./routes/ProjectDetail').then((m) => ({ default: m.ProjectDetail })),
+  loadProjectDetail().then(m => ({ default: m.ProjectDetail }))
 )
 const Experience = lazy(() =>
-  import('./routes/Experience').then((m) => ({ default: m.Experience })),
+  loadExperience().then(m => ({ default: m.Experience }))
 )
-const Skills = lazy(() => import('./routes/Skills').then((m) => ({ default: m.Skills })))
-const Contact = lazy(() => import('./routes/Contact').then((m) => ({ default: m.Contact })))
-const Photos = lazy(() => import('./routes/Photos').then((m) => ({ default: m.Photos })))
-const NotFound = lazy(() => import('./routes/NotFound').then((m) => ({ default: m.NotFound })))
+const Skills = lazy(() => loadSkills().then(m => ({ default: m.Skills })))
+const Contact = lazy(() => loadContact().then(m => ({ default: m.Contact })))
+const Photos = lazy(() => loadPhotos().then(m => ({ default: m.Photos })))
+const NotFound = lazy(() => loadNotFound().then(m => ({ default: m.NotFound })))
 
-function RouteFallback() {
-  return (
-    <div className="flex items-center justify-center py-32" role="status" aria-label="Loading">
-      <div className="h-8 w-8 rounded-full border-2 border-accent border-t-transparent animate-spin" />
-    </div>
-  )
+/**
+ * Once the first page has settled, fetch the code for every other page in the
+ * background, so moving between pages never waits on the network.
+ */
+function usePrefetchRoutes() {
+  useEffect(() => {
+    const all = [
+      loadHome,
+      loadProjects,
+      loadProjectDetail,
+      loadExperience,
+      loadSkills,
+      loadContact,
+      loadPhotos,
+    ]
+    const run = () => all.forEach(load => load().catch(() => undefined))
+    const w = window as Window & {
+      requestIdleCallback?: (cb: () => void, o?: { timeout: number }) => number
+    }
+    const id = window.setTimeout(
+      () =>
+        w.requestIdleCallback
+          ? w.requestIdleCallback(run, { timeout: 4000 })
+          : run(),
+      1500
+    )
+    return () => window.clearTimeout(id)
+  }, [])
 }
 
-/** Enter-only page transition: each route fades and rises in on navigation. */
-function PageTransition({ children }: { children: React.ReactNode }) {
-  const location = useLocation()
-  return (
-    <div key={location.pathname} className="motion-safe:animate-slide-up">
-      {children}
-    </div>
-  )
+/** While a page's code is still arriving, hold its space quietly. */
+function RouteFallback() {
+  return <div className="min-h-[70vh]" aria-busy="true" />
 }
 
 /** Routes that keep the site-wide navigation, footer and background. */
@@ -46,24 +78,28 @@ function SiteChrome() {
 
         <main id="main-content" className="flex-1">
           <Suspense fallback={<RouteFallback />}>
-            <PageTransition>
-              <Routes>
-                <Route path="/projects" element={<Projects />} />
-                <Route path="/projects/:slug" element={<ProjectDetail />} />
-                <Route path="/experience" element={<Experience />} />
-                <Route path="/skills" element={<Skills />} />
-                <Route path="/photos" element={<Photos />} />
-                <Route path="/contact" element={<Contact />} />
-                <Route path="/about" element={<Navigate to="/experience" replace />} />
-                {/* renamed or removed projects */}
-                <Route
-                  path="/projects/sleeptracket100"
-                  element={<Navigate to="/projects/sleeptracker100" replace />}
-                />
-                <Route path="/projects/laserlane" element={<Navigate to="/projects" replace />} />
-                <Route path="*" element={<NotFound />} />
-              </Routes>
-            </PageTransition>
+            <Routes>
+              <Route path="/projects" element={<Projects />} />
+              <Route path="/projects/:slug" element={<ProjectDetail />} />
+              <Route path="/experience" element={<Experience />} />
+              <Route path="/skills" element={<Skills />} />
+              <Route path="/photos" element={<Photos />} />
+              <Route path="/contact" element={<Contact />} />
+              <Route
+                path="/about"
+                element={<Navigate to="/experience" replace />}
+              />
+              {/* renamed or removed projects */}
+              <Route
+                path="/projects/sleeptracket100"
+                element={<Navigate to="/projects/sleeptracker100" replace />}
+              />
+              <Route
+                path="/projects/laserlane"
+                element={<Navigate to="/projects" replace />}
+              />
+              <Route path="*" element={<NotFound />} />
+            </Routes>
           </Suspense>
         </main>
 
@@ -81,7 +117,9 @@ function Shell() {
   const { pathname } = useLocation()
   if (pathname === '/') {
     return (
-      <Suspense fallback={<div style={{ minHeight: '100vh', background: '#f5f4ef' }} />}>
+      <Suspense
+        fallback={<div style={{ minHeight: '100vh', background: '#f5f4ef' }} />}
+      >
         <Home />
       </Suspense>
     )
@@ -90,8 +128,11 @@ function Shell() {
 }
 
 function App() {
+  usePrefetchRoutes()
   return (
-    <Router>
+    // Keep the current page on screen until the next one is ready, instead of
+    // flashing an empty page while its code loads.
+    <Router future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
       <ScrollToTop />
       <Shell />
     </Router>

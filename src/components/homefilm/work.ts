@@ -157,6 +157,13 @@ export const ROLES: Role[] = [
     place: 'Ireland',
   },
   {
+    when: 'Summer 2026',
+    where: 'SRLK Construction Technologies',
+    role: 'Engineering intern, NMIS programme',
+    what: 'Turned a desktop printer into a clay paste extruder, as groundwork for 3D-printed buildings.',
+    place: 'Aberdeen',
+  },
+  {
     when: 'Summer 2025',
     where: 'Patch at Dogpatch Labs',
     role: 'Software and startup fellow',

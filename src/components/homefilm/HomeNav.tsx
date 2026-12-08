@@ -1,16 +1,19 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link, useLocation } from 'react-router-dom'
 import { useFilmNav } from './navTone'
-import { scrollToElement, scrollToY } from './scroll'
+import { scrollToY } from './scroll'
 import { useDublinTime } from './useDublinTime'
 import { useFocusTrap, useScrollLock } from '../../lib/dialog'
 
+/** The same links, in the same order, on every page. */
 const LINKS: { label: string; href: string }[] = [
-  { label: 'Work', href: '#work' },
-  { label: 'Experience', href: '#experience' },
+  { label: 'Projects', href: '/projects' },
+  { label: 'Experience', href: '/experience' },
+  { label: 'Skills', href: '/skills' },
   { label: 'Photos', href: '/photos' },
-  { label: 'Contact', href: '#contact' },
+  { label: 'Contact', href: '/contact' },
 ]
+const MENU = [{ label: 'Home', href: '/' }, ...LINKS]
 
 function Roll({ children }: { children: string }) {
   return (
@@ -22,25 +25,16 @@ function Roll({ children }: { children: string }) {
 }
 
 /**
- * Navigation for the homepage. Over the film it takes its colour from the
- * picture; over the sections it reads data-nav-tone and tucks away while the
- * reader scrolls down, coming back on the way up.
+ * The site navigation, identical on every page. Over the homepage film it is
+ * transparent and takes its colour from the picture; everywhere else it is a
+ * solid bar that reads data-nav-tone from the section underneath.
  */
-export function HomeNav({ film, site = false }: { film: boolean; site?: boolean }) {
+export function HomeNav({ film }: { film: boolean }) {
   const { pathname } = useLocation()
-  const links = site ? [
-    { label: 'Projects', href: '/projects' },
-    { label: 'Experience', href: '/experience' },
-    { label: 'Skills', href: '/skills' },
-    { label: 'Photos', href: '/photos' },
-    { label: 'Contact', href: '/contact' },
-  ] : LINKS
   const filmState = useFilmNav()
   const time = useDublinTime()
   const [overFilm, setOverFilm] = useState(film)
   const [sectionTone, setSectionTone] = useState<'ink' | 'light'>('ink')
-  const [solid, setSolid] = useState(false)
-  const [hidden, setHidden] = useState(false)
   const [menuOpen, setMenuOpen] = useState(false)
   const menuRef = useRef<HTMLDivElement>(null)
   useScrollLock(menuOpen)
@@ -48,7 +42,6 @@ export function HomeNav({ film, site = false }: { film: boolean; site?: boolean 
 
   useEffect(() => {
     setMenuOpen(false)
-    let lastY = window.scrollY
     let raf = 0
     // Section edges in page coordinates, measured when the layout changes rather
     // than on every scroll frame, so scrolling never forces a layout.
@@ -80,11 +73,6 @@ export function HomeNav({ film, site = false }: { film: boolean; site?: boolean 
         for (const s of toneSections) if (probe >= s.top && probe < s.bottom) tone = s.tone
         setSectionTone(tone)
       }
-      const past = !onFilm && y > (film ? 200 : window.innerHeight * 0.6)
-      setSolid(past)
-      if (past && y > lastY + 4) setHidden(true)
-      else if (y < lastY - 4 || !past) setHidden(false)
-      lastY = y
     }
     const onScroll = () => {
       if (!raf) raf = requestAnimationFrame(update)
@@ -120,24 +108,9 @@ export function HomeNav({ film, site = false }: { film: boolean; site?: boolean 
   const tone = menuOpen ? 'light' : overPicture ? filmState.tone : sectionTone
   const linksTone = menuOpen ? 'light' : overPicture ? filmState.linksTone : sectionTone
   const clockTone = menuOpen ? 'light' : overPicture ? filmState.clockTone : sectionTone
-  const showWordmark = !film || !overFilm || !filmState.hero
-  const ready = !film || filmState.ready
-
-  const onAnchor = (e: React.MouseEvent<HTMLAnchorElement>, href: string) => {
-    if (!href.startsWith('#')) return
-    e.preventDefault()
-    setMenuOpen(false)
-    const el = document.querySelector(href)
-    scrollToElement(el)
-    // keep the router's own entry state, so Back/Forward still know this page
-    history.replaceState(history.state, '', href)
-  }
-
   const classes = [
     'rh-nav',
-    showWordmark ? '' : 'has-hero',
-    solid && !menuOpen ? 'is-solid' : '',
-    hidden && !menuOpen ? 'is-hidden' : '',
+    !overFilm && !menuOpen ? 'is-solid' : '',
     overPicture ? 'is-film' : '',
   ]
     .filter(Boolean)
@@ -154,8 +127,7 @@ export function HomeNav({ film, site = false }: { film: boolean; site?: boolean 
           {
             '--nav-bg': bg,
             '--nav-rule': sectionTone === 'light' ? 'rgb(255 255 255 / 0.14)' : 'rgb(10 22 49 / 0.08)',
-            opacity: ready ? 1 : 0,
-            transition: 'opacity 1s var(--ease), transform 0.6s var(--ease), color 0.5s var(--ease)',
+            transition: 'color 0.5s var(--ease)',
           } as React.CSSProperties
         }
       >
@@ -165,7 +137,8 @@ export function HomeNav({ film, site = false }: { film: boolean; site?: boolean 
           aria-label="Ruairí O’Flaherty, home"
           onClick={(e) => {
             setMenuOpen(false)
-            if (!site) {
+            // already home: go back to the top instead of reloading the page
+            if (pathname === '/') {
               e.preventDefault()
               scrollToY(0)
             }
@@ -176,17 +149,11 @@ export function HomeNav({ film, site = false }: { film: boolean; site?: boolean 
 
         <nav aria-label="Primary" data-tone={linksTone}>
           <ul className="rh-nav__links">
-            {links.map((l) => (
+            {LINKS.map((l) => (
               <li key={l.label}>
-                {l.href.startsWith('#') ? (
-                  <a href={l.href} className="rh-roll" onClick={(e) => onAnchor(e, l.href)}>
-                    <Roll>{l.label}</Roll>
-                  </a>
-                ) : (
-                  <Link to={l.href} className="rh-roll" aria-current={pathname.startsWith(l.href) ? 'page' : undefined}>
-                    <Roll>{l.label}</Roll>
-                  </Link>
-                )}
+                <Link to={l.href} className="rh-roll" aria-current={pathname.startsWith(l.href) ? 'page' : undefined}>
+                  <Roll>{l.label}</Roll>
+                </Link>
               </li>
             ))}
           </ul>
@@ -219,17 +186,16 @@ export function HomeNav({ film, site = false }: { film: boolean; site?: boolean 
       <div ref={menuRef} id="rh-menu" className={`rh-menu${menuOpen ? ' is-open' : ''}`} aria-hidden={!menuOpen}>
         <button type="button" className="rh-menu__close" onClick={() => setMenuOpen(false)} tabIndex={menuOpen ? 0 : -1}>Close menu</button>
         <ul>
-          {(site ? [{ label: 'Home', href: '/' }, ...links] : [...links, { label: 'Projects', href: '/projects' }, { label: 'Skills', href: '/skills' }]).map((l) => (
+          {MENU.map((l) => (
             <li key={l.label}>
-              {l.href.startsWith('#') ? (
-                <a href={l.href} onClick={(e) => onAnchor(e, l.href)} tabIndex={menuOpen ? 0 : -1}>
-                  {l.label}
-                </a>
-              ) : (
-                <Link to={l.href} tabIndex={menuOpen ? 0 : -1} onClick={() => setMenuOpen(false)}>
-                  {l.label}
-                </Link>
-              )}
+              <Link
+                to={l.href}
+                tabIndex={menuOpen ? 0 : -1}
+                aria-current={(l.href === '/' ? pathname === '/' : pathname.startsWith(l.href)) ? 'page' : undefined}
+                onClick={() => setMenuOpen(false)}
+              >
+                {l.label}
+              </Link>
             </li>
           ))}
         </ul>

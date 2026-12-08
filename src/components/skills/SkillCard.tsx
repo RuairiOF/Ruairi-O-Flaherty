@@ -70,7 +70,7 @@ export function SkillCard({ showcase, index, onOpen }: SkillCardProps) {
             {showcase.title}
           </span>
           <span className="prose mt-2 line-clamp-3 text-sm">{showcase.description}</span>
-          <span className="mt-4 inline-flex items-center gap-1.5 font-mono text-[11px] uppercase tracking-[0.18em] text-accent-2">
+          <span className="mt-4 inline-flex items-center gap-1.5 text-xs font-medium text-accent-2">
             <Plus className="h-3 w-3" aria-hidden="true" />
             Details
           </span>

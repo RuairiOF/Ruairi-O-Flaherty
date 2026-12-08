@@ -2,7 +2,6 @@ import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { CASES, CONTACT, DISCIPLINES, EDUCATION, MORE, ROLES, type CaseStudy, type Plate as PlateData, type Stat } from './work'
 import { useDublinTime } from './useDublinTime'
-import { scrollToY } from './scroll'
 
 export function Arrow({ diagonal = false }: { diagonal?: boolean }) {
   return (
@@ -353,39 +352,5 @@ export function ContactSection() {
         </div>
       </div>
     </section>
-  )
-}
-
-export function HomeFooter() {
-  const year = new Date().getFullYear()
-  return (
-    <footer className="rh-foot" data-nav-tone="ink">
-      <p className="rh-foot__mark" data-chars aria-label="Ruairí O’Flaherty">
-        Ruairí O’Flaherty
-      </p>
-      <div className="rh-foot__bar">
-        <span className="rh-rule" data-rule aria-hidden="true" />
-        <span className="rh-foot__copy">© {year} Ruairí O’Flaherty</span>
-        <ul className="rh-foot__links">
-          {[
-            ['Projects', '/projects'],
-            ['Experience', '/experience'],
-            ['Skills', '/skills'],
-            ['Photos', '/photos'],
-          ].map(([label, href]) => (
-            <li key={href}>
-              <Link to={href} className="rh-roll">
-                <span>{label}</span>
-                <span aria-hidden="true">{label}</span>
-              </Link>
-            </li>
-          ))}
-        </ul>
-        <button type="button" className="rh-foot__top" onClick={() => scrollToY(0)}>
-          Back to top
-          <Arrow />
-        </button>
-      </div>
-    </footer>
   )
 }

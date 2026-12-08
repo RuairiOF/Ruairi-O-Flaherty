@@ -54,6 +54,25 @@ export const cvData: CVData = {
       },
     },
     {
+      company: 'SRLK Construction Technologies',
+      role: 'Engineering Intern (NMIS internship programme)',
+      dates: 'Summer 2026',
+      location: 'Aberdeen, Scotland',
+      bullets: [
+        'Converted an open-frame Ender 3 into a desktop paste-extrusion printer for clay, as groundwork for 3D-printed construction.',
+        'Tested clay and water mixes and settled on 7.5 to 1, which printed cleanly and shrank least as it dried.',
+        'Generated toolpaths in Python with safety checks, then moved to Rhino3D and Grasshopper.',
+        'Presented the work at the NMIS Internship Showcase in August 2026.',
+      ],
+      technologies: [
+        'Additive Manufacturing',
+        'Paste Extrusion',
+        'Python',
+        'Rhino3D',
+        'Grasshopper',
+      ],
+    },
+    {
       company: 'Patch at Dogpatch Labs',
       role: 'Software/Startup Fellow',
       dates: 'Summer 2025',
