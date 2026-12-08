@@ -15,7 +15,7 @@ const CARRIERS = [
   },
 ]
 
-/** Carrier + storefront marquee for the EirPost case study. */
+/** Carrier and storefront logos on the EirPost page. */
 export default function CarrierStrip() {
   return (
     <div className="glass-panel rounded-2xl px-4 py-6 sm:px-6">

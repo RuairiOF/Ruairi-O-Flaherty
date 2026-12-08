@@ -15,11 +15,11 @@ interface CountUpProps {
   separator?: boolean
 }
 
-/** ReactBits-style number count-up when scrolled into view. */
+/** Shows the final figure; counts up to it only if it starts below the fold. */
 export default function CountUp({
   to,
   from = 0,
-  duration = 1.6,
+  duration = 1.2,
   className = '',
   prefix = '',
   suffix = '',
@@ -40,17 +40,19 @@ export default function CountUp({
   useGSAP(
     () => {
       const el = ref.current
-      if (!el) return
-      if (prefersReducedMotion()) {
-        el.textContent = `${prefix}${format(to)}${suffix}`
-        return
-      }
+      if (!el || prefersReducedMotion()) return
+      // Already on screen when the page opens: leave the real figure alone
+      // rather than flashing a zero and counting.
+      if (el.getBoundingClientRect().top < window.innerHeight) return
+      // Further down: count up as it scrolls into view. It is off screen while
+      // it is reset, so the zero is never seen.
       const state = { value: from }
+      el.textContent = `${prefix}${format(from)}${suffix}`
       gsap.to(state, {
         value: to,
         duration,
         ease: 'power2.out',
-        scrollTrigger: { trigger: el, start: 'top 90%', once: true },
+        scrollTrigger: { trigger: el, start: 'top 95%', once: true },
         onUpdate: () => {
           el.textContent = `${prefix}${format(state.value)}${suffix}`
         },
@@ -62,7 +64,7 @@ export default function CountUp({
   return (
     <span ref={ref} className={className}>
       {prefix}
-      {format(from)}
+      {format(to)}
       {suffix}
     </span>
   )

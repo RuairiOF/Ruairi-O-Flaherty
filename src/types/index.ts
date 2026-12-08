@@ -74,6 +74,8 @@ export interface Project {
   repoUrl?: string
   liveUrl?: string
   image?: string
+  /** Photo for the top of the project page; defaults to the first landscape gallery image */
+  cover?: string
   imagePosition?: string
   featured?: boolean
   priority?: number

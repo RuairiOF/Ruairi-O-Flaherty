@@ -500,7 +500,7 @@ export function FilmStage({ profile, onUnsupported }: { profile: FilmProfile; on
     // ------------------------------------------------------------ playback inside the figure (desktop)
     const setReplayLabel = () => {
       if (!replay || !replayLabel) return
-      replayLabel.textContent = playback.active ? 'Pause the film' : 'Play the film'
+      replayLabel.textContent = playback.active ? 'Pause video' : 'Play video'
       replay.setAttribute('aria-pressed', playback.active ? 'true' : 'false')
     }
     const stopPlayback = () => {
@@ -1066,7 +1066,7 @@ export function FilmStage({ profile, onUnsupported }: { profile: FilmProfile; on
 
             <div className="rh-timecode" data-adapt aria-hidden="true">
               <span className="rh-timecode__load" data-load>
-                <span>Loading film</span>
+                <span>Loading</span>
                 <span className="rh-timecode__bar">
                   <span data-load-bar />
                 </span>
@@ -1126,7 +1126,7 @@ export function FilmStage({ profile, onUnsupported }: { profile: FilmProfile; on
             <div className="rh-about" data-about>
               <p className="rh-about__label" data-about-label>
                 <span className="rh-mono">06</span>
-                Who I am
+                About me
               </p>
               <p className="rh-about__lead" data-about-lead>
                 {ABOUT_TEXT}
@@ -1151,7 +1151,7 @@ export function FilmStage({ profile, onUnsupported }: { profile: FilmProfile; on
                 <svg viewBox="0 0 9 10" aria-hidden="true" className="rh-replay__pause">
                   <path d="M1 0h2.4v10H1zM5.6 0H8v10H5.6z" fill="currentColor" />
                 </svg>
-                <span data-replay-label>Play the film</span>
+                <span data-replay-label>Play video</span>
               </button>
             </div>
           </>

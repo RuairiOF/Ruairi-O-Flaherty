@@ -24,7 +24,7 @@ const systemNodes = [
 ]
 
 /**
- * A project-specific cover for case studies that are waiting on photography.
+ * A drawn cover for projects that do not have photos yet.
  * These are diagrams, not fake product imagery, so the page still feels honest.
  */
 export default function ProjectVisual({
@@ -90,7 +90,7 @@ export default function ProjectVisual({
                 Direct importing of Chinese-market bikes, including freight and
                 inspection.
               </p>
-              <p className="text-sm font-medium text-ink-muted">
+              <p className="shrink-0 whitespace-nowrap text-sm font-medium text-ink-muted">
                 Sur-Ron / Talaria
               </p>
             </div>

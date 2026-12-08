@@ -140,16 +140,8 @@ export const cvData: CVData = {
         'Postage pricing and invoice reconciliation',
       ],
       gallery: [
-        `${basePath}images/projects/eirpost/EirLink_Example_Label.webp`,
         `${basePath}images/projects/eirpost/eirlink-demo-poster.webp`,
-        `${basePath}images/photos/EirPost/small_business-1.webp`,
-        `${basePath}images/photos/EirPost/Worldwide.webp`,
-        `${basePath}images/photos/EirPost/3D_Printed_Lamps.webp`,
-        `${basePath}images/photos/EirPost/3D_Printed_Vases.webp`,
-        `${basePath}images/photos/EirPost/Cutting_Boards.webp`,
-        `${basePath}images/photos/EirPost/Jewellery.webp`,
-        `${basePath}images/photos/EirPost/Model_Train.webp`,
-        `${basePath}images/photos/EirPost/Crochets.webp`,
+        `${basePath}images/projects/eirpost/EirLink_Example_Label.webp`,
       ],
       tags: [
         'Automation',
@@ -179,13 +171,18 @@ export const cvData: CVData = {
       ],
       gallery: [
         `${basePath}images/photos/gallery/SprunkeColaMain.webp`,
+        `${basePath}images/photos/gallery/5CB5E1DB-5914-4C4E-94C2-75D414B3FBF0.webp`,
+        `${basePath}images/photos/gallery/IMG_1484.webp`,
+        `${basePath}images/photos/gallery/IMG_1492.webp`,
         `${basePath}images/photos/gallery/IMG_2856.webp`,
-        `${basePath}images/photos/gallery/IMG_2862.webp`,
         `${basePath}images/photos/gallery/IMG_2864.webp`,
+        `${basePath}images/photos/gallery/IMG_0129.webp`,
         `${basePath}images/photos/gallery/IMG_3027.webp`,
-        `${basePath}images/photos/gallery/IMG_3175.webp`,
-        `${basePath}images/photos/gallery/IMG_4130.webp`,
-        `${basePath}images/photos/gallery/IMG_4137.webp`,
+        `${basePath}images/photos/gallery/IMG_0667.webp`,
+        `${basePath}images/photos/gallery/IMG_1481.webp`,
+        `${basePath}images/photos/gallery/IMG_1482.webp`,
+        `${basePath}images/photos/gallery/IMG_4062.webp`,
+        `${basePath}images/photos/gallery/IMG_2600.webp`,
       ],
       tags: [
         '3D Printing',
@@ -195,6 +192,7 @@ export const cvData: CVData = {
         'Manufacturing',
       ],
       image: `${basePath}images/logos/Rofs3D_Logo.webp`,
+      cover: `${basePath}images/photos/gallery/SprunkeColaMain.webp`,
       liveUrl: 'https://www.tiktok.com/@rofs3d.com',
       links: {
         tiktok: 'https://www.tiktok.com/@rofs3d.com',
@@ -336,27 +334,27 @@ export const cvData: CVData = {
           'I compared the quoted factory route with the distribution route I had found for bikes sold locally.',
         steps: [
           {
-            label: '01 / Built',
+            label: 'Step 1',
             title: 'Factory in China',
             description: 'Where the bikes were manufactured.',
           },
           {
-            label: '02 / Distributed',
+            label: 'Step 2',
             title: 'European company',
             description: 'The first distributor in the route I found.',
           },
           {
-            label: '03 / Rerouted',
+            label: 'Step 3',
             title: 'United States',
             description: 'A further distribution stop.',
           },
           {
-            label: '04 / Returned',
+            label: 'Step 4',
             title: 'Europe again',
             description: 'Stock returned to Europe.',
           },
           {
-            label: '05 / Sold',
+            label: 'Step 5',
             title: 'Irish retail',
             description: 'The final local sale.',
           },
@@ -432,33 +430,33 @@ export const cvData: CVData = {
           'The workflow connects model libraries, a slicer and the printer. Each stage keeps the job settings for the next one.',
         steps: [
           {
-            label: '01 / Ask',
+            label: 'Step 1',
             title: 'Describe the part',
             description: 'Specify the part and any dimensions.',
             status: 'Working',
           },
           {
-            label: '02 / Find or make',
-            title: 'Retrieve or model',
+            label: 'Step 2',
+            title: 'Find or model it',
             description:
               'Search model libraries, or use the developing CAD path.',
-            status: 'Evolving',
+            status: 'In development',
           },
           {
-            label: '03 / Prepare',
+            label: 'Step 3',
             title: 'Slice for the machine',
             description: 'Use a saved machine and material profile.',
             status: 'Working',
           },
           {
-            label: '04 / Send',
+            label: 'Step 4',
             title: 'FTPS and MQTT',
             description:
               'Upload the file and check the printer before starting.',
             status: 'Working',
           },
           {
-            label: '05 / Stay ahead',
+            label: 'Step 5',
             title: 'Forecast demand',
             description: 'Plan stock from shop orders and recent demand.',
             status: 'Prototype',
@@ -533,7 +531,9 @@ export const cvData: CVData = {
         title: 'Business & Logistics',
         description:
           'Pricing, postage, stock and customer support from running EirPost and ROF’s 3D.',
-        images: [],
+        images: [
+          `${basePath}images/skills/3D Print/ParcelsOnTheFloorFor3DPrintBusiness.webp`,
+        ],
         tools: [
           'Excel',
           'P&L Management',
@@ -548,7 +548,8 @@ export const cvData: CVData = {
           'FDM and resin printing, from slicing and batch scheduling to finishing and packing.',
         images: [
           `${basePath}images/skills/3D Print/3DPrintBusinessLotsOfProducts.webp`,
-          `${basePath}images/skills/3D Print/ParcelsOnTheFloorFor3DPrintBusiness.webp`,
+          `${basePath}images/photos/gallery/SprunkeColaMain.webp`,
+          `${basePath}images/photos/gallery/IMG_1484.webp`,
         ],
         tools: [
           'FDM Printing',
@@ -561,7 +562,7 @@ export const cvData: CVData = {
       {
         title: '3D Modelling & Rendering',
         description:
-          'Blender models and renders for product images and concept studies.',
+          'Blender models and renders for product photos and design ideas.',
         images: [
           `${basePath}images/skills/Blender/Screenshot-2026-03-07-134047.webp`,
           `${basePath}images/skills/Blender/Screenshot-2026-03-07-134055.webp`,
@@ -634,7 +635,7 @@ export const cvData: CVData = {
         title: 'Cloud & Deployment',
         description:
           'Databases, hosting and deployment for my websites and applications.',
-        images: [`${basePath}images/skills/Other/CloudDeploymentNew.webp`],
+        images: [],
         tools: [
           'Supabase',
           'PostgreSQL',
@@ -649,7 +650,7 @@ export const cvData: CVData = {
         title: 'AI & Automation',
         description:
           'Scripts and language-model APIs for data processing, research and routine administration.',
-        images: [`${basePath}images/skills/Other/AiandAutomationNew.webp`],
+        images: [],
         tools: [
           'ChatGPT',
           'Claude',

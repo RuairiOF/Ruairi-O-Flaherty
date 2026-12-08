@@ -7,8 +7,8 @@ import { TEXT_BLOCKS } from './timeline'
 const STILLS: Record<string, { frame: number; fig: string; caption: string }> = {
   design: { frame: 46, fig: '01', caption: 'Printhead, exploded view' },
   build: { frame: 70, fig: '02', caption: 'Printhead, assembled' },
-  ship: { frame: 150, fig: '03', caption: 'Deployment' },
-  print: { frame: 232, fig: '04', caption: 'First layer' },
+  ship: { frame: 150, fig: '03', caption: 'Printhead lowered into the water' },
+  print: { frame: 232, fig: '04', caption: 'Printing the first layer' },
   now: { frame: 300, fig: '05', caption: FILM_CREDIT },
 }
 
@@ -114,7 +114,7 @@ export function StaticAbout() {
   return (
     <section className="rh-static-about" data-nav-tone="ink" aria-labelledby="about-title">
       <p className="rh-about__label" id="about-title" data-reveal>
-        Who I am
+        About me
       </p>
       <p className="rh-about__lead" data-lines>
         {ABOUT_TEXT}

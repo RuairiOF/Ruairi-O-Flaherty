@@ -1,6 +1,6 @@
 import { useRef } from 'react'
 import { Link } from 'react-router-dom'
-import { ArrowUpRight } from 'lucide-react'
+import { ArrowRight } from 'lucide-react'
 import SmartImage from '../SmartImage'
 import SpotlightCard from '../reactbits/SpotlightCard'
 import {
@@ -131,11 +131,11 @@ export default function ProjectRow({
           {/* Stretched link: one real anchor, whole row clickable, text stays selectable */}
           <Link
             to={`/projects/${project.slug}`}
-            aria-label={`View the ${project.title} case study`}
+            aria-label={`View the ${project.title} project`}
             className="mt-1 inline-flex w-max items-center gap-1.5 text-sm font-medium text-accent after:absolute after:inset-0 after:z-20 after:rounded-2xl after:content-['']"
           >
-            View case study
-            <ArrowUpRight
+            View project
+            <ArrowRight
               aria-hidden="true"
               className="h-4 w-4 transition-transform duration-base ease-out-expo group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
             />

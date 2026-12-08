@@ -3,12 +3,8 @@ import type { SkillShowcase } from '@/types'
 const basePath = import.meta.env.BASE_URL || '/'
 const baseNoSlash = basePath.replace(/\/$/, '')
 
-/**
- * Two showcases ship without imagery of their own; these stand in for them so
- * every card in the grid reads the same way.
- */
+/** Showcases without photos of their own borrow one here. */
 export const skillImageFallbacks: Record<string, string> = {
-  'Business & Logistics': `${basePath}images/photos/radios.webp`,
   'Software Development': `${basePath}images/photos/MeOnALaptop.webp`,
 }
 

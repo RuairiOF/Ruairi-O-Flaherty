@@ -67,7 +67,8 @@ export function getProjectMedia(project: Project): ProjectMedia {
 
   const nonLogo = images.filter((item) => !isLogoPath(item))
   const landscape = nonLogo.find((item) => (aspectOf(item) ?? 1) >= 1.2)
-  const cover = landscape || nonLogo[0] || images[0]
+  const chosen = project.cover ? toManifestPath(project.cover) : undefined
+  const cover = (chosen && images.includes(chosen) ? chosen : undefined) || landscape || nonLogo[0] || images[0]
 
   return {
     images,

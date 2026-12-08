@@ -26,13 +26,13 @@ export function Projects() {
         structuredData={seo?.structuredData}
       />
 
-      <section className="pb-16 pt-28 sm:pt-32 lg:pb-24 lg:pt-40">
+      <section className="pb-16 pt-12 lg:pb-24 lg:pt-16">
         <div className="shell-wide">
           <div className="max-w-3xl">
             <Reveal>
               <p className="eyebrow">Work</p>
             </Reveal>
-            <h1 className="heading-1 mt-4 text-ink">Projects</h1>
+            <h1 className="heading-1 mt-3 text-ink">Projects</h1>
             <Reveal delay={0.1}>
               <p className="prose mt-5 text-lg">
                 A few projects from university and my spare time: 3D printing,
@@ -41,8 +41,7 @@ export function Projects() {
             </Reveal>
             <Reveal delay={0.15}>
               <p className="eyebrow mt-6">
-                {visibleProjects.length.toString().padStart(2, '0')} case
-                studies
+                {visibleProjects.length} projects
               </p>
             </Reveal>
           </div>

@@ -20,9 +20,6 @@ import { getProjectMedia } from '../components/projects/media'
 import { getAllProjects, siteConfig } from '../content/cv'
 import { getProjectSeoPage, getStaticSeoPage } from '../content/seo-pages'
 
-/** Gallery size at which the story column earns interleaved imagery. */
-const RICH_GALLERY = 6
-
 export function ProjectDetail() {
   const { slug } = useParams<{ slug: string }>()
   const [lightboxIndex, setLightboxIndex] = useState<number | null>(null)
@@ -97,16 +94,10 @@ export function ProjectDetail() {
     src,
     index,
   }))
-  const remaining = tiles.filter(tile => tile.index !== media.coverIndex)
-  // Only pull images into the story column when both the gallery and the copy
-  // are long enough to carry them — otherwise they'd vanish from the page.
-  const inlineCount = project.caseStudy
-    ? 0
-    : media.images.length >= RICH_GALLERY
-      ? Math.min(2, Math.max(0, paragraphs.length - 2))
-      : 0
-  const inlineTiles = remaining.slice(0, inlineCount)
-  const gridTiles = remaining.slice(inlineCount)
+  // The cover is already at the top, and the logo sits beside the title.
+  const gridTiles = tiles.filter(
+    tile => tile.index !== media.coverIndex && tile.src !== media.logo
+  )
 
   const lightboxItems = media.images.map((src, index) => ({
     src,
@@ -164,11 +155,8 @@ export function ProjectDetail() {
           {!project.caseStudy && (
             <section className="shell">
               <ProjectStory
-                title={project.title}
                 about={project.about}
                 paragraphs={paragraphs}
-                inline={inlineTiles}
-                onOpen={setLightboxIndex}
                 linkRofs={project.slug !== 'rofs-3d'}
               />
             </section>
@@ -201,10 +189,11 @@ export function ProjectDetail() {
               <Reveal>
                 <div className="flex items-end justify-between gap-4">
                   <h2 className="heading-3 text-ink">Gallery</h2>
-                  <span className="font-mono text-xs text-ink-muted">
-                    {gridTiles.length.toString().padStart(2, '0')}{' '}
-                    {gridTiles.length === 1 ? 'image' : 'images'}
-                  </span>
+                  {gridTiles.length > 1 && (
+                    <span className="text-sm text-ink-muted">
+                      {gridTiles.length} images
+                    </span>
+                  )}
                 </div>
               </Reveal>
               <div className="mt-6">

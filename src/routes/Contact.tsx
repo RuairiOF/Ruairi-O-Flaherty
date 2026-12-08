@@ -85,10 +85,10 @@ export function Contact() {
         structuredData={seo?.structuredData}
       />
 
-      <section className="section">
+      <section className="pb-16 pt-12 lg:pb-24 lg:pt-16">
         <div className="shell">
           <header className="max-w-3xl">
-            <p className="eyebrow mb-4">Contact</p>
+            <p className="eyebrow mb-3">Contact</p>
             <h1 className="heading-1 text-ink">
               Get in touch
             </h1>

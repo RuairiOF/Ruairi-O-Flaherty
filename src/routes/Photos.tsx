@@ -19,10 +19,10 @@ export function Photos() {
         structuredData={seo?.structuredData}
       />
 
-      <section className="section">
+      <section className="pb-16 pt-12 lg:pb-24 lg:pt-16">
         <div className="shell-wide">
           <header className="mb-12 max-w-3xl lg:mb-16">
-            <p className="eyebrow mb-4">Gallery</p>
+            <p className="eyebrow mb-3">Gallery</p>
             <h1 className="heading-1 text-ink">3D printing photos</h1>
             <p className="prose mt-6 text-lg">
               {galleryPhotos.length} photos of prints, prototypes and finished products

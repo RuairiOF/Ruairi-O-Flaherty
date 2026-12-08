@@ -154,7 +154,7 @@ export function Experience() {
         <section className="section-sm" aria-labelledby="recognition-heading">
           <div className="shell">
             <h2 id="recognition-heading" className="heading-2 text-ink">
-              Recognition
+              {certificates.length > 0 ? 'Awards and certificates' : 'Awards'}
             </h2>
             <div className="mt-10">
               <Recognition awards={awards} certificates={certificates} />

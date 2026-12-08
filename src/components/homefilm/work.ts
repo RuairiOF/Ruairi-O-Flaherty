@@ -72,15 +72,15 @@ export const CASES: CaseStudy[] = [
       { value: '4.8', count: 4.8, decimals: 1, label: 'Average rating out of 5' },
     ],
     main: {
-      colour: home('rofs3d-main.webp'),
-      alt: 'A batch of printed domes on a 3D printer bed',
-      caption: 'Printed parts and packed orders',
+      colour: home('rofs3d-vending.webp'),
+      alt: 'A printed miniature vending machine, lit from inside',
+      caption: 'Miniature vending machine, one of the shop’s products',
     },
     inset: {
       kind: 'tall',
-      colour: home('rofs3d-parcels.webp'),
-      alt: 'A floor covered in packed orders ready to post',
-      caption: 'A day’s orders, packed',
+      colour: home('rofs3d-printer.webp'),
+      alt: 'A green printed vending machine beside one of the printers',
+      caption: 'A finished print beside the printer',
     },
     links: [
       { label: 'Read more', href: '/projects/rofs-3d' },

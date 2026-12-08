@@ -247,7 +247,7 @@ function buildProjectSeoPage(project: Project): SeoPageConfig {
     keywords: createKeywords([
       ...project.tags,
       project.title,
-      'project case study',
+      'project write-up',
       'portfolio project',
     ]),
     image: project.image,

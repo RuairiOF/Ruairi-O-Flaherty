@@ -90,9 +90,9 @@ export const CHAPTERS: Chapter[] = [
   { id: 'intro', index: '00', rail: 'Intro', figure: 'Ireland', start: 0 },
   { id: 'design', index: '01', rail: 'Design', figure: 'Printhead, exploded view', start: 30 },
   { id: 'build', index: '02', rail: 'Build', figure: 'Printhead, assembled', start: 54 },
-  { id: 'ship', index: '03', rail: 'Ship', figure: 'Deployment', start: 84 },
-  { id: 'print', index: '04', rail: 'Print', figure: 'First layer', start: 196 },
-  { id: 'now', index: '05', rail: 'Now', figure: 'Printed column, beside the original', start: 268 },
+  { id: 'ship', index: '03', rail: 'Ship', figure: 'Printhead lowered into the water', start: 84 },
+  { id: 'print', index: '04', rail: 'Print', figure: 'Printing the first layer', start: 196 },
+  { id: 'now', index: '05', rail: 'Now', figure: 'Printed column next to the original', start: 268 },
 ]
 
 export function chapterAt(frame: number): number {
@@ -131,7 +131,7 @@ export const TEXT_BLOCKS: TextBlock[] = [
     index: '02',
     label: 'Build',
     title: 'Printing and assembly',
-    body: 'Most of my hardware projects involve 3D-printed parts and some electronics. Running a small print farm gave me plenty of practice with both.',
+    body: 'Most of my hardware projects use 3D-printed parts and some electronics. Running eight printers for my shop gave me a lot of practice with both.',
   },
   {
     id: 'ship',
@@ -157,8 +157,8 @@ export const TEXT_BLOCKS: TextBlock[] = [
     to: 999,
     index: '05',
     label: 'Now',
-    title: 'Alongside the degree',
-    body: 'Currently studying at UCD and working on EirPost and Printbot, with the occasional electronics or bike project in between.',
+    title: 'What I’m doing now',
+    body: 'Studying at UCD and working on EirPost and Printbot. I fit in electronics and bike projects when I have time.',
   },
 ]
 

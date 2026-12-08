@@ -138,7 +138,7 @@ export function WorkSection() {
           Projects
         </h2>
         <p className="rh-head__aside" data-reveal>
-          A shipping service and a 3D-printing shop. There’s a write-up for each, with a few smaller projects below.
+          A shipping service and a 3D-printing shop, then some smaller projects.
         </p>
         <span className="rh-rule" data-rule aria-hidden="true" />
       </header>
@@ -200,7 +200,7 @@ export function ExperienceSection() {
           Work and study
         </h2>
         <p className="rh-head__aside" data-reveal>
-          Recent work alongside my degree.
+          Jobs and placements so far.
         </p>
         <span className="rh-rule" data-rule aria-hidden="true" />
       </header>
@@ -248,7 +248,7 @@ export function ToolsSection() {
           Tools I use
         </h2>
         <p className="rh-head__aside" data-reveal>
-          CAD, printers, code and the day-to-day work behind the projects.
+          The software and equipment I use most.
         </p>
         <span className="rh-rule" data-rule aria-hidden="true" />
       </header>
@@ -311,10 +311,10 @@ export function ContactSection() {
           Contact
         </h2>
         <p className="rh-head__aside" data-reveal>
-          For a project question, placement or a quick hello, email is best.
+          Email is the best way to reach me.
         </p>
       </header>
-      <a className="rh-mail" href={`mailto:${CONTACT.email}`} data-cursor="Write to me">
+      <a className="rh-mail" href={`mailto:${CONTACT.email}`} data-cursor="Send an email">
         <span className="rh-mail__text" data-lines>
           {CONTACT.email}
         </span>

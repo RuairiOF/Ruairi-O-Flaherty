@@ -33,11 +33,17 @@ interface ManifestEntry {
   variants: { w: number; src: string }[]
 }
 
+// Hand-made homepage assets, loaded directly by home.css and work.ts at a fixed
+// size: leave them exactly as they are.
+const SKIP_DIRS = new Set([join(IMAGES_DIR, 'home')])
+
 function walk(directory: string): string[] {
   const files: string[] = []
   for (const entry of readdirSync(directory, { withFileTypes: true })) {
     const fullPath = join(directory, entry.name)
-    if (entry.isDirectory()) files.push(...walk(fullPath))
+    if (entry.isDirectory()) {
+      if (!SKIP_DIRS.has(fullPath)) files.push(...walk(fullPath))
+    }
     else files.push(fullPath)
   }
   return files
