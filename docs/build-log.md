@@ -1,0 +1,159 @@
+# Build log: ruairioflaherty.ie v2 (branch `site-v2`)
+
+The whole site rebuilt around the v12 homepage film. Brief: `~/Projects/homepage-film/v12/site-brief/BUILD-BRIEF.md`.
+ROF's own words and rejections: `~/Projects/homepage-film/v12/site-brief/rof-requirements.md` (the checklist).
+Never push to `main`, never deploy live. Push `site-v2` for a Vercel preview only.
+
+If this turn is cut off: read this file top to bottom, then carry on from "Next" at the end.
+
+## Status
+
+- [x] Read the brief, the requirements, STYLE.md, the film (contact sheets, keyframes at full size), the closing mock,
+      the content on `main`, the Sept AI page draft (`~/.openclaw/workspace/Ruairi-O-Flaherty-sparse/src/routes/AI.tsx`,
+      uncommitted there) and the NMIS showcase deck text (`~/Projects/nmis-showcase/build_deck.py`).
+- [x] Worktree `~/Projects/Ruairi-O-Flaherty-v2` on `site-v2` from `main` 8ec2c82.
+- [x] RIFE 2x in-betweens (rife-v4.6, default mode) for all 915 pairs: `/Volumes/Storage/work-site-v2/rife48`.
+      Checked at 1:1 on the crane (94/95, 186-193), dive (393/394), glide (491/492), dye (171/172), flood (259/260):
+      no smears or doubled edges anywhere, so the whole film runs at 48 fps. UHD and TTA modes looked the same.
+- [ ] Film export (`tools/film/export_film.py`), loop encodes, stills.
+- [ ] Cyanotype art for every project and role (`/Volumes/Storage/work-site-v2/art/run.py`).
+- [ ] Foundation: fonts, tokens, shell, navbar, footer/closing, routes, prerender.
+- [ ] Homepage film player and chapters. Mocks judged first.
+- [ ] Inner pages: Projects, project pages, Experience, Skills, Photos, Contact, AI, 404.
+- [ ] SEO, Open Graph images, redirects, cache headers.
+- [ ] QA matrix, film probe, recordings. Push, preview, QA on the preview, email ROF.
+
+## Facts gathered (sources)
+
+- Content on `main` (`src/content/cv.ts`, `components/homefilm/work.ts`, `copy.ts`) is the base. LaserLane stays out.
+- SRLK, in ROF's deck wording (`nmis-showcase/build_deck.py`, "Script v4: user's own words"): older open-frame Ender 3;
+  no reliable conversion kit, so he designed and printed the parts in CAD (gantry mounts, piston reservoir, tapered
+  nozzle); firmware retuned so the extruder driver pushes paste under pressure; mix study 4:1 slumps, 10:1 clogs,
+  7.5:1 prints well and shrinks least; flow 0.8 ml/min; Python G-code with safety checks, then Rhino3D + Grasshopper
+  from mid-internship; printed a vase, a double-skin house wall and drying test pieces; oven trials; a viewer reads each
+  G-code file and measures the piece (heights, diagonals, corner angles, roundness) against the model; next step a
+  two-motor extruder (piston for pressure, auger at the nozzle). Showcase 20 Aug 2026. Memory note: never mention how
+  Rhino was sourced. Programme: NMIS offshore wind internship (Scotland-Ireland), host SRLK, Aberdeen.
+- Cashew (not described anywhere on `main`): ROF's ChatGPT history (`~/Projects/chatgpt-idea-mining/out/merged.json`)
+  says it was a contacts app with a memory: record a short voice recap after meeting someone, it becomes a contact card
+  and reminds you to follow up; team of three at Patch, Demo Day 14 Aug 2025. Used in one plain sentence; flagged to
+  ROF in the email.
+- Leaving Cert 589 points and UCD Entrance Scholar were added by ROF himself (commit 0fd2335, Sept 2025). The GPA in
+  the requirements file is not on the site and stays off. Degree wording stays "Mechanical engineering at UCD" (no
+  title or year) until ROF confirms; asked in the email.
+- Private: phone, address, date of birth and pay appear in his notes. Never published.
+
+## Design spec
+
+### The idea
+The site is the drawing set for the film's world. The film goes from white marble on a Greek cliff, to a cyanotype
+plan of it, to the sea floor where a cobalt rover prints a column, and up to the light. Every page uses the same
+three materials: warm paper with ink, flat cobalt and Prussian cyanotype, and hairline drafting marks. Photos of
+ROF's real work stay real photos; the cyanotype art is the illustration for each project and role. Every page ends
+the same way: it surfaces into the closing section, the K8 loop with contact details and the one footer.
+
+### Palette (one, everywhere)
+`--paper #f4f3ef` page, `--paper-2 #ebe9e2` quiet fills, `--ink #0b1b3a` text, `--ink-2` ink at 70% for secondary text
+(contrast checked 4.5:1 on paper), `--cobalt #1747c8` links and flat planes, `--prussian #071c45` deep cyanotype,
+the cyanotype ramp from `site-art/cyanotype/style.py` (`#0a3682 #1055ad #377eca #8bb8e6 #cfe1f2`) for art-adjacent
+fills, hairlines at ink 14% on paper and white 24% on blue. No gradients on text, no glass, no soft shadows.
+
+### Type (one scale)
+Montserrat variable (ROF's choice), self-hosted woff2, latin subset (covers í, ’, €). Sentence case only, no
+monospace, no all-caps labels, tabular figures for readouts and dates. Fluid sizes, capped so nothing turns into
+"random massive text":
+| Role | Size | Weight / line height / tracking |
+|---|---|---|
+| Page title (H1, homepage name and every inner page) | clamp(40px .. 72px) | 600 / 1.02 / -0.03em |
+| Section heading (H2) | clamp(28px .. 44px) | 600 / 1.08 / -0.02em |
+| Sub heading (H3) | clamp(20px .. 24px) | 600 / 1.25 / -0.01em |
+| Lead | clamp(18px .. 22px) | 450 / 1.5 |
+| Body | 17px | 400 / 1.65, measure 64ch |
+| Small and UI | 14-15px | 500 / 1.45 |
+| Readout | 13px | 500, tabular |
+The name always renders in full: no overflow clipping on headings, line height never under 1.0, reveal masks padded.
+
+### Grid and spacing
+12 columns, content max 1440px, gutter `clamp(20px, 4.2vw, 72px)`, column gap 24px. Section spacing
+`clamp(96px, 12vw, 176px)`. Navbar 72px (60px on phones), fixed, same on every page. Sharp corners everywhere
+(radius 0). Breakpoints: 640, 900, 1200, 1600.
+
+### Drafting marks (used sparingly, always with a job)
+Registration crosshair, dimension line with ticks, scale bar, leader line, dashed toolpath, hairline frame. They
+draw on (stroke-dashoffset or scaleX) when their content arrives. Never "Fig 00" labels, never decoration with no
+content attached.
+
+### Motion rules
+- Only transform, opacity and clip-path animate; nothing changes layout; nothing in the background moves on a click.
+- Durations: 160ms hover, 320ms UI, 640ms entrances. Ease out `cubic-bezier(.2,.7,.1,1)`. Scroll-linked motion is
+  linear in scroll, with no smoothing behind the scroll.
+- Entrances "plot in": a hairline draws, then the text rises 14px and fades in, line by line; images develop (a
+  plotter line sweeps across and the image is revealed behind it). Once per element, triggered per element.
+- Page transitions: the navbar never moves. The new page is revealed by a crisp plotter wipe (View Transitions where
+  supported, an entrance-only fallback elsewhere). No flat colour washes.
+- `prefers-reduced-motion`: no scroll film (stills per chapter), no reveals, no wipes; everything readable at once.
+- Every effect holds 60 fps on a mid laptop; measured, not assumed.
+
+### Homepage
+The scroll film is the page. A sticky full-screen stage draws the exact frame for the scroll position (48 fps, no
+blending, no easing), and the page UI arrives with the shot it belongs to and clears before the next move. Text sits
+in the calm left side the film leaves for it.
+| Film | Page |
+|---|---|
+| K1 colonnade, eye level | Name (H1) and a plain line: mechanical engineering student at UCD, then something lighter. No scroll cue. |
+| A crane up and over | Hero clears as the camera lifts. Bottom-left readout: height above the sea, rising. |
+| K2 overhead, T1 dye blooms, lines draw (K3) | "Who I am": short paragraph and a title-block of plain facts. Its drafting frame, crosshairs, dimension ticks and a scale bar in the readout draw on with the film's white lines (frames ~195-232). Clears before the flood reaches the left. |
+| T2 the sea rinses the print | Film only. Readout switches to water depth as the sea floods in. |
+| K4 seabed from above, B1 dive, K4B, B2 glide to the nozzle | Readout: camera depth. |
+| K5 nozzle, C column prints layer by layer | "Printing": SRLK (summer 2026, paste extrusion, Aberdeen), ROF's 3D and Printbot, lines arriving with the layers. |
+| K6 finished column, D arc along the row, K7 | "Projects": the index of work, one line each, art preview on hover. |
+| E tilt up, K8 the surface | Closing rises: contact on the calm blue; the scrubbed last frame hands over to the playing loop with no flicker. "Back to the surface" rewinds to the top. |
+Bottom-right: a scale-bar style progress line with chapter ticks (click to jump). Navbar and readouts switch between
+white and ink from per-frame brightness data, with hysteresis, so they never flicker.
+
+### Inner pages (same care as the homepage)
+- Page head on paper: H1 and a lead, a hairline rule that draws on.
+- Projects: an editorial index, one wide row per project (title, one plain line, role and years, the cyanotype art
+  developing on scroll and on hover). Content is data, so a new project is one entry plus one `make.py` image.
+- Project page: the project's cyanotype art as a full-width band with the title in its quiet left third, a title
+  block (role, when, status, links), the write-up, highlights, a drawn diagram where there are steps (Printbot, the
+  bikes), the real photo gallery in an even grid with a lightbox, next project.
+- Experience: SRLK first and in full (what he designed and built, the problems, Rhino/Grasshopper briefly, Aberdeen
+  lightly), then each role as a row with its art; education (UCD, entrance scholar, Leaving Cert as on `main`).
+- Skills: no icon cards. Each discipline is a row of plain tools with the projects and roles where they were used,
+  and a viewer that shows real images of that work, swapping with a plotter wipe as you move down the list.
+- Photos: only sharp, well-composed shots, in an even grid with a keyboard lightbox.
+- Contact: the closing section as a page.
+- AI (default for open question 2): one short page from his Sept asks, linked from the footer and Projects.
+- 404: plain, on paper, with a way back.
+
+### Film delivery
+- Frames: 1831 at 48 fps (even = master, odd = RIFE, sharpness matched). AVIF: `w1920` (q52), `w1280` (q52), phone
+  crop `p544` (544 x 1080, q56, panned by `tools/film/track.py`). Tablets in portrait use `w1920` with the same track
+  applied at draw time.
+- Loader: a worker fetches and decodes (`createImageBitmap`) and hands bitmaps over; an LRU window of decoded frames
+  around the reader; priority to a sparse layer across the film, then every other frame near and ahead of the reader,
+  then the in-betweens. No loader screen: the first frame is an `<img>` poster preloaded in the HTML.
+- Pacing from `film_v12.json` (`motion_px_per_frame`, `change_per_frame`): scroll per frame proportional to visual
+  speed, smoothed, with a floor for locked-off stretches, plus holds where chapters need reading time.
+- Proof: a frame-accuracy probe (wanted vs drawn frame every animation frame, long tasks), under wheel, trackpad and
+  touch flicks.
+
+## Decisions (with reasons)
+
+1. Stack stays React 18 + Vite + react-router (static Vercel deploy), but Tailwind, GSAP, lucide and the React Bits
+   components go: one hand-written CSS system is easier to keep consistent, and the JS stays small.
+2. Every route is prerendered to full HTML at build time and hydrated, so the first paint has the real page with no
+   loader, and search engines read the content.
+3. Frames stay in the repo under `public/film/v12` with year-long immutable cache headers; Vercel has no output size
+   or file-count limit for git deploys (64 GB build disk, 45 min build).
+4. The closing section (K8 loop + contact + footer) ends every page, so the footer is identical everywhere.
+
+## Log
+
+- 2026-12-08 22:35 Read everything. Film assembly finished 22:33 (another session only re-encodes an email copy).
+- 22:45 RIFE run, 3 min 55 s. 22:55 AVIF calibration: Pillow q52 ~= sharp q56; w1920 averages ~90-120 KB.
+- 23:05 Export and art batches running in the background.
+
+## Next
+- Foundation and mocks (homepage hero, one inner page, phone view), judged by eye before the rest.
