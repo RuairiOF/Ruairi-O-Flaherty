@@ -12,10 +12,20 @@ export interface Person {
   }
 }
 
+/** When something ran, in years (2024.5 is the start of July 2024); 'now' for ongoing. */
+export type Span = [number, number | 'now']
+
+export interface Photo {
+  src: string
+  alt: string
+  caption?: string
+}
+
 export interface Education {
   institution: string
   degree: string
   dates: string
+  span?: Span
   details?: string
   gpa?: string
   location?: string
@@ -25,8 +35,12 @@ export interface Experience {
   company: string
   role: string
   dates: string
+  span?: Span
   location?: string
+  /** One line for the homepage list; roles without one stay off the homepage. */
+  summary?: string
   bullets: string[]
+  photos?: Photo[]
   technologies?: string[]
   links?: {
     patch?: string

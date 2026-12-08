@@ -1,247 +1,153 @@
-import {
-  useCallback,
-  useEffect,
-  useRef,
-  useState,
-  type ReactNode,
-} from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
-import { ChevronLeft, ChevronRight, X } from 'lucide-react'
-import SmartImage from './SmartImage'
-
 import { useFocusTrap, useScrollLock } from '../lib/dialog'
-
-/* ------------------------------------------------------------------------ */
-/* Generic glass dialog shell                                               */
-/* ------------------------------------------------------------------------ */
-
-interface DialogProps {
-  open: boolean
-  onClose: () => void
-  label: string
-  children: ReactNode
-  /** Extra classes for the panel */
-  className?: string
-}
-
-export function Dialog({ open, onClose, label, children, className = '' }: DialogProps) {
-  const panelRef = useRef<HTMLDivElement>(null)
-  useScrollLock(open)
-  useFocusTrap(panelRef, open)
-
-  useEffect(() => {
-    if (!open) return
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') onClose()
-    }
-    window.addEventListener('keydown', onKey)
-    return () => window.removeEventListener('keydown', onKey)
-  }, [open, onClose])
-
-  if (!open) return null
-
-  return createPortal(
-    <div
-      className="fixed inset-0 z-[100] flex items-center justify-center p-4 glass-overlay animate-fade-in"
-      onClick={onClose}
-    >
-      <div
-        ref={panelRef}
-        role="dialog"
-        aria-modal="true"
-        aria-label={label}
-        className={`glass-panel rounded-2xl max-h-[90vh] overflow-y-auto scrollbar-thin animate-slide-up ${className}`}
-        onClick={(e) => e.stopPropagation()}
-      >
-        {children}
-      </div>
-    </div>,
-    document.body,
-  )
-}
-
-/* ------------------------------------------------------------------------ */
-/* Lightbox                                                                 */
-/* ------------------------------------------------------------------------ */
+import { srcSetFor } from './ui/Img'
+import { ArrowLeft, ArrowRight, Close } from './ui/Icons'
 
 export interface LightboxItem {
   src: string
   alt: string
-  /** Optional caption shown under the media */
   caption?: string
-  /** "image" (default) or "video" */
-  kind?: 'image' | 'video'
 }
 
-interface LightboxProps {
+interface Props {
   items: LightboxItem[]
-  /** Index of the open item, or null when closed */
   index: number | null
   onClose: () => void
-  onNavigate: (nextIndex: number) => void
+  onNavigate: (index: number) => void
 }
 
+const encode = (p: string) => p.replace(/ /g, '%20')
+
 /**
- * The one media lightbox: keyboard (Esc/arrows), focus trap, scroll lock,
- * pointer swipe, neighbor preload, counter + caption.
+ * One photo at a time, as large as the screen allows, on a dark ground.
+ * Arrow keys, swipes and the buttons move between photos; Escape, Close or
+ * a click outside the photo returns to the page.
  */
-export default function Lightbox({ items, index, onClose, onNavigate }: LightboxProps) {
+export function Lightbox({ items, index, onClose, onNavigate }: Props) {
   const open = index !== null && index >= 0 && index < items.length
-  const panelRef = useRef<HTMLDivElement>(null)
-  const touchStartX = useRef<number | null>(null)
-  const [dragOffset, setDragOffset] = useState(0)
-
+  const rootRef = useRef<HTMLDivElement>(null)
+  const [shown, setShown] = useState(false)
+  const swapped = useRef(false)
   useScrollLock(open)
-  useFocusTrap(panelRef, open)
+  useFocusTrap(rootRef, open)
 
-  const goto = useCallback(
-    (delta: number) => {
-      if (index === null) return
-      const next = (index + delta + items.length) % items.length
-      onNavigate(next)
-    },
-    [index, items.length, onNavigate],
-  )
+  useEffect(() => {
+    if (!open) {
+      setShown(false)
+      swapped.current = false
+      return
+    }
+    const id = requestAnimationFrame(() => setShown(true))
+    return () => cancelAnimationFrame(id)
+  }, [open])
+
+  const count = items.length
+  const go = (d: number) => {
+    if (index === null) return
+    swapped.current = true
+    onNavigate((index + d + count) % count)
+  }
 
   useEffect(() => {
     if (!open) return
     const onKey = (e: KeyboardEvent) => {
       if (e.key === 'Escape') onClose()
-      else if (e.key === 'ArrowRight') goto(1)
-      else if (e.key === 'ArrowLeft') goto(-1)
+      else if (e.key === 'ArrowRight') go(1)
+      else if (e.key === 'ArrowLeft') go(-1)
     }
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
-  }, [open, onClose, goto])
+  })
 
-  // Preload neighbors
+  // the next and previous photos, ready before they are asked for
   useEffect(() => {
-    if (!open || index === null) return
-    const base = import.meta.env.BASE_URL.replace(/\/$/, '')
-    for (const delta of [1, -1]) {
-      const item = items[(index + delta + items.length) % items.length]
-      if (item && item.kind !== 'video') {
-        const img = new Image()
-        img.src = `${base}${item.src}`
-      }
+    if (!open || index === null || count < 2) return
+    for (const d of [1, -1]) {
+      const it = items[(index + d + count) % count]
+      const img = new Image()
+      img.sizes = '100vw'
+      const set = srcSetFor(it.src)
+      if (set) img.srcset = set
+      img.src = encode(it.src)
     }
-  }, [open, index, items])
+  }, [open, index, items, count])
+
+  const touch = useRef<{ x: number; y: number } | null>(null)
 
   if (!open || index === null) return null
-
   const item = items[index]
-  const base = import.meta.env.BASE_URL.replace(/\/$/, '')
-  const many = items.length > 1
+  const many = count > 1
 
   return createPortal(
     <div
-      ref={panelRef}
+      ref={rootRef}
+      className={`lb on-dark${shown ? ' is-in' : ''}`}
       role="dialog"
       aria-modal="true"
-      aria-label={item.alt}
-      className="fixed inset-0 z-[100] flex flex-col glass-overlay animate-fade-in"
-      onClick={onClose}
-      onPointerDown={(e) => {
-        touchStartX.current = e.clientX
-      }}
-      onPointerMove={(e) => {
-        if (touchStartX.current !== null && e.pointerType === 'touch') {
-          setDragOffset(e.clientX - touchStartX.current)
-        }
-      }}
-      onPointerUp={(e) => {
-        if (touchStartX.current === null) return
-        const dx = e.clientX - touchStartX.current
-        touchStartX.current = null
-        setDragOffset(0)
-        if (Math.abs(dx) > 60) goto(dx < 0 ? 1 : -1)
-      }}
-      onPointerCancel={() => {
-        touchStartX.current = null
-        setDragOffset(0)
-      }}
+      aria-label="Photo viewer"
     >
-      {/* Top bar */}
-      <div
-        className="flex items-center justify-between px-4 py-3 text-ink"
-        onClick={(e) => e.stopPropagation()}
-      >
-        <span className="font-mono text-sm text-ink-muted" aria-live="polite">
-          {index + 1} / {items.length}
-        </span>
-        <button
-          type="button"
-          onClick={onClose}
-          aria-label="Close"
-          className="p-2 rounded-full glass-panel text-ink hover:text-accent transition-colors"
-        >
-          <X className="w-5 h-5" aria-hidden="true" />
+      <div className="lb__bar wrap">
+        <p className="lb__count num" aria-live="polite">
+          {many ? `${index + 1} of ${count}` : ''}
+        </p>
+        <button type="button" className="lb__close" onClick={onClose} data-autofocus>
+          Close
+          <Close />
         </button>
       </div>
-
-      {/* Media */}
-      <div className="relative flex-1 min-h-0 flex items-center justify-center px-4 sm:px-16 pb-4">
-        <div
-          className="max-w-full max-h-full flex items-center justify-center"
-          style={dragOffset ? { transform: `translateX(${dragOffset * 0.35}px)` } : undefined}
-          onClick={(e) => e.stopPropagation()}
-        >
-          {item.kind === 'video' ? (
-            <video
-              src={`${base}${item.src}`}
-              controls
-              playsInline
-              className="max-w-full max-h-[75vh] rounded-lg"
-            />
-          ) : (
-            <SmartImage
-              key={item.src}
-              src={item.src}
-              alt={item.alt}
-              sizes="100vw"
-              priority
-              className="max-w-full max-h-[75vh] w-auto h-auto object-contain rounded-lg select-none"
-              draggable={false}
-            />
-          )}
-        </div>
-
-        {many && (
+      <div
+        className="lb__stage"
+        onClick={(e) => {
+          if (e.target === e.currentTarget) onClose()
+        }}
+        onTouchStart={(e) => {
+          const t = e.touches[0]
+          touch.current = { x: t.clientX, y: t.clientY }
+        }}
+        onTouchEnd={(e) => {
+          const start = touch.current
+          touch.current = null
+          if (!start || !many) return
+          const t = e.changedTouches[0]
+          const dx = t.clientX - start.x
+          const dy = t.clientY - start.y
+          if (Math.abs(dx) > 48 && Math.abs(dx) > Math.abs(dy) * 1.4) go(dx < 0 ? 1 : -1)
+        }}
+      >
+        <img
+          key={item.src}
+          className={`lb__img${swapped.current ? ' is-swap' : ''}`}
+          src={encode(item.src)}
+          srcSet={srcSetFor(item.src)}
+          sizes="100vw"
+          alt={item.alt}
+          decoding="async"
+        />
+        {many ? (
           <>
-            <button
-              type="button"
-              onClick={(e) => {
-                e.stopPropagation()
-                goto(-1)
-              }}
-              aria-label="Previous"
-              className="absolute left-2 sm:left-4 top-1/2 -translate-y-1/2 p-2 rounded-full glass-panel text-ink hover:text-accent transition-colors"
-            >
-              <ChevronLeft className="w-6 h-6" aria-hidden="true" />
+            <button type="button" className="lb__nav lb__nav--prev" onClick={() => go(-1)} aria-label="Previous photo">
+              <ArrowLeft />
             </button>
-            <button
-              type="button"
-              onClick={(e) => {
-                e.stopPropagation()
-                goto(1)
-              }}
-              aria-label="Next"
-              className="absolute right-2 sm:right-4 top-1/2 -translate-y-1/2 p-2 rounded-full glass-panel text-ink hover:text-accent transition-colors"
-            >
-              <ChevronRight className="w-6 h-6" aria-hidden="true" />
+            <button type="button" className="lb__nav lb__nav--next" onClick={() => go(1)} aria-label="Next photo">
+              <ArrowRight />
             </button>
           </>
-        )}
+        ) : null}
       </div>
-
-      {item.caption && (
-        <p
-          className="px-4 pb-4 text-center text-sm text-ink-muted"
-          onClick={(e) => e.stopPropagation()}
-        >
-          {item.caption}
-        </p>
-      )}
+      <div className="lb__foot wrap">
+        <p>{item.caption ?? item.alt}</p>
+        {many ? (
+          <div className="lb__foot-nav">
+            <button type="button" onClick={() => go(-1)} aria-label="Previous photo">
+              <ArrowLeft />
+            </button>
+            <button type="button" onClick={() => go(1)} aria-label="Next photo">
+              <ArrowRight />
+            </button>
+          </div>
+        ) : null}
+      </div>
     </div>,
     document.body,
   )

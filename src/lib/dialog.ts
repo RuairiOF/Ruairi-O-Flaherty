@@ -30,7 +30,10 @@ export function useScrollLock(active: boolean) {
 }
 
 const FOCUSABLE =
-  'a[href], button:not([disabled]), textarea, input, select, [tabindex]:not([tabindex="-1"])'
+  'a[href]:not([tabindex="-1"]), button:not([disabled]):not([tabindex="-1"]), textarea, input, select, [tabindex]:not([tabindex="-1"])'
+
+/** Focusable and actually on screen (display: none and visibility: hidden drop out). */
+const visible = (el: HTMLElement) => el.getClientRects().length > 0 && getComputedStyle(el).visibility !== 'hidden'
 
 /** Traps Tab focus inside `ref` while `active`; restores focus on release. */
 export function useFocusTrap(ref: RefObject<HTMLElement>, active: boolean) {
@@ -39,12 +42,16 @@ export function useFocusTrap(ref: RefObject<HTMLElement>, active: boolean) {
     const container = ref.current
     const previouslyFocused = document.activeElement as HTMLElement | null
 
-    const first = container.querySelector<HTMLElement>(FOCUSABLE)
-    first?.focus()
+    // start on the element marked data-autofocus, or else the first one
+    const start =
+      container.querySelector<HTMLElement>('[data-autofocus]') ??
+      Array.from(container.querySelectorAll<HTMLElement>(FOCUSABLE)).find(visible)
+    // wait a frame: the target may only become visible as the dialog opens
+    const raf = requestAnimationFrame(() => start?.focus({ preventScroll: true }))
 
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key !== 'Tab') return
-      const focusable = Array.from(container.querySelectorAll<HTMLElement>(FOCUSABLE))
+      const focusable = Array.from(container.querySelectorAll<HTMLElement>(FOCUSABLE)).filter(visible)
       if (focusable.length === 0) return
       const firstEl = focusable[0]
       const lastEl = focusable[focusable.length - 1]
@@ -59,8 +66,12 @@ export function useFocusTrap(ref: RefObject<HTMLElement>, active: boolean) {
 
     container.addEventListener('keydown', onKeyDown)
     return () => {
+      cancelAnimationFrame(raf)
       container.removeEventListener('keydown', onKeyDown)
-      previouslyFocused?.focus()
+      // back to where the reader was, unless focus has already moved somewhere real
+      if (previouslyFocused && (document.activeElement === document.body || container.contains(document.activeElement))) {
+        previouslyFocused.focus({ preventScroll: true })
+      }
     }
   }, [ref, active])
 }
