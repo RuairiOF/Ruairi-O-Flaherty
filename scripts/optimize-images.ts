@@ -18,6 +18,8 @@ const PROJECT_ROOT = process.cwd()
 const PUBLIC_DIR = resolve(PROJECT_ROOT, 'public')
 const IMAGES_DIR = resolve(PUBLIC_DIR, 'images')
 const MANIFEST_PATH = resolve(PROJECT_ROOT, 'src', 'content', 'image-manifest.json')
+// Slim copy for the client bundle: [width, height, ...variant widths] per public path.
+const SIZES_PATH = resolve(PROJECT_ROOT, 'src', 'content', 'image-sizes.json')
 
 const SOURCE_EXTENSIONS = new Set(['.png', '.jpg', '.jpeg', '.webp'])
 const TEXT_FILE_EXTENSIONS = new Set(['.ts', '.tsx', '.js', '.jsx', '.json', '.html'])
@@ -185,6 +187,13 @@ async function main(): Promise<void> {
 
   const sorted = Object.fromEntries(Object.entries(manifest).sort(([a], [b]) => a.localeCompare(b)))
   await writeFile(MANIFEST_PATH, JSON.stringify(sorted, null, 2))
+  const sizes = Object.fromEntries(
+    Object.entries(sorted).map(([path, entry]) => [
+      path,
+      [entry.width, entry.height, ...entry.variants.filter((v) => v.w !== entry.width).map((v) => v.w)],
+    ]),
+  )
+  await writeFile(SIZES_PATH, JSON.stringify(sizes))
 
   const mb = (n: number) => `${(n / (1024 * 1024)).toFixed(1)} MB`
   console.log(`Processed ${sources.length} images.`)

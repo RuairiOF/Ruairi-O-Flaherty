@@ -1,4 +1,382 @@
 {
+  "/images/art/ai.webp": {
+    "width": 1536,
+    "height": 1024,
+    "lqip": "data:image/webp;base64,UklGRlQAAABXRUJQVlA4IEgAAAAwAgCdASoQAAsABUB8JbACdAEQ0q1VJdRlAAD+6Mod8s64KJLm9u2KlSzICq8KVWScmpxiR4wiUGgUVQfbcCZ+5GAFJdLi0AA=",
+    "variants": [
+      {
+        "w": 320,
+        "src": "/images/art/ai-w320.webp"
+      },
+      {
+        "w": 640,
+        "src": "/images/art/ai-w640.webp"
+      },
+      {
+        "w": 960,
+        "src": "/images/art/ai-w960.webp"
+      },
+      {
+        "w": 1440,
+        "src": "/images/art/ai-w1440.webp"
+      },
+      {
+        "w": 1536,
+        "src": "/images/art/ai.webp"
+      }
+    ]
+  },
+  "/images/art/carechoice.webp": {
+    "width": 1536,
+    "height": 1024,
+    "lqip": "data:image/webp;base64,UklGRkQAAABXRUJQVlA4IDgAAAAQAgCdASoQAAsABUB8JagCdAEPAITCmjwAAP7oudoQezxMB+gke5vlrY9IWtBgSVtoFa9y0UAgAA==",
+    "variants": [
+      {
+        "w": 320,
+        "src": "/images/art/carechoice-w320.webp"
+      },
+      {
+        "w": 640,
+        "src": "/images/art/carechoice-w640.webp"
+      },
+      {
+        "w": 960,
+        "src": "/images/art/carechoice-w960.webp"
+      },
+      {
+        "w": 1440,
+        "src": "/images/art/carechoice-w1440.webp"
+      },
+      {
+        "w": 1536,
+        "src": "/images/art/carechoice.webp"
+      }
+    ]
+  },
+  "/images/art/cashew.webp": {
+    "width": 1536,
+    "height": 1024,
+    "lqip": "data:image/webp;base64,UklGRk4AAABXRUJQVlA4IEIAAAAwAgCdASoQAAsABUB8JbACdAEUWaAsnqAggAD+6NULGerL/QQJ+jbg9w5ko/jhJAKYK61kIrulhDdlj3uWiqMAAAA=",
+    "variants": [
+      {
+        "w": 320,
+        "src": "/images/art/cashew-w320.webp"
+      },
+      {
+        "w": 640,
+        "src": "/images/art/cashew-w640.webp"
+      },
+      {
+        "w": 960,
+        "src": "/images/art/cashew-w960.webp"
+      },
+      {
+        "w": 1440,
+        "src": "/images/art/cashew-w1440.webp"
+      },
+      {
+        "w": 1536,
+        "src": "/images/art/cashew.webp"
+      }
+    ]
+  },
+  "/images/art/dirt-bikes.webp": {
+    "width": 1536,
+    "height": 1024,
+    "lqip": "data:image/webp;base64,UklGRlAAAABXRUJQVlA4IEQAAADwAQCdASoQAAsABUB8JbACdAEPSVBVwAAA/uLrhN18oS4owaMXRMnftufJR5wl6IQzfEmY1b+fF+R2EN2WPe9LLJwAAA==",
+    "variants": [
+      {
+        "w": 320,
+        "src": "/images/art/dirt-bikes-w320.webp"
+      },
+      {
+        "w": 640,
+        "src": "/images/art/dirt-bikes-w640.webp"
+      },
+      {
+        "w": 960,
+        "src": "/images/art/dirt-bikes-w960.webp"
+      },
+      {
+        "w": 1440,
+        "src": "/images/art/dirt-bikes-w1440.webp"
+      },
+      {
+        "w": 1536,
+        "src": "/images/art/dirt-bikes.webp"
+      }
+    ]
+  },
+  "/images/art/eirpost.webp": {
+    "width": 1536,
+    "height": 1024,
+    "lqip": "data:image/webp;base64,UklGRlAAAABXRUJQVlA4IEQAAADwAQCdASoQAAsABUB8JbACdAD0jEFF4AAA/ujxdJM7LSNk3hJgbIt1jc8+O0FYKyg91WjSpRzHDvI53pUqsYTSR2AAAA==",
+    "variants": [
+      {
+        "w": 320,
+        "src": "/images/art/eirpost-w320.webp"
+      },
+      {
+        "w": 640,
+        "src": "/images/art/eirpost-w640.webp"
+      },
+      {
+        "w": 960,
+        "src": "/images/art/eirpost-w960.webp"
+      },
+      {
+        "w": 1440,
+        "src": "/images/art/eirpost-w1440.webp"
+      },
+      {
+        "w": 1536,
+        "src": "/images/art/eirpost.webp"
+      }
+    ]
+  },
+  "/images/art/institute-of-education.webp": {
+    "width": 1536,
+    "height": 1024,
+    "lqip": "data:image/webp;base64,UklGRl4AAABXRUJQVlA4IFIAAABQAgCdASoQAAsABUB8JagCdAfwItMnIgyPGAAA/ujxGz65HyHcXNdk/sVszKy4m6+XHzZMuXYivD1XVSbe4fSyfBwK4Zs9gfkdhDda/jCaSOwA",
+    "variants": [
+      {
+        "w": 320,
+        "src": "/images/art/institute-of-education-w320.webp"
+      },
+      {
+        "w": 640,
+        "src": "/images/art/institute-of-education-w640.webp"
+      },
+      {
+        "w": 960,
+        "src": "/images/art/institute-of-education-w960.webp"
+      },
+      {
+        "w": 1440,
+        "src": "/images/art/institute-of-education-w1440.webp"
+      },
+      {
+        "w": 1536,
+        "src": "/images/art/institute-of-education.webp"
+      }
+    ]
+  },
+  "/images/art/nuka-cola-radio.webp": {
+    "width": 1536,
+    "height": 1024,
+    "lqip": "data:image/webp;base64,UklGRkwAAABXRUJQVlA4IEAAAAAQAgCdASoQAAsABUB8JbACdADw2Y4IjvMAAP7o8PW0a/+b0RpbUHIQ9gMuEczjG+ajadB3rXn7kYAUnEBQCAAA",
+    "variants": [
+      {
+        "w": 320,
+        "src": "/images/art/nuka-cola-radio-w320.webp"
+      },
+      {
+        "w": 640,
+        "src": "/images/art/nuka-cola-radio-w640.webp"
+      },
+      {
+        "w": 960,
+        "src": "/images/art/nuka-cola-radio-w960.webp"
+      },
+      {
+        "w": 1440,
+        "src": "/images/art/nuka-cola-radio-w1440.webp"
+      },
+      {
+        "w": 1536,
+        "src": "/images/art/nuka-cola-radio.webp"
+      }
+    ]
+  },
+  "/images/art/patch.webp": {
+    "width": 1536,
+    "height": 1024,
+    "lqip": "data:image/webp;base64,UklGRmAAAABXRUJQVlA4IFQAAAAwAgCdASoQAAsABUB8JbACdAEXb/Vc/aPwAAD+6O5vArlkM6po4bN96SGJk7p8uu/h94bY7k3bj67B/lWe8ow2KKIQ/EhHy53dJ+tL5V7loiAAAAA=",
+    "variants": [
+      {
+        "w": 320,
+        "src": "/images/art/patch-w320.webp"
+      },
+      {
+        "w": 640,
+        "src": "/images/art/patch-w640.webp"
+      },
+      {
+        "w": 960,
+        "src": "/images/art/patch-w960.webp"
+      },
+      {
+        "w": 1440,
+        "src": "/images/art/patch-w1440.webp"
+      },
+      {
+        "w": 1536,
+        "src": "/images/art/patch.webp"
+      }
+    ]
+  },
+  "/images/art/printbot.webp": {
+    "width": 1536,
+    "height": 1024,
+    "lqip": "data:image/webp;base64,UklGRlIAAABXRUJQVlA4IEYAAADwAQCdASoQAAsABUB8JbACdADHSD9z4AAA/ujVfc4uDpEQW6z81JRymluhIhDmw6iDw4kJr8L8IWlDcCZ+5GAFJdLi0AAA",
+    "variants": [
+      {
+        "w": 320,
+        "src": "/images/art/printbot-w320.webp"
+      },
+      {
+        "w": 640,
+        "src": "/images/art/printbot-w640.webp"
+      },
+      {
+        "w": 960,
+        "src": "/images/art/printbot-w960.webp"
+      },
+      {
+        "w": 1440,
+        "src": "/images/art/printbot-w1440.webp"
+      },
+      {
+        "w": 1536,
+        "src": "/images/art/printbot.webp"
+      }
+    ]
+  },
+  "/images/art/rofs-3d.webp": {
+    "width": 1536,
+    "height": 1024,
+    "lqip": "data:image/webp;base64,UklGRlQAAABXRUJQVlA4IEgAAAAwAgCdASoQAAsABUB8JagCdAEev7czx1e+wAD+6O02BVniqZ23+jGF3iVdTIaoVJK9UT9S0OxFjN6NNvulhDdhyxhNJHYAAAA=",
+    "variants": [
+      {
+        "w": 320,
+        "src": "/images/art/rofs-3d-w320.webp"
+      },
+      {
+        "w": 640,
+        "src": "/images/art/rofs-3d-w640.webp"
+      },
+      {
+        "w": 960,
+        "src": "/images/art/rofs-3d-w960.webp"
+      },
+      {
+        "w": 1440,
+        "src": "/images/art/rofs-3d-w1440.webp"
+      },
+      {
+        "w": 1536,
+        "src": "/images/art/rofs-3d.webp"
+      }
+    ]
+  },
+  "/images/art/sleeptracker.webp": {
+    "width": 1536,
+    "height": 1024,
+    "lqip": "data:image/webp;base64,UklGRk4AAABXRUJQVlA4IEIAAAAQAgCdASoQAAsABUB8JbACdAEKpJ/ctdgAAP7o30rfHM93cOBel6lthYh6ZQAZn9gSlSkM64LrnbaLTHHsMJgdgAA=",
+    "variants": [
+      {
+        "w": 320,
+        "src": "/images/art/sleeptracker-w320.webp"
+      },
+      {
+        "w": 640,
+        "src": "/images/art/sleeptracker-w640.webp"
+      },
+      {
+        "w": 960,
+        "src": "/images/art/sleeptracker-w960.webp"
+      },
+      {
+        "w": 1440,
+        "src": "/images/art/sleeptracker-w1440.webp"
+      },
+      {
+        "w": 1536,
+        "src": "/images/art/sleeptracker.webp"
+      }
+    ]
+  },
+  "/images/art/srlk.webp": {
+    "width": 1536,
+    "height": 1024,
+    "lqip": "data:image/webp;base64,UklGRkgAAABXRUJQVlA4IDwAAAAQAgCdASoQAAsABUB8JbACdAEN1zuUx3YAAP7oyAtnUJv6YbyYuA0yp/uXwIh+w2J5HYQ3YcsYTSR2AAA=",
+    "variants": [
+      {
+        "w": 320,
+        "src": "/images/art/srlk-w320.webp"
+      },
+      {
+        "w": 640,
+        "src": "/images/art/srlk-w640.webp"
+      },
+      {
+        "w": 960,
+        "src": "/images/art/srlk-w960.webp"
+      },
+      {
+        "w": 1440,
+        "src": "/images/art/srlk-w1440.webp"
+      },
+      {
+        "w": 1536,
+        "src": "/images/art/srlk.webp"
+      }
+    ]
+  },
+  "/images/art/ucd.webp": {
+    "width": 1536,
+    "height": 1024,
+    "lqip": "data:image/webp;base64,UklGRk4AAABXRUJQVlA4IEIAAADwAQCdASoQAAsABUB8JagCdAELz3d+CAAA/ujMRMDfG+Arf3FK6h3kBpuQuVaxCTRY/uws4bG6WEN1r+MJpI7AAAA=",
+    "variants": [
+      {
+        "w": 320,
+        "src": "/images/art/ucd-w320.webp"
+      },
+      {
+        "w": 640,
+        "src": "/images/art/ucd-w640.webp"
+      },
+      {
+        "w": 960,
+        "src": "/images/art/ucd-w960.webp"
+      },
+      {
+        "w": 1440,
+        "src": "/images/art/ucd-w1440.webp"
+      },
+      {
+        "w": 1536,
+        "src": "/images/art/ucd.webp"
+      }
+    ]
+  },
+  "/images/art/walls.webp": {
+    "width": 1536,
+    "height": 1024,
+    "lqip": "data:image/webp;base64,UklGRkgAAABXRUJQVlA4IDwAAADwAQCdASoQAAsABUB8JagCdAEKmbFduAAA/ujQD+JuuAoqgUP4ha3kPjU6zutioGxU7uk/WmOPYKb8eAA=",
+    "variants": [
+      {
+        "w": 320,
+        "src": "/images/art/walls-w320.webp"
+      },
+      {
+        "w": 640,
+        "src": "/images/art/walls-w640.webp"
+      },
+      {
+        "w": 960,
+        "src": "/images/art/walls-w960.webp"
+      },
+      {
+        "w": 1440,
+        "src": "/images/art/walls-w1440.webp"
+      },
+      {
+        "w": 1536,
+        "src": "/images/art/walls.webp"
+      }
+    ]
+  },
   "/images/branding/Main_Logo.webp": {
     "width": 1024,
     "height": 1024,
@@ -1795,6 +2173,87 @@
       }
     ]
   },
+  "/images/photos/srlk/srlk-printer.webp": {
+    "width": 1500,
+    "height": 2000,
+    "lqip": "data:image/webp;base64,UklGRnQAAABXRUJQVlA4IGgAAACwAwCdASoQABUAPzmGuVOvKSWisAgB4CcJZAAALXL8SNi4hhiaAADb39VTp3D50zsGnHRFlRCoopzeWYNtlyuUJxJ9Lk29Ec/ABuF65E33wBfB7qWOpf8ie2vb+O10GKwJuXqHUTwAAA==",
+    "variants": [
+      {
+        "w": 320,
+        "src": "/images/photos/srlk/srlk-printer-w320.webp"
+      },
+      {
+        "w": 640,
+        "src": "/images/photos/srlk/srlk-printer-w640.webp"
+      },
+      {
+        "w": 960,
+        "src": "/images/photos/srlk/srlk-printer-w960.webp"
+      },
+      {
+        "w": 1440,
+        "src": "/images/photos/srlk/srlk-printer-w1440.webp"
+      },
+      {
+        "w": 1500,
+        "src": "/images/photos/srlk/srlk-printer.webp"
+      }
+    ]
+  },
+  "/images/photos/srlk/srlk-test-pieces.webp": {
+    "width": 2000,
+    "height": 1500,
+    "lqip": "data:image/webp;base64,UklGRkwAAABXRUJQVlA4IEAAAADwAQCdASoQAAwABUB8JZgCdAEQDsEdtAAA3iTA+nt5FvwpXoqXSqODloF2m1X0RGb0ctbY6xYICZGKKAibsDAA",
+    "variants": [
+      {
+        "w": 320,
+        "src": "/images/photos/srlk/srlk-test-pieces-w320.webp"
+      },
+      {
+        "w": 640,
+        "src": "/images/photos/srlk/srlk-test-pieces-w640.webp"
+      },
+      {
+        "w": 960,
+        "src": "/images/photos/srlk/srlk-test-pieces-w960.webp"
+      },
+      {
+        "w": 1440,
+        "src": "/images/photos/srlk/srlk-test-pieces-w1440.webp"
+      },
+      {
+        "w": 2000,
+        "src": "/images/photos/srlk/srlk-test-pieces.webp"
+      }
+    ]
+  },
+  "/images/photos/srlk/srlk-wall.webp": {
+    "width": 2000,
+    "height": 1500,
+    "lqip": "data:image/webp;base64,UklGRmIAAABXRUJQVlA4IFYAAADwAQCdASoQAAwABUB8JQBOgBtPDjl1kAAA/kAPxYzHEn+YZfiMJK7g0yhoVj5sawm9QxYymwpre6rkA9aL0UhufoM/xdwFSfOLQdoub0PD37vpJ4AAAA==",
+    "variants": [
+      {
+        "w": 320,
+        "src": "/images/photos/srlk/srlk-wall-w320.webp"
+      },
+      {
+        "w": 640,
+        "src": "/images/photos/srlk/srlk-wall-w640.webp"
+      },
+      {
+        "w": 960,
+        "src": "/images/photos/srlk/srlk-wall-w960.webp"
+      },
+      {
+        "w": 1440,
+        "src": "/images/photos/srlk/srlk-wall-w1440.webp"
+      },
+      {
+        "w": 2000,
+        "src": "/images/photos/srlk/srlk-wall.webp"
+      }
+    ]
+  },
   "/images/photos/Walls_Me_On_Site.webp": {
     "width": 1179,
     "height": 1526,
@@ -2045,57 +2504,57 @@
       }
     ]
   },
-  "/images/skills/3D Print/3DPrintBusinessLotsOfProducts.webp": {
+  "/images/skills/3d-print/3DPrintBusinessLotsOfProducts.webp": {
     "width": 2000,
     "height": 1500,
     "lqip": "data:image/webp;base64,UklGRlYAAABXRUJQVlA4IEoAAACQAQCdASoQAAwABUB8JZQAAdwi1YAA/OrHrRMyA9/6zctwDPedS4NSlsGoGdH3iCGuozVZYMeg6XQgfl/kYK/wMKLleIIiYQAAAA==",
     "variants": [
       {
         "w": 320,
-        "src": "/images/skills/3D Print/3DPrintBusinessLotsOfProducts-w320.webp"
+        "src": "/images/skills/3d-print/3DPrintBusinessLotsOfProducts-w320.webp"
       },
       {
         "w": 640,
-        "src": "/images/skills/3D Print/3DPrintBusinessLotsOfProducts-w640.webp"
+        "src": "/images/skills/3d-print/3DPrintBusinessLotsOfProducts-w640.webp"
       },
       {
         "w": 960,
-        "src": "/images/skills/3D Print/3DPrintBusinessLotsOfProducts-w960.webp"
+        "src": "/images/skills/3d-print/3DPrintBusinessLotsOfProducts-w960.webp"
       },
       {
         "w": 1440,
-        "src": "/images/skills/3D Print/3DPrintBusinessLotsOfProducts-w1440.webp"
+        "src": "/images/skills/3d-print/3DPrintBusinessLotsOfProducts-w1440.webp"
       },
       {
         "w": 2000,
-        "src": "/images/skills/3D Print/3DPrintBusinessLotsOfProducts.webp"
+        "src": "/images/skills/3d-print/3DPrintBusinessLotsOfProducts.webp"
       }
     ]
   },
-  "/images/skills/3D Print/ParcelsOnTheFloorFor3DPrintBusiness.webp": {
+  "/images/skills/3d-print/ParcelsOnTheFloorFor3DPrintBusiness.webp": {
     "width": 1501,
     "height": 2000,
     "lqip": "data:image/webp;base64,UklGRpgAAABXRUJQVlA4IIwAAADQAwCdASoQABUAPzmEuVOvKKWisAgB4CcJbAC7ABd/8vT2LObOqigA/nMwwdhfyG2j6g59a6PU1sG4FtEkhAb0ZQbz6ADu/EebpAshIX7ZDo2ifCwBSL079Lhvtm+3aMyaTlS00MAqLceeCiAIuUAfgFrgP9S6/JrS5wp1q/NOXRDd2bZY20c7lyAAAA==",
     "variants": [
       {
         "w": 320,
-        "src": "/images/skills/3D Print/ParcelsOnTheFloorFor3DPrintBusiness-w320.webp"
+        "src": "/images/skills/3d-print/ParcelsOnTheFloorFor3DPrintBusiness-w320.webp"
       },
       {
         "w": 640,
-        "src": "/images/skills/3D Print/ParcelsOnTheFloorFor3DPrintBusiness-w640.webp"
+        "src": "/images/skills/3d-print/ParcelsOnTheFloorFor3DPrintBusiness-w640.webp"
       },
       {
         "w": 960,
-        "src": "/images/skills/3D Print/ParcelsOnTheFloorFor3DPrintBusiness-w960.webp"
+        "src": "/images/skills/3d-print/ParcelsOnTheFloorFor3DPrintBusiness-w960.webp"
       },
       {
         "w": 1440,
-        "src": "/images/skills/3D Print/ParcelsOnTheFloorFor3DPrintBusiness-w1440.webp"
+        "src": "/images/skills/3d-print/ParcelsOnTheFloorFor3DPrintBusiness-w1440.webp"
       },
       {
         "w": 1501,
-        "src": "/images/skills/3D Print/ParcelsOnTheFloorFor3DPrintBusiness.webp"
+        "src": "/images/skills/3d-print/ParcelsOnTheFloorFor3DPrintBusiness.webp"
       }
     ]
   },
@@ -2203,107 +2662,107 @@
       }
     ]
   },
-  "/images/skills/Construction Site/Construction_Site.webp": {
+  "/images/skills/construction-site/Construction_Site.webp": {
     "width": 1600,
     "height": 1200,
     "lqip": "data:image/webp;base64,UklGRloAAABXRUJQVlA4IE4AAADQAQCdASoQAAwABUB8JYgCdAEVgetogAD9nLfR6gSpynUo5TDSnVYvm4v/Co3ch6yQ6m16/EKaHhU91ER4sw/dSiu+JPeCaAc4Umr0AAA=",
     "variants": [
       {
         "w": 320,
-        "src": "/images/skills/Construction Site/Construction_Site-w320.webp"
+        "src": "/images/skills/construction-site/Construction_Site-w320.webp"
       },
       {
         "w": 640,
-        "src": "/images/skills/Construction Site/Construction_Site-w640.webp"
+        "src": "/images/skills/construction-site/Construction_Site-w640.webp"
       },
       {
         "w": 960,
-        "src": "/images/skills/Construction Site/Construction_Site-w960.webp"
+        "src": "/images/skills/construction-site/Construction_Site-w960.webp"
       },
       {
         "w": 1440,
-        "src": "/images/skills/Construction Site/Construction_Site-w1440.webp"
+        "src": "/images/skills/construction-site/Construction_Site-w1440.webp"
       },
       {
         "w": 1600,
-        "src": "/images/skills/Construction Site/Construction_Site.webp"
+        "src": "/images/skills/construction-site/Construction_Site.webp"
       }
     ]
   },
-  "/images/skills/Construction Site/Construction_Site1.webp": {
+  "/images/skills/construction-site/Construction_Site1.webp": {
     "width": 1600,
     "height": 1200,
     "lqip": "data:image/webp;base64,UklGRk4AAABXRUJQVlA4IEIAAADwAQCdASoQAAwABUB8JZQC7ADMFRzARKAA8ABlFPrxAXTa8OmKlHskTzhgDSJvegHsmKxLmg2WIayarHrvTmqAAAA=",
     "variants": [
       {
         "w": 320,
-        "src": "/images/skills/Construction Site/Construction_Site1-w320.webp"
+        "src": "/images/skills/construction-site/Construction_Site1-w320.webp"
       },
       {
         "w": 640,
-        "src": "/images/skills/Construction Site/Construction_Site1-w640.webp"
+        "src": "/images/skills/construction-site/Construction_Site1-w640.webp"
       },
       {
         "w": 960,
-        "src": "/images/skills/Construction Site/Construction_Site1-w960.webp"
+        "src": "/images/skills/construction-site/Construction_Site1-w960.webp"
       },
       {
         "w": 1440,
-        "src": "/images/skills/Construction Site/Construction_Site1-w1440.webp"
+        "src": "/images/skills/construction-site/Construction_Site1-w1440.webp"
       },
       {
         "w": 1600,
-        "src": "/images/skills/Construction Site/Construction_Site1.webp"
+        "src": "/images/skills/construction-site/Construction_Site1.webp"
       }
     ]
   },
-  "/images/skills/Electronics and Soldering/Ebike_Battery.webp": {
+  "/images/skills/electronics/Ebike_Battery.webp": {
     "width": 1200,
     "height": 1600,
     "lqip": "data:image/webp;base64,UklGRooAAABXRUJQVlA4IH4AAACwAwCdASoQABUAPzmEuVOvKKWisAgB4CcJZwAAP37wI0qmyPuzoADN9wX+vgqPd39XPKV52FV7yY1hcYz/R14ZuwNAtu4hbqnBnvxkomdHNdGmICC6V7hb8mL8XSi1N8KZy69ox6WVTDnApjx8MEQs9AUkaACOWIXqO7NMAAA=",
     "variants": [
       {
         "w": 320,
-        "src": "/images/skills/Electronics and Soldering/Ebike_Battery-w320.webp"
+        "src": "/images/skills/electronics/Ebike_Battery-w320.webp"
       },
       {
         "w": 640,
-        "src": "/images/skills/Electronics and Soldering/Ebike_Battery-w640.webp"
+        "src": "/images/skills/electronics/Ebike_Battery-w640.webp"
       },
       {
         "w": 960,
-        "src": "/images/skills/Electronics and Soldering/Ebike_Battery-w960.webp"
+        "src": "/images/skills/electronics/Ebike_Battery-w960.webp"
       },
       {
         "w": 1200,
-        "src": "/images/skills/Electronics and Soldering/Ebike_Battery.webp"
+        "src": "/images/skills/electronics/Ebike_Battery.webp"
       }
     ]
   },
-  "/images/skills/Electronics and Soldering/EbikeMotorElectronics.webp": {
+  "/images/skills/electronics/EbikeMotorElectronics.webp": {
     "width": 1600,
     "height": 1200,
     "lqip": "data:image/webp;base64,UklGRkwAAABXRUJQVlA4IEAAAACwAQCdASoQAAwABUB8JYwAAY1B+8AAAMlD5Rr4TY5ZaozfoJu2KbaQExOuaUH6bGSP5hrFAWFlItS+E9xMDwAA",
     "variants": [
       {
         "w": 320,
-        "src": "/images/skills/Electronics and Soldering/EbikeMotorElectronics-w320.webp"
+        "src": "/images/skills/electronics/EbikeMotorElectronics-w320.webp"
       },
       {
         "w": 640,
-        "src": "/images/skills/Electronics and Soldering/EbikeMotorElectronics-w640.webp"
+        "src": "/images/skills/electronics/EbikeMotorElectronics-w640.webp"
       },
       {
         "w": 960,
-        "src": "/images/skills/Electronics and Soldering/EbikeMotorElectronics-w960.webp"
+        "src": "/images/skills/electronics/EbikeMotorElectronics-w960.webp"
       },
       {
         "w": 1440,
-        "src": "/images/skills/Electronics and Soldering/EbikeMotorElectronics-w1440.webp"
+        "src": "/images/skills/electronics/EbikeMotorElectronics-w1440.webp"
       },
       {
         "w": 1600,
-        "src": "/images/skills/Electronics and Soldering/EbikeMotorElectronics.webp"
+        "src": "/images/skills/electronics/EbikeMotorElectronics.webp"
       }
     ]
   },

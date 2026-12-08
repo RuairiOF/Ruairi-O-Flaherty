@@ -17,3 +17,9 @@ Thumbs.db
 # Env
 .env
 .env.local
+
+# Server bundle for the prerender (deleted after the build)
+dist-ssr/
+
+# Python caches
+__pycache__/
