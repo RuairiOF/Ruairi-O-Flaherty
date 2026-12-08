@@ -1,29 +1,19 @@
-const BASE = import.meta.env.BASE_URL || '/'
+import { FILM, FILM_DIR } from '../../content/film'
 
 /**
- * The film is stored at 48 frames a second: the 24 fps master plus one
- * interpolated frame between each pair, all upscaled to 1080p detail. The
- * timeline is written in 12 fps "ticks", so one tick is four stored frames.
+ * Landscape screens get the 1920x1080 frames (`d/`), portrait phones the
+ * 4:5 crops that follow the action (`m/`).
  */
 export type FilmProfile = 'desktop' | 'mobile'
-export const FRAME_COUNT = 1229
-export const FRAMES_PER_TICK = 4
+
+const pad = (i: number) => String(i).padStart(4, '0')
 
 export const frameUrl = (profile: FilmProfile, i: number) =>
-  `${BASE}film/v3/${profile === 'desktop' ? 'd' : 'm'}/f${String(i).padStart(4, '0')}.avif`
+  `${FILM_DIR}/${profile === 'desktop' ? 'd' : 'm'}/f${pad(Math.max(0, Math.min(FILM.frames - 1, Math.round(i))))}.avif`
 
-/** WebP copies of the few frames shown as plain images, for browsers without AVIF. */
-const FALLBACK_STILLS = new Set([0, 184, 280, 600, 928, 1200])
-export const fallbackUrl = (profile: FilmProfile, i: number) =>
-  profile === 'mobile'
-    ? `${BASE}film/v3/fallback/m0000.webp`
-    : `${BASE}film/v3/fallback/d${String(FALLBACK_STILLS.has(i) ? i : 0).padStart(4, '0')}.webp`
-
-/** One still from the film at a timeline tick: AVIF with its WebP fallback. */
-export function still(tick: number, profile: FilmProfile = 'desktop') {
-  const i = Math.max(0, Math.min(FRAME_COUNT - 1, Math.round(tick * FRAMES_PER_TICK)))
-  return { avif: frameUrl(profile, i), webp: fallbackUrl(profile, i) }
-}
+/** The first frame, shown before the film is ready (WebP when the folder has a copy, for browsers without AVIF). */
+export const posterUrl = (profile: FilmProfile) =>
+  FILM.webp ? `${FILM_DIR}/fallback/${profile === 'desktop' ? 'd' : 'm'}0000.webp` : frameUrl(profile, 0)
 
 interface StoreOptions {
   /** Parallel downloads. */

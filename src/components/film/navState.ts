@@ -1,30 +1,15 @@
 import { useSyncExternalStore } from 'react'
-import type { Tone } from './luma'
 
-/** What the film tells the navigation bar about the picture under it. */
+export type Tone = 'ink' | 'light'
+
+/** What the film tells the navigation bar about the picture under each part of it. */
 export interface FilmNavState {
-  /** Ink or white for the name, picked from the frame behind it. */
-  tone: Tone
-  /** The same for the links in the middle of the bar. */
-  linksTone: Tone
-  /** And for the clock on the right. */
-  clockTone: Tone
-  /** The large name in the hero is on screen, so the bar holds back its own. */
-  hero: boolean
-  /** The drawing is under the right-hand end of the bar. */
-  quietRight: boolean
-  /** The opening has played (or was skipped). */
-  ready: boolean
+  brand: Tone
+  links: Tone
+  time: Tone
 }
 
-const INITIAL: FilmNavState = {
-  tone: 'ink',
-  linksTone: 'ink',
-  clockTone: 'ink',
-  hero: true,
-  quietRight: false,
-  ready: false,
-}
+const INITIAL: FilmNavState = { brand: 'ink', links: 'ink', time: 'ink' }
 let state: FilmNavState = INITIAL
 const listeners = new Set<() => void>()
 

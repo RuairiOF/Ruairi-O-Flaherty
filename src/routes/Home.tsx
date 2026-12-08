@@ -1,20 +1,16 @@
 import { useEffect, useLayoutEffect, useRef, useState, type MutableRefObject } from 'react'
 import { SEO } from '../components/SEO'
 import { getStaticSeoPage } from '../content/seo-pages'
-import { FilmStage } from '../components/homefilm/FilmStage'
-import { StaticAbout, StaticIntro } from '../components/homefilm/StaticIntro'
-import { HomeNav } from '../components/homefilm/HomeNav'
+import { FilmStage } from '../components/film/FilmStage'
+import { StaticIntro } from '../components/film/StaticIntro'
 import {
-  Arrow,
+  AboutSection,
   ContactSection,
   ExperienceSection,
-  ToolsSection,
-  WorkSection,
-} from '../components/homefilm/Sections'
-import { useCursorFx, useHomeMotion } from '../components/homefilm/useHomeMotion'
-import { stopScroll } from '../components/homefilm/scroll'
-import { Footer } from '../components/Footer'
-import '../styles/home.css'
+  ProjectsSection,
+  SkillsSection,
+} from '../components/home/Sections'
+import { useReveal } from '../lib/reveal'
 
 type Mode = 'desktop' | 'mobile' | 'static'
 
@@ -31,25 +27,26 @@ function pickMode(): Mode {
   const h = window.innerHeight
   if (w >= 1024 && h >= 560) return 'desktop'
   // any landscape screen, including a phone on its side: the portrait cut's
-  // text would sit below the bottom of a short, wide screen
+  // words would sit below the bottom of a short, wide screen
   if (w / h >= 1.2) return 'desktop'
   return 'mobile'
 }
+
+const SECTIONS = ['contact', 'skills', 'experience', 'projects', 'about']
 
 /** Where the reader is, in terms that survive the page being rebuilt for another mode. */
 type Place = { film: number } | { id: string; dy: number }
 
 function readPlace(): Place | null {
   const y = window.scrollY
-  const film = document.querySelector<HTMLElement>('[data-nav-section="film"]')
+  const film = document.querySelector<HTMLElement>('[data-film-section]')
   if (film) {
     const top = film.getBoundingClientRect().top + y
     const span = film.offsetHeight - window.innerHeight
     if (y < top + span) return { film: span > 0 ? Math.max(0, (y - top) / span) : 0 }
   }
-  for (const id of ['contact', 'tools', 'experience', 'work']) {
-    const el = document.getElementById(id)
-    const top = el?.getBoundingClientRect().top
+  for (const id of SECTIONS) {
+    const top = document.getElementById(id)?.getBoundingClientRect().top
     if (top !== undefined && top <= 1) return { id, dy: -top }
   }
   return null
@@ -58,11 +55,11 @@ function readPlace(): Place | null {
 function restorePlace(place: Place) {
   let y: number | null = null
   if ('film' in place) {
-    const film = document.querySelector<HTMLElement>('[data-nav-section="film"]')
+    const film = document.querySelector<HTMLElement>('[data-film-section]')
     if (film) {
       const top = film.getBoundingClientRect().top + window.scrollY
       y = top + place.film * Math.max(0, film.offsetHeight - window.innerHeight)
-    }
+    } else y = 0
   } else {
     const el = document.getElementById(place.id)
     if (el) y = el.getBoundingClientRect().top + window.scrollY + place.dy
@@ -108,6 +105,7 @@ function useMode(): [Mode, MutableRefObject<Place | null>] {
       }, 150)
     }
     const mq = window.matchMedia('(prefers-reduced-motion: reduce)')
+    settled = readPlace()
     window.addEventListener('scroll', onScroll, { passive: true })
     window.addEventListener('resize', update)
     mq.addEventListener('change', update)
@@ -129,17 +127,8 @@ export function Home() {
   // a browser that cannot decode the film's frames gets the stills instead
   const [filmFailed, setFilmFailed] = useState(false)
   const mode: Mode = filmFailed ? 'static' : picked
-  const reduce = mode === 'static' && window.matchMedia('(prefers-reduced-motion: reduce)').matches
   const rootRef = useRef<HTMLDivElement>(null)
-
-  useLayoutEffect(() => {
-    const html = document.documentElement
-    html.classList.add('rh-home')
-    return () => {
-      html.classList.remove('rh-home')
-      stopScroll()
-    }
-  }, [])
+  useReveal(rootRef, mode)
 
   useLayoutEffect(() => {
     if (!place.current) return
@@ -148,11 +137,8 @@ export function Home() {
     restorePlace(p)
   }, [mode, place])
 
-  useHomeMotion(rootRef, !reduce, mode)
-  useCursorFx(rootRef, mode)
-
   return (
-    <div className="rh" ref={rootRef}>
+    <div className="home" ref={rootRef} data-mode={mode}>
       <SEO
         title={seo?.title}
         description={seo?.description}
@@ -163,23 +149,16 @@ export function Home() {
         type={seo?.type}
         structuredData={seo?.structuredData}
       />
-      <a href="#main-content" className="rh-skip">
-        Skip to content
-      </a>
-      <HomeNav film={mode !== 'static'} />
-      <main id="main-content" tabIndex={-1}>
-        {mode === 'static' ? <StaticIntro key="static" /> : <FilmStage key={mode} profile={mode} onUnsupported={() => setFilmFailed(true)} />}
-        {mode === 'mobile' ? <StaticAbout /> : null}
-        <WorkSection />
-        <ExperienceSection />
-        <ToolsSection />
-        <ContactSection />
-      </main>
-      <Footer />
-      <div className="rh-cursor" data-cursor-pill aria-hidden="true">
-        <span data-cursor-label>View project</span>
-        <Arrow />
-      </div>
+      {mode === 'static' ? (
+        <StaticIntro key="static" />
+      ) : (
+        <FilmStage key={mode} profile={mode} onUnsupported={() => setFilmFailed(true)} />
+      )}
+      {mode !== 'desktop' ? <AboutSection /> : null}
+      <ProjectsSection />
+      <ExperienceSection />
+      <SkillsSection />
+      <ContactSection />
     </div>
   )
 }
