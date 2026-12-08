@@ -17,10 +17,11 @@ export const cvData: CVData = {
   education: [
     {
       institution: 'University College Dublin',
-      degree: 'Mechanical Engineering (BEng)',
-      dates: '2023 - Present',
+      degree: 'Mechanical engineering (BEng)',
+      dates: '2023 to now',
+      span: [2023.67, 'now'],
       location: 'Dublin, Ireland',
-      details: 'UCD Entrance Scholar',
+      details: 'UCD Entrance Scholar.',
     },
     {
       institution: 'State Examinations Commission',
@@ -28,15 +29,18 @@ export const cvData: CVData = {
       dates: '2023',
       location: 'Ireland',
       details:
-        '589 Points: H1 Physics, H1 DCG, H1 Computer Science, H2 Maths, H2 Applied Maths, H2 English',
+        '589 points: H1 Physics, H1 DCG, H1 Computer Science, H2 Maths, H2 Applied Maths, H2 English.',
     },
   ],
   experience: [
     {
       company: 'EirPost',
-      role: 'Founder & Operations Lead',
-      dates: '2025 - Present',
+      role: 'Founder and operations lead',
+      dates: '2025 to now',
+      span: [2025, 'now'],
       location: 'Ireland',
+      summary:
+        'Building the service, setting postage prices, helping customers and checking shipping accounts.',
       bullets: [
         'Building and running an An Post shipping service for Irish online shops.',
         'Managing postage prices, account setup and customer support.',
@@ -44,10 +48,10 @@ export const cvData: CVData = {
       ],
       technologies: [
         'Logistics',
-        'Web Development',
-        'Business Operations',
-        'Customer Relations',
-        'Financial Management',
+        'Web development',
+        'Business operations',
+        'Customer support',
+        'Accounts',
       ],
       links: {
         website: 'https://eirpost.ie',
@@ -55,18 +59,38 @@ export const cvData: CVData = {
     },
     {
       company: 'SRLK Construction Technologies',
-      role: 'Engineering Intern (NMIS internship programme)',
+      role: 'Engineering intern, NMIS internship programme',
       dates: 'Summer 2026',
+      span: [2026.42, 2026.67],
       location: 'Aberdeen, Scotland',
+      summary:
+        'Turned a desktop printer into a clay paste extruder, as groundwork for 3D-printed buildings.',
       bullets: [
         'Converted an open-frame Ender 3 into a desktop paste-extrusion printer for clay, as groundwork for 3D-printed construction.',
         'Tested clay and water mixes and settled on 7.5 to 1, which printed cleanly and shrank least as it dried.',
         'Generated toolpaths in Python with safety checks, then moved to Rhino3D and Grasshopper.',
         'Presented the work at the NMIS Internship Showcase in August 2026.',
       ],
+      photos: [
+        {
+          src: '/images/photos/srlk/srlk-printer.webp',
+          alt: 'An Ender 3 printer converted for clay, fed by a clay cartridge on the bench',
+          caption: 'The converted printer and its clay cartridge',
+        },
+        {
+          src: '/images/photos/srlk/srlk-wall.webp',
+          alt: 'A rectangular wall section with a wave-shaped infill, printed in clay',
+          caption: 'A wall section printing in clay',
+        },
+        {
+          src: '/images/photos/srlk/srlk-test-pieces.webp',
+          alt: 'Clay test pieces lined up on a bench with handwritten labels',
+          caption: 'Test pieces after the drying trials',
+        },
+      ],
       technologies: [
-        'Additive Manufacturing',
-        'Paste Extrusion',
+        'Additive manufacturing',
+        'Paste extrusion',
         'Python',
         'Rhino3D',
         'Grasshopper',
@@ -74,48 +98,69 @@ export const cvData: CVData = {
     },
     {
       company: 'Patch at Dogpatch Labs',
-      role: 'Software/Startup Fellow',
+      role: 'Software and startup fellow',
       dates: 'Summer 2025',
+      span: [2025.42, 2025.67],
       location: 'Dublin, Ireland',
+      summary:
+        'Worked on Cashew with a small team, interviewed users and presented the project at demo day.',
       bullets: [
         'Built Cashew with a team during the Patch summer programme.',
         'Interviewed users, planned development tasks and presented the product at demo day.',
       ],
-      technologies: [
-        'Product Management',
-        'User Testing',
-        'Startup Development',
-      ],
+      technologies: ['Product management', 'User testing', 'Startups'],
       links: {
         patch: 'https://www.joinpatch.org/',
       },
     },
     {
-      company: 'Walls Construction Ltd.',
-      role: 'Site Engineer',
+      company: 'Walls Construction',
+      role: 'Site engineer',
       dates: 'Summer 2024',
+      span: [2024.42, 2024.67],
       location: 'Dublin, Ireland',
+      summary:
+        'Surveying, site checks and weekly reports on the UCD O’Connor Centre for Learning construction site.',
       bullets: [
         'Assisted with surveying and site checks on the UCD O’Connor Centre for Learning project.',
         'Prepared weekly reports and followed up on defects with subcontractors.',
       ],
-      technologies: ['Surveying', 'Quality Assurance', 'Safety Compliance'],
+      photos: [
+        {
+          src: '/images/photos/Walls_Me_On_Site.webp',
+          alt: 'Ruairí on site in a Walls hard hat and safety glasses',
+          caption: 'On site, summer 2024',
+        },
+        {
+          src: '/images/skills/Construction Site/Construction_Site.webp',
+          alt: 'Steel reinforcement laid out on a concrete slab under construction',
+          caption: 'Reinforcement on a slab',
+        },
+        {
+          src: '/images/skills/Construction Site/Construction_Site1.webp',
+          alt: 'Pipework and steel beams under a concrete ceiling',
+          caption: 'Services under a concrete ceiling',
+        },
+      ],
+      technologies: ['Surveying', 'Quality checks', 'Site safety'],
     },
     {
       company: 'CareChoice',
-      role: 'Catering Assistant',
+      role: 'Catering assistant',
       dates: 'Summer 2023',
+      span: [2023.42, 2023.67],
       location: 'Dublin, Ireland',
       bullets: [
         'Worked in catering at a residential care home.',
         'Completed food hygiene, safeguarding and manual handling training.',
       ],
-      technologies: ['Food Safety', 'Care Services'],
+      technologies: ['Food safety', 'Care services'],
     },
     {
       company: 'Institute of Education',
-      role: 'Exam Invigilator',
+      role: 'Exam invigilator',
       dates: 'Summer 2022',
+      span: [2022.42, 2022.67],
       location: 'Dublin, Ireland',
       bullets: [
         'Supervised exams and followed the centre’s examination procedures.',
@@ -145,9 +190,9 @@ export const cvData: CVData = {
       ],
       tags: [
         'Automation',
-        'Web Development',
-        'Business Development',
-        'API Integration',
+        'Web development',
+        'Business development',
+        'API integration',
         'Logistics',
       ],
       image: `${basePath}images/logos/EirpostLogoPNG.webp`,
@@ -185,10 +230,10 @@ export const cvData: CVData = {
         `${basePath}images/photos/gallery/IMG_2600.webp`,
       ],
       tags: [
-        '3D Printing',
+        '3D printing',
         'CAD',
         'E-commerce',
-        'Social Media Marketing',
+        'Social media marketing',
         'Manufacturing',
       ],
       image: `${basePath}images/logos/Rofs3D_Logo.webp`,
@@ -202,7 +247,7 @@ export const cvData: CVData = {
     },
     {
       slug: 'cashew',
-      title: 'Cashew - Patch ’25',
+      title: 'Cashew',
       description:
         'A team project developed during Patch at Dogpatch Labs in summer 2025, from early user interviews to a demo-day product.',
       longDescription:
@@ -218,10 +263,10 @@ export const cvData: CVData = {
         `${basePath}images/photos/Patch_baltyboys.webp`,
       ],
       tags: [
-        'Product Development',
-        'User Testing',
+        'Product development',
+        'User testing',
         'Startup',
-        'Product Management',
+        'Product management',
       ],
       image: `${basePath}images/logos/CashewLogo.webp`,
       links: {
@@ -252,9 +297,9 @@ export const cvData: CVData = {
         'Raspberry Pi',
         'Python',
         'Supabase',
-        'Audio Processing',
+        'Audio processing',
         'AI',
-        'Sleep Tracking',
+        'Sleep tracking',
         'Hardware',
       ],
       image: `${basePath}images/photos/SleepTracker_Rasspberry_Pi/SleepTracker_Rasspberry_Pi.webp`,
@@ -291,9 +336,9 @@ export const cvData: CVData = {
       tags: [
         'E-commerce',
         'Sourcing',
-        'Import/Export',
+        'Import and export',
         'Retail',
-        'Consumer Electronics',
+        'Consumer electronics',
       ],
       image: `${basePath}images/logos/NukaColaRadioLOGO.webp`,
       liveUrl: 'https://nukacolaradio.com',
@@ -319,11 +364,11 @@ export const cvData: CVData = {
         'Chinese-market versions with Chinese-language interfaces',
       ],
       tags: [
-        'Direct Importing',
-        'Electric Motorcycles',
-        'China Sourcing',
+        'Direct importing',
+        'Electric motorbikes',
+        'Sourcing from China',
         'Resale',
-        'Supply Chain',
+        'Supply chain',
       ],
       priority: 7,
       caseStudy: {
@@ -414,12 +459,12 @@ export const cvData: CVData = {
         'Shopify production queue prototype',
       ],
       tags: [
-        '3D Printing',
+        '3D printing',
         'Python',
         'Bambu Lab',
         'MQTT',
         'Shopify',
-        'CAD Automation',
+        'CAD automation',
       ],
       priority: 8,
       caseStudy: {
@@ -514,21 +559,21 @@ export const cvData: CVData = {
   skills: {
     showcases: [
       {
-        title: 'Advertising & Paid Media',
+        title: 'Advertising and paid media',
         description:
           'Campaign setup, budgets and results tracking on Meta and TikTok for my shops.',
         images: [`${basePath}images/skills/ADs/MetaADS_Dashboard.webp`],
-        tools: ['Meta Ads', 'TikTok Ads', 'Google Analytics', 'A/B Testing'],
+        tools: ['Meta Ads', 'TikTok Ads', 'Google Analytics', 'A/B testing'],
       },
       {
-        title: 'Social Media & Content',
+        title: 'Social media and content',
         description:
           'Filming and editing product videos, mainly showing the printing process and finished parts.',
         images: [`${basePath}images/skills/ADs/TikTokDash.webp`],
-        tools: ['TikTok', 'Instagram', 'Content Strategy', 'Video Editing'],
+        tools: ['TikTok', 'Instagram', 'Content planning', 'Video editing'],
       },
       {
-        title: 'Business & Logistics',
+        title: 'Business and logistics',
         description:
           'Pricing, postage, stock and customer support from running EirPost and ROF’s 3D.',
         images: [
@@ -536,14 +581,14 @@ export const cvData: CVData = {
         ],
         tools: [
           'Excel',
-          'P&L Management',
-          'Pricing Strategy',
-          'Customer Relations',
-          'Supply Chain',
+          'Profit and loss',
+          'Pricing',
+          'Customer support',
+          'Supply chain',
         ],
       },
       {
-        title: '3D Printing & Manufacturing',
+        title: '3D printing and manufacturing',
         description:
           'FDM and resin printing, from slicing and batch scheduling to finishing and packing.',
         images: [
@@ -552,15 +597,15 @@ export const cvData: CVData = {
           `${basePath}images/photos/gallery/IMG_1484.webp`,
         ],
         tools: [
-          'FDM Printing',
-          'Resin Printing',
-          'CAD Design',
+          'FDM printing',
+          'Resin printing',
+          'CAD',
           'Slicing',
-          'Post-Processing',
+          'Post-processing',
         ],
       },
       {
-        title: '3D Modelling & Rendering',
+        title: '3D modelling and rendering',
         description:
           'Blender models and renders for product photos and design ideas.',
         images: [
@@ -570,7 +615,7 @@ export const cvData: CVData = {
         tools: ['Blender', 'AutoCAD'],
       },
       {
-        title: 'SolidWorks & Fusion 360',
+        title: 'SolidWorks and Fusion 360',
         description:
           'Part modelling, assemblies, simulations and technical drawings in SolidWorks and Fusion 360.',
         images: [`${basePath}images/skills/Fusion360/Fusion360.webp`],
@@ -578,12 +623,12 @@ export const cvData: CVData = {
           'SolidWorks',
           'Fusion 360',
           'CAD',
-          'FEA Simulation',
-          'Technical Drawing',
+          'FEA simulation',
+          'Technical drawing',
         ],
       },
       {
-        title: 'Electronics & Prototyping',
+        title: 'Electronics and prototyping',
         description:
           'Wiring, soldering and small hardware projects using Arduino, Raspberry Pi and motor controllers.',
         images: [
@@ -594,12 +639,12 @@ export const cvData: CVData = {
           'Arduino',
           'Raspberry Pi',
           'Soldering',
-          'Circuit Design',
+          'Circuit design',
           'Sensors',
         ],
       },
       {
-        title: 'Site Engineering',
+        title: 'Site engineering',
         description:
           'Surveying, site checks and subcontractor follow-up during a summer placement with Walls Construction.',
         images: [
@@ -608,13 +653,13 @@ export const cvData: CVData = {
         ],
         tools: [
           'Surveying',
-          'Quality Assurance',
-          'Safety Compliance',
+          'Quality checks',
+          'Site safety',
           'AutoCAD',
         ],
       },
       {
-        title: 'Software Development',
+        title: 'Software development',
         description:
           'Websites, applications and automation scripts, mainly in Python and TypeScript.',
         images: [],
@@ -632,7 +677,7 @@ export const cvData: CVData = {
         ],
       },
       {
-        title: 'Cloud & Deployment',
+        title: 'Cloud and deployment',
         description:
           'Databases, hosting and deployment for my websites and applications.',
         images: [],
@@ -647,7 +692,7 @@ export const cvData: CVData = {
         ],
       },
       {
-        title: 'AI & Automation',
+        title: 'AI and automation',
         description:
           'Scripts and language-model APIs for data processing, research and routine administration.',
         images: [],
@@ -655,8 +700,8 @@ export const cvData: CVData = {
           'ChatGPT',
           'Claude',
           'LLM APIs',
-          'Prompt Engineering',
-          'Workflow Automation',
+          'Prompt writing',
+          'Workflow automation',
         ],
       },
     ],

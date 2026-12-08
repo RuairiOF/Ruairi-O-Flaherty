@@ -1,6 +1,6 @@
 #!/usr/bin/env tsx
 
-import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
+import { mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { siteConfig } from '../src/content/cv'
 import { getAllIndexableSeoPages, type SeoPageConfig } from '../src/content/seo-pages'
@@ -8,7 +8,7 @@ import { buildRobotsContent, createMetaDescription, toAbsoluteUrl } from '../src
 
 const DIST_DIR = join(process.cwd(), 'dist')
 const DIST_INDEX_HTML_PATH = join(DIST_DIR, 'index.html')
-const DEFAULT_IMAGE_PATH = '/images/branding/Main_Logo.webp'
+const DEFAULT_IMAGE_PATH = '/og/home.jpg'
 const CURRENT_DATE = new Date().toISOString().split('T')[0]
 
 const ROUTE_ALIASES = [
@@ -147,6 +147,11 @@ function applyPageSeo(template: string, page: SeoPageConfig): string {
   html = upsertMetaByProperty(html, 'og:image', imageUrl)
   html = upsertMetaByProperty(html, 'og:image:secure_url', imageUrl)
   html = upsertMetaByProperty(html, 'og:image:alt', imageAlt)
+  if (/\.jpe?g$/i.test(page.image || DEFAULT_IMAGE_PATH) && (page.image || DEFAULT_IMAGE_PATH).startsWith('/og/')) {
+    html = upsertMetaByProperty(html, 'og:image:type', 'image/jpeg')
+    html = upsertMetaByProperty(html, 'og:image:width', '1200')
+    html = upsertMetaByProperty(html, 'og:image:height', '630')
+  }
   html = upsertMetaByProperty(html, 'og:site_name', siteConfig.title)
   html = upsertMetaByProperty(html, 'og:locale', locale)
 
@@ -261,12 +266,61 @@ function createRedirectPage(fromPath: string, toPath: string): string {
 `
 }
 
+/** The source file each page's code comes from, as Vite's manifest names it. */
+function routeSource(path: string): string {
+  if (path === '/') return 'src/routes/Home.tsx'
+  if (path === '/projects') return 'src/routes/Projects.tsx'
+  if (path.startsWith('/projects/')) return 'src/routes/ProjectDetail.tsx'
+  if (path === '/experience') return 'src/routes/Experience.tsx'
+  if (path === '/skills') return 'src/routes/Skills.tsx'
+  if (path === '/photos') return 'src/routes/Photos.tsx'
+  if (path === '/contact') return 'src/routes/Contact.tsx'
+  return 'src/routes/NotFound.tsx'
+}
+
+type ViteManifest = Record<string, { file: string; imports?: string[]; isEntry?: boolean }>
+
+/**
+ * Each page's HTML asks for that page's own code straight away, alongside the
+ * main bundle, instead of waiting for the main bundle to ask for it.
+ */
+function addModulePreloads(html: string, path: string, manifest: ViteManifest | null): string {
+  if (!manifest) return html
+  const files = new Set<string>()
+  const visit = (key: string) => {
+    const chunk = manifest[key]
+    if (!chunk || chunk.isEntry) return
+    if (files.has(chunk.file)) return
+    files.add(chunk.file)
+    chunk.imports?.forEach(visit)
+  }
+  visit(routeSource(path))
+  // the main bundle's own preloads are already in the page
+  const wanted = [...files].filter((f) => !html.includes(`/${f}"`))
+  if (!wanted.length) return html
+  const tags = wanted.map((f) => `<link rel="modulepreload" crossorigin href="/${f}" />`).join('\n    ')
+  return html.replace('</head>', `    ${tags}\n  </head>`)
+}
+
+function readViteManifest(): ViteManifest | null {
+  const path = join(DIST_DIR, 'manifest.json')
+  try {
+    const manifest = JSON.parse(readFileSync(path, 'utf8')) as ViteManifest
+    // only the build needs it; keep it off the live site
+    rmSync(path)
+    return manifest
+  } catch {
+    return null
+  }
+}
+
 function main(): void {
   const template = readFileSync(DIST_INDEX_HTML_PATH, 'utf8')
   const pages = getAllIndexableSeoPages()
+  const manifest = readViteManifest()
 
   pages.forEach((page) => {
-    const html = applyPageSeo(template, page)
+    const html = addModulePreloads(applyPageSeo(template, page), page.path, manifest)
     writeRouteHtml(page.path, html)
   })
 

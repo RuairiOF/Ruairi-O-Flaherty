@@ -54,8 +54,8 @@ export const staticSeoPages: SeoPageConfig[] = [
       'engineering portfolio',
       'dublin engineer',
     ]),
-    image: '/images/branding/ruairipfp.webp',
-    imageAlt: `${cvData.person.name} profile photo`,
+    image: '/og/home.jpg',
+    imageAlt: `${cvData.person.name}, mechanical engineering student at UCD, Dublin`,
     type: 'profile',
     priority: 1,
     changefreq: 'weekly',
@@ -106,7 +106,7 @@ export const staticSeoPages: SeoPageConfig[] = [
     path: '/experience',
     title: 'Experience',
     description: createMetaDescription(
-      `${cvData.person.name}'s work experience and education, including UCD, EirPost and a construction placement.`
+      `${cvData.person.name}’s work experience and education, including UCD, EirPost and a construction placement.`
     ),
     keywords: createKeywords([
       'work experience',
@@ -122,7 +122,7 @@ export const staticSeoPages: SeoPageConfig[] = [
       buildWebPageSchema({
         path: '/experience',
         title: `Experience | ${cvData.person.name}`,
-        description: `${cvData.person.name}'s professional and academic experience.`,
+        description: `${cvData.person.name}’s professional and academic experience.`,
       }),
       buildBreadcrumbSchema([
         { name: 'Home', path: '/' },
@@ -135,7 +135,7 @@ export const staticSeoPages: SeoPageConfig[] = [
     path: '/skills',
     title: 'Skills',
     description: createMetaDescription(
-      `${cvData.person.name}'s tools and experience in CAD, 3D printing, software, electronics and shop operations.`
+      `${cvData.person.name}’s tools and experience in CAD, 3D printing, software, electronics and shop operations.`
     ),
     keywords: createKeywords([
       'engineering skills',
@@ -151,7 +151,7 @@ export const staticSeoPages: SeoPageConfig[] = [
       buildWebPageSchema({
         path: '/skills',
         title: `Skills | ${cvData.person.name}`,
-        description: `${cvData.person.name}'s core skills and tools.`,
+        description: `${cvData.person.name}’s core skills and tools.`,
         pageType: 'CollectionPage',
       }),
       buildBreadcrumbSchema([
@@ -185,10 +185,10 @@ export const staticSeoPages: SeoPageConfig[] = [
       }),
       buildBreadcrumbSchema([
         { name: 'Home', path: '/' },
-        { name: '3D Printing Gallery', path: '/photos' },
+        { name: 'Photos', path: '/photos' },
       ]),
       buildImageCollectionSchema(
-        '3D Printing Gallery',
+        'Photos',
         galleryPhotos.map(photo => photo.src)
       ),
     ],
@@ -250,8 +250,8 @@ function buildProjectSeoPage(project: Project): SeoPageConfig {
       'project write-up',
       'portfolio project',
     ]),
-    image: project.image,
-    imageAlt: `${project.title} project image`,
+    image: `/og/${project.slug}.jpg`,
+    imageAlt: `${project.title}: ${project.description}`,
     url: toAbsoluteUrl(`/projects/${project.slug}`, siteConfig.url),
     type: 'article',
     priority: 0.75,

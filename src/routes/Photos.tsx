@@ -1,13 +1,19 @@
+import { useRef, useState } from 'react'
+import { Lightbox } from '../components/Lightbox'
 import { SEO } from '../components/SEO'
-import PhotoGrid from '../components/photos/PhotoGrid'
+import { PageHead } from '../components/ui/Heads'
+import { PhotoRows } from '../components/ui/PhotoRows'
 import { galleryPhotos } from '../content/photos'
 import { getStaticSeoPage } from '../content/seo-pages'
+import { useReveal } from '../lib/reveal'
 
 export function Photos() {
   const seo = getStaticSeoPage('/photos')
-
+  const ref = useRef<HTMLDivElement>(null)
+  useReveal(ref)
+  const [open, setOpen] = useState<number | null>(null)
   return (
-    <>
+    <div ref={ref}>
       <SEO
         title={seo?.title}
         description={seo?.description}
@@ -18,21 +24,19 @@ export function Photos() {
         type={seo?.type}
         structuredData={seo?.structuredData}
       />
-
-      <section className="pb-16 pt-12 lg:pb-24 lg:pt-16">
-        <div className="shell-wide">
-          <header className="mb-12 max-w-3xl lg:mb-16">
-            <p className="eyebrow mb-3">Gallery</p>
-            <h1 className="heading-1 text-ink">3D printing photos</h1>
-            <p className="prose mt-6 text-lg">
-              {galleryPhotos.length} photos of prints, prototypes and finished products
-              from ROF’s 3D. Select a photo to see it full size.
-            </p>
-          </header>
-
-          <PhotoGrid photos={galleryPhotos} />
-        </div>
+      <PageHead
+        title="Photos"
+        lead="Things I’ve designed and printed, most of them for ROF’s 3D."
+        meta={`${galleryPhotos.length} photos`}
+      />
+      <section className="wrap photos" aria-label="Photos">
+        <PhotoRows
+          photos={galleryPhotos}
+          rowHeight={(w) => (w < 600 ? 180 : w < 1100 ? 260 : 340)}
+          onOpen={setOpen}
+        />
       </section>
-    </>
+      <Lightbox items={galleryPhotos} index={open} onClose={() => setOpen(null)} onNavigate={setOpen} />
+    </div>
   )
 }

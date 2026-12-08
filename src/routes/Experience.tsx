@@ -1,43 +1,81 @@
-import { useMemo } from 'react'
-import { GraduationCap } from 'lucide-react'
+import { useRef, useState } from 'react'
+import { Link } from 'react-router-dom'
+import { Lightbox } from '../components/Lightbox'
 import { SEO } from '../components/SEO'
-import {
-  Timeline,
-  TimelineBullets,
-  TimelineItem,
-  TimelineLink,
-  TimelineMeta,
-  TimelineOrg,
-  TimelineTags,
-} from '../components/experience/Timeline'
-import { Recognition } from '../components/experience/Recognition'
+import { PageHead, SectionHead } from '../components/ui/Heads'
+import { ArrowOut } from '../components/ui/Icons'
+import { PhotoRows } from '../components/ui/PhotoRows'
+import { Timeline } from '../components/ui/Timeline'
 import { cvData } from '../content/cv'
+import { slugify, timelineRows } from '../content/derived'
 import { getStaticSeoPage } from '../content/seo-pages'
+import { useReveal } from '../lib/reveal'
+import type { Experience as Role } from '../types'
 
-const isReal = (value: string) => !value.includes('[TODO')
+/** Projects that grew out of a role, linked from it. */
+const RELATED: Record<string, { label: string; href: string }> = {
+  EirPost: { label: 'The EirPost project', href: '/projects/eirpost' },
+  'Patch at Dogpatch Labs': { label: 'The Cashew project', href: '/projects/cashew' },
+}
+
+function RoleItem({ role, onOpen }: { role: Role; onOpen: (src: string) => void }) {
+  const related = RELATED[role.company]
+  const site = role.links?.website ?? role.links?.patch
+  return (
+    <li id={slugify(role.company)} className="xp" data-reveal>
+      <div className="xp__when">
+        <p className="xp__dates num">{role.dates}</p>
+        {role.location ? <p className="xp__place">{role.location}</p> : null}
+      </div>
+      <div className="xp__main">
+        <h2 className="xp__org t-h3">{role.company}</h2>
+        <p className="xp__role">{role.role}</p>
+        <ul className="xp__points">
+          {role.bullets.map((b) => (
+            <li key={b}>{b}</li>
+          ))}
+        </ul>
+        {role.technologies?.length ? <p className="xp__tools">{role.technologies.join(', ')}</p> : null}
+        {related || site ? (
+          <p className="xp__links">
+            {related ? (
+              <Link className="link" to={related.href}>
+                {related.label}
+              </Link>
+            ) : null}
+            {site ? (
+              <a className="link" href={site} target="_blank" rel="noreferrer">
+                {new URL(site).host.replace(/^www\./, '')}
+                <ArrowOut className="xp__out" />
+              </a>
+            ) : null}
+          </p>
+        ) : null}
+      </div>
+      {role.photos?.length ? (
+        <div className="xp__pics">
+          <PhotoRows
+            photos={role.photos}
+            rowHeight={(w) => (w < 500 ? 150 : 200)}
+            gap={8}
+            onOpen={(i) => onOpen(role.photos![i].src)}
+          />
+        </div>
+      ) : null}
+    </li>
+  )
+}
 
 export function Experience() {
   const seo = getStaticSeoPage('/experience')
-
-  const experience = useMemo(
-    () => cvData.experience.filter(entry => isReal(entry.company)),
-    []
-  )
-  const education = useMemo(
-    () => cvData.education.filter(entry => isReal(entry.institution)),
-    []
-  )
-  const awards = useMemo(
-    () => (cvData.awards ?? []).filter(award => isReal(award.title)),
-    []
-  )
-  const certificates = useMemo(
-    () => (cvData.certificates ?? []).filter(cert => isReal(cert.title)),
-    []
-  )
+  const ref = useRef<HTMLDivElement>(null)
+  useReveal(ref)
+  const photos = cvData.experience.flatMap((e) => e.photos ?? [])
+  const [open, setOpen] = useState<number | null>(null)
+  const openSrc = (src: string) => setOpen(photos.findIndex((p) => p.src === src))
 
   return (
-    <>
+    <div ref={ref}>
       <SEO
         title={seo?.title}
         description={seo?.description}
@@ -48,120 +86,53 @@ export function Experience() {
         type={seo?.type}
         structuredData={seo?.structuredData}
       />
+      <PageHead
+        title="Experience"
+        lead="Summer placements in construction and 3D printing, a startup programme and my own business, alongside my degree at UCD."
+        meta="2022 to now"
+      />
 
-      {/* Header + stats */}
-      <header className="section-sm">
-        <div className="shell">
-          <p className="eyebrow">Work and study</p>
-          <h1 className="heading-1 mt-3 text-ink">Experience</h1>
-          <p className="prose mt-5 max-w-2xl text-lg">
-            My work placements, summer jobs and time at UCD.
-          </p>
+      <section className="wrap xp-chart" aria-label="Timeline">
+        <Timeline rows={timelineRows(true)} from={2022} to={2027} />
+      </section>
 
+      <section className="wrap" aria-label="Roles">
+        <ol className="xp-list">
+          {cvData.experience.map((r) => (
+            <RoleItem key={r.company} role={r} onOpen={openSrc} />
+          ))}
+        </ol>
+      </section>
+
+      <section className="section" aria-labelledby="education-title">
+        <div className="wrap">
+          <SectionHead label="Education" id="education-title" title="Studying mechanical engineering at UCD since 2023." />
+          <ul className="rows edu">
+            {cvData.education.map((e) => (
+              <li key={e.institution} className="row edu__row" data-reveal>
+                <p className="edu__when num">{e.dates}</p>
+                <div className="edu__main">
+                  <h3 className="edu__what t-h3">{e.degree}</h3>
+                  <p className="edu__where">{e.institution}</p>
+                </div>
+                {e.details ? <p className="edu__details">{e.details}</p> : null}
+              </li>
+            ))}
+            {cvData.awards?.map((a) => (
+              <li key={a.title} className="row edu__row" data-reveal>
+                <p className="edu__when num">{a.date}</p>
+                <div className="edu__main">
+                  <h3 className="edu__what t-h3">{a.title}</h3>
+                  <p className="edu__where">{a.issuer}</p>
+                </div>
+                {a.description ? <p className="edu__details">{a.description}</p> : null}
+              </li>
+            ))}
+          </ul>
         </div>
-      </header>
+      </section>
 
-      {/* Work timeline */}
-      {experience.length > 0 && (
-        <section className="section-sm" aria-labelledby="work-heading">
-          <div className="shell">
-            <h2 id="work-heading" className="heading-2 text-ink">
-              Work
-            </h2>
-            <p className="prose mt-3 max-w-xl">
-              Current work and previous roles, starting with the most recent.
-            </p>
-
-            <div className="mt-10">
-              <Timeline>
-                {experience.map((entry, index) => (
-                  <TimelineItem key={`${entry.company}-${entry.dates}`}>
-                    <TimelineMeta dates={entry.dates} index={index} />
-                    <h3 className="heading-4 mt-3 text-ink">{entry.role}</h3>
-                    <TimelineOrg
-                      name={entry.company}
-                      location={entry.location}
-                    />
-                    <TimelineBullets bullets={entry.bullets} />
-                    {entry.technologies &&
-                      entry.technologies.length > 0 &&
-                      isReal(entry.technologies[0]) && (
-                        <TimelineTags tags={entry.technologies} />
-                      )}
-                    {(entry.links?.website || entry.links?.patch) && (
-                      <div className="mt-5 flex flex-wrap items-center gap-x-6 gap-y-2 border-t border-line/10 pt-4">
-                        {entry.links.website && (
-                          <TimelineLink
-                            href={entry.links.website}
-                            label="Visit website"
-                          />
-                        )}
-                        {entry.links.patch && (
-                          <TimelineLink
-                            href={entry.links.patch}
-                            label="Patch website"
-                          />
-                        )}
-                      </div>
-                    )}
-                  </TimelineItem>
-                ))}
-              </Timeline>
-            </div>
-          </div>
-        </section>
-      )}
-
-      {/* Education */}
-      {education.length > 0 && (
-        <section className="section-sm" aria-labelledby="education-heading">
-          <div className="shell">
-            <h2 id="education-heading" className="heading-2 text-ink">
-              Education
-            </h2>
-
-            <div className="mt-10">
-              <Timeline>
-                {education.map((entry, index) => (
-                  <TimelineItem key={entry.institution}>
-                    <TimelineMeta dates={entry.dates} index={index} />
-                    <h3 className="heading-4 mt-3 flex items-start gap-2.5 text-ink">
-                      <GraduationCap
-                        className="mt-1 h-5 w-5 shrink-0 text-accent-2"
-                        aria-hidden="true"
-                      />
-                      {entry.degree}
-                    </h3>
-                    <TimelineOrg
-                      name={entry.institution}
-                      location={entry.location}
-                    />
-                    {entry.details && (
-                      <p className="prose mt-4 text-sm sm:text-base">
-                        {entry.details}
-                      </p>
-                    )}
-                  </TimelineItem>
-                ))}
-              </Timeline>
-            </div>
-          </div>
-        </section>
-      )}
-
-      {/* Recognition */}
-      {(awards.length > 0 || certificates.length > 0) && (
-        <section className="section-sm" aria-labelledby="recognition-heading">
-          <div className="shell">
-            <h2 id="recognition-heading" className="heading-2 text-ink">
-              {certificates.length > 0 ? 'Awards and certificates' : 'Awards'}
-            </h2>
-            <div className="mt-10">
-              <Recognition awards={awards} certificates={certificates} />
-            </div>
-          </div>
-        </section>
-      )}
-    </>
+      <Lightbox items={photos} index={open} onClose={() => setOpen(null)} onNavigate={setOpen} />
+    </div>
   )
 }

@@ -1,20 +1,21 @@
-import { useMemo } from 'react'
+import { useRef } from 'react'
+import { Link } from 'react-router-dom'
 import { SEO } from '../components/SEO'
-import ProjectRow from '../components/projects/ProjectRow'
-import Reveal from '../components/projects/Reveal'
-import { getAllProjects } from '../content/cv'
+import { PageHead } from '../components/ui/Heads'
+import { ArrowRight } from '../components/ui/Icons'
+import { Img } from '../components/ui/Img'
+import { Plate } from '../components/ui/Plates'
+import { CropMarks } from '../components/ui/Marks'
 import { getStaticSeoPage } from '../content/seo-pages'
+import { PROJECTS, firstSentence, mediaFor } from '../content/projects'
+import { useReveal } from '../lib/reveal'
 
 export function Projects() {
-  const projects = getAllProjects()
   const seo = getStaticSeoPage('/projects')
-
-  const visibleProjects = useMemo(() => {
-    return projects.filter(project => !project.title.includes('[TODO'))
-  }, [projects])
-
+  const ref = useRef<HTMLDivElement>(null)
+  useReveal(ref)
   return (
-    <>
+    <div ref={ref}>
       <SEO
         title={seo?.title}
         description={seo?.description}
@@ -25,45 +26,43 @@ export function Projects() {
         type={seo?.type}
         structuredData={seo?.structuredData}
       />
-
-      <section className="pb-16 pt-12 lg:pb-24 lg:pt-16">
-        <div className="shell-wide">
-          <div className="max-w-3xl">
-            <Reveal>
-              <p className="eyebrow">Work</p>
-            </Reveal>
-            <h1 className="heading-1 mt-3 text-ink">Projects</h1>
-            <Reveal delay={0.1}>
-              <p className="prose mt-5 text-lg">
-                A few projects from university and my spare time: 3D printing,
-                shipping software, electronics and importing.
-              </p>
-            </Reveal>
-            <Reveal delay={0.15}>
-              <p className="eyebrow mt-6">
-                {visibleProjects.length} projects
-              </p>
-            </Reveal>
-          </div>
-
-          {visibleProjects.length > 0 ? (
-            <div className="mt-14 space-y-8 sm:space-y-12 lg:mt-20 lg:space-y-16">
-              {visibleProjects.map((project, index) => (
-                <ProjectRow
-                  key={project.slug}
-                  project={project}
-                  index={index}
-                  reversed={index % 2 === 1}
-                />
-              ))}
-            </div>
-          ) : (
-            <div className="glass-panel mt-14 rounded-2xl p-10 text-center">
-              <p className="prose">No projects available yet.</p>
-            </div>
-          )}
-        </div>
+      <PageHead
+        title="Projects"
+        lead="Two businesses I started, and the things I’ve built alongside them."
+        meta={`${PROJECTS.length} projects`}
+      />
+      <section className="wrap plist" aria-label="All projects">
+        <ol className="rows">
+          {PROJECTS.map((p, i) => {
+            const m = mediaFor(p)
+            return (
+              <li key={p.slug} className="row prow" data-reveal>
+                <Link to={`/projects/${p.slug}`} className="prow__link">
+                  <span className="prow__n num">{String(i + 1).padStart(2, '0')}</span>
+                  <span className="prow__text">
+                    <span className="prow__title">
+                      {p.title}
+                      <ArrowRight className="prow__arrow" />
+                    </span>
+                    <span className="prow__desc">{firstSentence(p.description)}</span>
+                    <span className="prow__tags">{p.tags.slice(0, 3).join(', ')}</span>
+                  </span>
+                  <span className="prow__pic">
+                    <span className="prow__frame">
+                      {m.cover ? (
+                        <Img src={m.cover} alt="" ratio={4 / 3} sizes="(min-width: 900px) 34vw, 100vw" />
+                      ) : (
+                        <Plate slug={p.slug} />
+                      )}
+                      <CropMarks />
+                    </span>
+                  </span>
+                </Link>
+              </li>
+            )
+          })}
+        </ol>
       </section>
-    </>
+    </div>
   )
 }
