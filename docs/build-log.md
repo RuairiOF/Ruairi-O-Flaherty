@@ -15,11 +15,12 @@ If this turn is cut off: read this file top to bottom, then carry on from "Next"
 - [x] RIFE 2x in-betweens (rife-v4.6, default mode) for all 915 pairs: `/Volumes/Storage/work-site-v2/rife48`.
       Checked at 1:1 on the crane (94/95, 186-193), dive (393/394), glide (491/492), dye (171/172), flood (259/260):
       no smears or doubled edges anywhere, so the whole film runs at 48 fps. UHD and TTA modes looked the same.
-- [ ] Film export (`tools/film/export_film.py`), loop encodes, stills.
-- [ ] Cyanotype art for every project and role (`/Volumes/Storage/work-site-v2/art/run.py`).
-- [ ] Foundation: fonts, tokens, shell, navbar, footer/closing, routes, prerender.
-- [ ] Homepage film player and chapters. Mocks judged first.
-- [ ] Inner pages: Projects, project pages, Experience, Skills, Photos, Contact, AI, 404.
+- [x] Film export (`tools/film/export_film.py`): 1831 frames as AVIF in `w1920`, `w1280` and the tracked phone crop
+      `p544`; loop encodes (AV1 + H.264, wide and phone, posters); chapter stills; `luma.bin` brightness bands.
+- [x] Cyanotype art for every project and role (`/Volumes/Storage/work-site-v2/art/run.py`), in `public/art`.
+- [x] Foundation: fonts, tokens, shell, navbar, closing and footer, routes, full prerender with hydration guard.
+- [x] Homepage film player and chapters, desktop and phone, judged by eye at every chapter.
+- [x] Inner pages: Projects, project pages, Experience, Skills, Photos, Contact, AI, 404.
 - [ ] SEO, Open Graph images, redirects, cache headers.
 - [ ] QA matrix, film probe, recordings. Push, preview, QA on the preview, email ROF.
 
@@ -154,6 +155,26 @@ white and ink from per-frame brightness data, with hysteresis, so they never fli
 - 2026-12-08 22:35 Read everything. Film assembly finished 22:33 (another session only re-encodes an email copy).
 - 22:45 RIFE run, 3 min 55 s. 22:55 AVIF calibration: Pillow q52 ~= sharp q56; w1920 averages ~90-120 KB.
 - 23:05 Export and art batches running in the background.
+- 23:56 First full build committed (f9a5e7b4): film player (worker decode, LRU, exact frame per scroll position),
+  homepage chapters, every inner page, the closing on every page, View Transitions plotter wipe. Pushed; the Vercel
+  preview built READY (the project has Vercel SSO on previews, so QA there needs a temporary automation bypass).
+- 2026-12-09 00:07 Phone pass (393x793@3) and fixes (4812bdce): top shade behind the phone hero, the about sheet
+  without its fact table on phones, readout units kept on one line, the closing stacks "Back to the surface" above
+  the contact block (phones: at the top, in ink), project bands keep the art clear of the title on a matching ground
+  colour (`src/content/art.ts`), and the client only hydrates when the prerendered path matches (the preview server
+  serves index.html for unknown paths, which caused React #418 on `/nope`).
+
+## How to check the build
+
+- `npm run build`, then `npx vite preview --port 5192 --strictPort` (stop it afterwards; check
+  `lsof -nP -iTCP -sTCP:LISTEN` and the COMMAND before killing anything).
+- `node tools/qa/shoot.mjs http://localhost:5192 /tmp/v2qa/shots [home|pages|all] 1440x900@2 393x793@3` shoots every
+  chapter and page and lists console errors, warnings, failed requests and 4xx/5xx. `SHOTS=hero,about` narrows it.
+- Headless Chromium needs `--use-angle=metal --enable-gpu --ignore-gpu-blocklist`; the homepage never reaches
+  networkidle (frames keep streaming), so wait for `load`.
+- `window.__film.probe` holds the frame-accuracy probe (wanted vs drawn frame per tick, long tasks).
 
 ## Next
-- Foundation and mocks (homepage hero, one inner page, phone view), judged by eye before the rest.
+- vercel.json: 301 redirects and immutable film cache; OG images; remove unused images; STYLE.md subjects; README note.
+- QA matrix at every viewport, film probe under wheel/trackpad/flick, reduced motion, recording.
+- Push, QA on the preview, email ROF, final report.
