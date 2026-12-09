@@ -127,15 +127,27 @@ function wall(): Path {
   return finish(pts, layers, layerHeight)
 }
 
-/** How far a path reaches from the centre and how tall it stands, for fitting it on the sheet. */
-function extent(p: Path) {
+/** How far a piece reaches from the centre, and how far it stands above and below the bed's centre on screen. */
+interface Fit {
+  half: number
+  above: number
+  below: number
+}
+
+/** The room a piece needs on the sheet, whatever the turn. */
+function fitOf(p: Path): Fit {
   let reach = 0
   let height = 0
   for (let i = 0; i < p.pts.length; i += 3) {
     reach = Math.max(reach, Math.hypot(p.pts[i], p.pts[i + 1]))
     height = Math.max(height, p.pts[i + 2])
   }
-  return { reach, height }
+  const sp = Math.sin(PITCH)
+  return {
+    half: reach,
+    below: reach * sp,
+    above: height * Math.cos(PITCH) + reach * sp,
+  }
 }
 
 /** Millimetres to one decimal place, without a trailing ".0". */
@@ -186,18 +198,12 @@ const COBALT = '23, 71, 200'
 export function Toolpath() {
   const [piece, setPiece] = useState<Piece>('wall')
   const paths = useMemo(() => ({ wall: wall(), vase: vase() }), [])
-  // One scale for both pieces, so their sizes compare, fitted whatever the turn.
-  const fit = useMemo(() => {
-    const cp = Math.cos(PITCH)
-    const sp = Math.sin(PITCH)
-    const all = Object.values(paths).map(extent)
-    const half = Math.max(...all.map(e => e.reach))
-    return {
-      half,
-      below: half * sp,
-      above: Math.max(...all.map(e => e.height * cp + e.reach * sp)),
-    }
-  }, [paths])
+  // Each piece fills the sheet; switching eases the view from one fit to the other.
+  const fits = useMemo(
+    () => ({ wall: fitOf(paths.wall), vase: fitOf(paths.vase) }),
+    [paths]
+  )
+  const fit = fits[piece]
   const path = paths[piece]
   const total = path.layers.length
   // Points printed. The page is served with the piece finished; on screen it prints itself.
@@ -212,6 +218,7 @@ export function Toolpath() {
     manual: false,
     dirty: true,
     right: 0,
+    view: null as Fit | null,
   })
 
   // Print, turn and draw while on screen. A new piece starts printing from the bed.
@@ -233,6 +240,15 @@ export function Toolpath() {
     let off: (() => void) | null = null
 
     const frame = (_t: number, dt: number) => {
+      if (!s.view || still) s.view = { ...fit }
+      else {
+        const k = 1 - Math.exp(-dt / 150)
+        for (const key of ['half', 'above', 'below'] as const) {
+          const d = fit[key] - s.view[key]
+          s.view[key] = Math.abs(d) < 0.02 ? fit[key] : s.view[key] + d * k
+          if (d) s.dirty = true
+        }
+      }
       if (!still && !s.dragging) {
         s.yaw += dt * 0.00018
         s.dirty = true
@@ -250,7 +266,7 @@ export function Toolpath() {
         key = next
         setShown(n)
       }
-      draw(ctx, cvs, path, n, s, fit)
+      draw(ctx, cvs, path, n, s, s.view)
     }
 
     const io = new IntersectionObserver(
@@ -390,7 +406,7 @@ function draw(
   path: Path,
   n: number,
   s: { yaw: number; right: number },
-  fit: { half: number; above: number; below: number }
+  fit: Fit
 ) {
   const box = cvs.getBoundingClientRect()
   const dpr = Math.min(window.devicePixelRatio || 1, 2)
@@ -409,13 +425,15 @@ function draw(
   const sy = Math.sin(s.yaw)
   const cp = Math.cos(PITCH)
   const sp = Math.sin(PITCH)
-  // Both pieces at one scale, with room on the right for the height, so it holds still while a piece spins.
-  const { above, below } = fit
+  // The piece fitted whatever the turn (perspective adds up to 6%), with room on the right for its height. It
+  // sits in the middle of the sheet unless that room pushes it left.
+  const { above, below, half } = fit
+  const room = 96
   const scale = Math.min(
     (H * 0.86) / (above + below),
-    (W - 150) / (2 * fit.half)
+    (W - room - 12) / (2 * half * 1.06)
   )
-  const ox = W / 2
+  const ox = Math.min(W / 2, W - room - half * scale * 1.06)
   const oy = (H - (above + below) * scale) / 2 + above * scale
   const project = (x: number, y: number, z: number) => {
     const rx = x * cy - y * sy
@@ -453,9 +471,14 @@ function draw(
   }
   ctx.closePath()
   ctx.stroke()
-  const reach = 150 * scale
+  // The fade is an ellipse on the bed's plane, kept inside the sheet so the grid never meets its edge.
+  const ky = sp * 1.15
+  const reach = Math.max(
+    1,
+    Math.min(150 * scale, ox, W - ox, oy / ky, (H - oy) / ky)
+  )
   ctx.globalCompositeOperation = 'destination-in'
-  ctx.setTransform(dpr, 0, 0, dpr * sp * 1.15, ox * dpr, oy * dpr)
+  ctx.setTransform(dpr, 0, 0, dpr * ky, ox * dpr, oy * dpr)
   const fade = ctx.createRadialGradient(0, 0, 0, 0, 0, reach)
   fade.addColorStop(0, 'rgba(0, 0, 0, 1)')
   fade.addColorStop(0.5, 'rgba(0, 0, 0, 0.85)')

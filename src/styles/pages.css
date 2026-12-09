@@ -991,7 +991,7 @@ html.lightbox-open {
 
   .toolpath__canvas {
     height: auto;
-    aspect-ratio: 1 / 1;
+    aspect-ratio: 5 / 4;
   }
 }
 
