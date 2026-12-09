@@ -1,10 +1,11 @@
 import { Link } from 'react-router-dom'
 import { projects } from '../content/projects'
 import { PageHead } from '../components/PageHead'
-import { Img } from '../components/Img'
+import { Print } from '../components/Print'
 import { Closing } from '../components/Closing'
 import { ArrowRight } from '../components/Icons'
 import { useReveals } from '../lib/reveal'
+import { morph } from '../lib/morph'
 
 /** An editorial index of the work: one wide row per project, its cyanotype developing beside it. */
 export default function Projects() {
@@ -23,6 +24,12 @@ export default function Projects() {
                 to={`/projects/${p.slug}`}
                 viewTransition
                 className="work__row"
+                onClick={e =>
+                  morph(
+                    `art-${p.slug}`,
+                    e.currentTarget.querySelector('.print')
+                  )
+                }
               >
                 <span className="work__text">
                   <span className="work__kind t-small">{p.kind}</span>
@@ -33,15 +40,14 @@ export default function Projects() {
                     <ArrowRight />
                   </span>
                 </span>
-                <span className="work__art art art--develop">
-                  <Img
-                    src={p.art.src}
-                    alt={p.art.alt}
-                    sizes="(min-width: 900px) 50vw, 100vw"
-                    className="art__img"
-                    eager={i === 0}
-                  />
-                </span>
+                <Print
+                  as="span"
+                  art={p.art}
+                  sizes="(min-width: 900px) 50vw, 100vw"
+                  className="work__art"
+                  eager={i === 0}
+                  morph
+                />
               </Link>
             </li>
           ))}

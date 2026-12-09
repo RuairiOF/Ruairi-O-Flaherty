@@ -734,6 +734,20 @@ html:active-view-transition .plotter {
   animation: plot-line 620ms var(--ease-io) both;
 }
 
+/* A followed print (lib/morph.ts) flies to its place on the new page while the page is plotted in under it. */
+::view-transition-group(*.art) {
+  animation-duration: 720ms;
+  animation-timing-function: var(--ease-io);
+}
+
+::view-transition-old(*.art),
+::view-transition-new(*.art) {
+  height: 100%;
+  object-fit: cover;
+  animation-duration: 720ms;
+  animation-timing-function: var(--ease-io);
+}
+
 @keyframes plot-in {
   from {
     clip-path: inset(0 0 100% 0);

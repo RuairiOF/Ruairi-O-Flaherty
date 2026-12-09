@@ -5,6 +5,7 @@ import { Navbar } from './Navbar'
 import { applyHead, headFor } from '../seo'
 import { scheduleTone } from '../lib/tone'
 import { resetSmooth, startSmooth, stopSmooth } from '../lib/smooth'
+import { watchMorphs } from '../lib/morph'
 
 /** Every page: skip link, the navbar, the page, and the plotter line used by page transitions. */
 export function Layout() {
@@ -18,7 +19,11 @@ export function Layout() {
   // Smooth wheel scrolling for the life of the app.
   useEffect(() => {
     startSmooth()
-    return stopSmooth
+    const unwatch = watchMorphs()
+    return () => {
+      stopSmooth()
+      unwatch()
+    }
   }, [])
 
   // The router has just put the page where it belongs (top, a hash, or a restored position): stop any glide

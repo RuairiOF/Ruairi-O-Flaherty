@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom'
 import { roles, studies } from '../content/experience'
 import { PageHead } from '../components/PageHead'
 import { Img } from '../components/Img'
+import { Print } from '../components/Print'
 import { Closing } from '../components/Closing'
 import { ArrowRight } from '../components/Icons'
 import { Crosshair } from '../components/Marks'
@@ -43,14 +44,11 @@ export default function Experience() {
             </div>
           </div>
           <aside className="feature__side reveal" aria-label="Placement facts">
-            <figure className="art art--develop feature__art">
-              <Img
-                src={srlk.art.src}
-                alt={srlk.art.alt}
-                sizes="(min-width: 900px) 36vw, 100vw"
-                className="art__img"
-              />
-            </figure>
+            <Print
+              art={srlk.art}
+              sizes="(min-width: 900px) 36vw, 100vw"
+              className="feature__art"
+            />
             {srlk.facts && (
               <dl className="facts">
                 {srlk.facts.map(f => (
@@ -128,14 +126,11 @@ export default function Experience() {
                   </div>
                 )}
               </div>
-              <figure className="row__art art art--develop">
-                <Img
-                  src={r.art.src}
-                  alt={r.art.alt}
-                  sizes="(min-width: 900px) 26vw, 100vw"
-                  className="art__img"
-                />
-              </figure>
+              <Print
+                art={r.art}
+                sizes="(min-width: 900px) 26vw, 100vw"
+                className="row__art"
+              />
             </li>
           ))}
         </ol>
@@ -162,14 +157,11 @@ export default function Experience() {
                 <p className="row__text t-body">{s.text}</p>
               </div>
               {s.art && (
-                <figure className="row__art art art--develop">
-                  <Img
-                    src={s.art.src}
-                    alt={s.art.alt}
-                    sizes="(min-width: 900px) 26vw, 100vw"
-                    className="art__img"
-                  />
-                </figure>
+                <Print
+                  art={s.art}
+                  sizes="(min-width: 900px) 26vw, 100vw"
+                  className="row__art"
+                />
               )}
             </li>
           ))}

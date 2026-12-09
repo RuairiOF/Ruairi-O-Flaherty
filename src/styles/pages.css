@@ -133,23 +133,9 @@
   mask-composite: intersect;
 }
 
-.band__img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-}
-
-.js .band__img {
-  animation: band-develop 1300ms var(--ease-io) 80ms both;
-}
-
-@keyframes band-develop {
-  from {
-    clip-path: inset(0 0 0 100%);
-  }
-  to {
-    clip-path: inset(0);
-  }
+/* The band is the print's own ground: no sheet edge needed while it develops. */
+.band__art.print::after {
+  display: none;
 }
 
 .band__inner {
@@ -1349,7 +1335,7 @@ html.lightbox-open {
     position: static;
   }
 
-  /* Not static: the art's develop line is positioned inside it. */
+  /* Not static: the print's canvas is positioned inside it. */
   .ai-parts__art {
     grid-column: 1;
     position: relative;

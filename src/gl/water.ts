@@ -7,45 +7,14 @@ import {
   type Program,
   canRenderHalfFloat,
   coverRect,
-  framebuffer,
   fullscreen,
   getGL,
   loseContext,
   program,
   texture,
 } from './gl'
+import { Wake, Waves } from './waves'
 import { ORDER, onTick } from '../lib/ticker'
-
-const STEP = `#version 300 es
-precision highp float;
-uniform sampler2D uState;
-uniform vec2 uTexel;
-uniform vec4 uDrops[8];
-uniform int uCount;
-uniform float uAspect;
-in vec2 vUv;
-out vec4 o;
-void main() {
-  vec4 s = texture(uState, vUv);
-  for (int i = 0; i < 8; i++) {
-    if (i >= uCount) break;
-    vec4 d = uDrops[i];
-    vec2 q = (vUv - d.xy) * vec2(uAspect, 1.0);
-    float r = clamp(1.0 - length(q) / d.z, 0.0, 1.0);
-    s.r += (0.5 - 0.5 * cos(r * 3.14159265)) * d.w;
-  }
-  float avg = 0.25 * (
-    texture(uState, vUv + vec2(uTexel.x, 0.0)).r +
-    texture(uState, vUv - vec2(uTexel.x, 0.0)).r +
-    texture(uState, vUv + vec2(0.0, uTexel.y)).r +
-    texture(uState, vUv - vec2(0.0, uTexel.y)).r);
-  // Just inside the stability limit, with a touch of smoothing so the finest (checkerboard) waves die out.
-  s.g += (avg - s.r) * 1.9;
-  s.g *= 0.995;
-  s.r += s.g;
-  s.r = mix(s.r, avg, 0.015) * 0.9995;
-  o = s;
-}`
 
 const DRAW = `#version 300 es
 precision highp float;
@@ -97,16 +66,12 @@ export class Water {
   private canvas: HTMLCanvasElement
   private gl: GL
   private vao: WebGLVertexArrayObject
-  private step: Program
+  private waves: Waves
+  private trail: Wake
   private draw: Program
-  private state: WebGLTexture[] = []
-  private fbs: WebGLFramebuffer[] = []
   private pic: WebGLTexture
   private picture: WaterOptions['picture']
   private surface: number
-  private cur = 0
-  private simW = 0
-  private simH = 0
   private cssW = 0
   private cssH = 0
   private drops: number[][] = []
@@ -118,7 +83,6 @@ export class Water {
   private visible = false
   private io: IntersectionObserver
   private ro: ResizeObserver
-  private last: { x: number; y: number; t: number } | null = null
   private dead = false
   private cleared = true
 
@@ -142,13 +106,14 @@ export class Water {
     }
     this.gl = gl
     this.vao = fullscreen(gl)
-    this.step = program(gl, STEP, [
-      'uState',
-      'uTexel',
-      'uDrops',
-      'uCount',
-      'uAspect',
-    ])
+    this.waves = new Waves(gl, this.vao)
+    this.trail = new Wake((x, y, r, k) => this.drop(x, y, r, k), {
+      radius: 0.018,
+      touch: 0.01,
+      base: 0.008,
+      gain: 6,
+      max: 0.03,
+    })
     this.draw = program(gl, DRAW, [
       'uState',
       'uPicture',
@@ -177,32 +142,10 @@ export class Water {
     const x = (clientX - r.left) / r.width
     const y = (clientY - r.top) / r.height
     if (x < -0.05 || x > 1.05 || y < -0.05 || y > 1.05) {
-      this.last = null
+      this.trail.leave()
       return
     }
-    const now = performance.now()
-    const prev = this.last
-    this.last = { x, y, t: now }
-    if (!prev || now - prev.t > 120) {
-      this.drop(x, y, 0.022, 0.01 * force)
-      return
-    }
-    const dx = (x - prev.x) * (r.width / r.height)
-    const dy = y - prev.y
-    const dist = Math.hypot(dx, dy)
-    if (dist < 0.004) return
-    const speed = dist / Math.max(1, now - prev.t)
-    const strength = Math.min(0.03, 0.008 + speed * 6) * force
-    const n = Math.min(5, Math.max(1, Math.round(dist / 0.016)))
-    for (let i = 1; i <= n; i++) {
-      const k = i / n
-      this.drop(
-        prev.x + (x - prev.x) * k,
-        prev.y + (y - prev.y) * k,
-        0.018,
-        strength / Math.sqrt(n)
-      )
-    }
+    this.trail.move(x, y, r.width / r.height, force)
   }
 
   /** A single drop at a point given as fractions of the canvas (from the top left). */
@@ -215,7 +158,7 @@ export class Water {
 
   /** Forget the pointer (it left the water), so the next touch does not draw a line from the old spot. */
   leave(): void {
-    this.last = null
+    this.trail.leave()
   }
 
   destroy(): void {
@@ -226,6 +169,7 @@ export class Water {
     this.io.disconnect()
     this.ro.disconnect()
     this.canvas.removeEventListener('webglcontextlost', this.onLost)
+    this.waves.free()
     loseContext(this.gl)
   }
 
@@ -257,30 +201,7 @@ export class Water {
     this.cssW = w
     this.cssH = h
     const simW = Math.max(160, Math.min(400, Math.round(w / 4)))
-    const simH = Math.max(90, Math.round((simW * h) / w))
-    if (simW !== this.simW || simH !== this.simH) {
-      const gl = this.gl
-      this.state.forEach(t => gl.deleteTexture(t))
-      this.fbs.forEach(f => gl.deleteFramebuffer(f))
-      this.state = [0, 1].map(() =>
-        texture(gl, {
-          w: simW,
-          h: simH,
-          internal: gl.RGBA16F,
-          format: gl.RGBA,
-          type: gl.HALF_FLOAT,
-        })
-      )
-      this.fbs = this.state.map(t => framebuffer(gl, t))
-      for (const fb of this.fbs) {
-        gl.bindFramebuffer(gl.FRAMEBUFFER, fb)
-        gl.clearColor(0, 0, 0, 0)
-        gl.clear(gl.COLOR_BUFFER_BIT)
-      }
-      gl.bindFramebuffer(gl.FRAMEBUFFER, null)
-      this.simW = simW
-      this.simH = simH
-    }
+    this.waves.size(simW, Math.max(90, Math.round((simW * h) / w)))
     this.lastFrame = null
   }
 
@@ -349,29 +270,8 @@ export class Water {
       this.off = null
       return
     }
-    gl.bindVertexArray(this.vao)
-    gl.disable(gl.BLEND)
-
     // Two simulation steps a frame: waves cross the screen in about four seconds.
-    gl.useProgram(this.step.prog)
-    gl.uniform2f(this.step.u.uTexel, 1 / this.simW, 1 / this.simH)
-    gl.uniform1f(this.step.u.uAspect, this.cssW / this.cssH)
-    gl.viewport(0, 0, this.simW, this.simH)
-    for (let i = 0; i < 2; i++) {
-      const batch = i === 0 ? this.drops.splice(0, 8) : []
-      const flat = new Float32Array(32)
-      batch.forEach((d, k) => flat.set(d, k * 4))
-      gl.uniform4fv(this.step.u.uDrops, flat)
-      gl.uniform1i(this.step.u.uCount, batch.length)
-      const src = this.cur
-      const dst = 1 - src
-      gl.bindFramebuffer(gl.FRAMEBUFFER, this.fbs[dst])
-      gl.activeTexture(gl.TEXTURE0)
-      gl.bindTexture(gl.TEXTURE_2D, this.state[src])
-      gl.uniform1i(this.step.u.uState, 0)
-      gl.drawArrays(gl.TRIANGLES, 0, 3)
-      this.cur = dst
-    }
+    this.waves.step(this.drops, this.cssW / this.cssH)
 
     gl.bindFramebuffer(gl.FRAMEBUFFER, null)
     gl.viewport(0, 0, this.canvas.width, this.canvas.height)
@@ -382,13 +282,14 @@ export class Water {
       return
     }
     gl.useProgram(this.draw.prog)
+    gl.bindVertexArray(this.vao)
     gl.activeTexture(gl.TEXTURE0)
-    gl.bindTexture(gl.TEXTURE_2D, this.state[this.cur])
+    gl.bindTexture(gl.TEXTURE_2D, this.waves.texture)
     gl.uniform1i(this.draw.u.uState, 0)
     gl.activeTexture(gl.TEXTURE1)
     gl.bindTexture(gl.TEXTURE_2D, this.pic)
     gl.uniform1i(this.draw.u.uPicture, 1)
-    gl.uniform2f(this.draw.u.uTexel, 1 / this.simW, 1 / this.simH)
+    gl.uniform2f(this.draw.u.uTexel, 1 / this.waves.w, 1 / this.waves.h)
     const c = this.cover
     gl.uniform4f(this.draw.u.uCover, c.x, c.y, c.w, c.h)
     gl.uniform1f(this.draw.u.uRefract, 0.11)

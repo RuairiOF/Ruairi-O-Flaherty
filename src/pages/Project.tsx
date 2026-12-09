@@ -2,13 +2,14 @@ import { useEffect, useRef } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { projectBySlug, projects } from '../content/projects'
 import { artGround } from '../content/art'
-import { Img } from '../components/Img'
+import { Print } from '../components/Print'
 import { Gallery } from '../components/Gallery'
 import { Diagram } from '../components/Diagram'
 import { Closing } from '../components/Closing'
 import { ArrowOut, ArrowRight } from '../components/Icons'
 import { addToneRegion } from '../lib/tone'
 import { useReveals } from '../lib/reveal'
+import { morphName } from '../lib/morph'
 import NotFound from './NotFound'
 
 /** Column counts that keep a gallery even at every width. */
@@ -47,15 +48,16 @@ export default function ProjectPage() {
           ['--ground' as string]: artGround[project.art.src] ?? '#0a2f70',
         }}
       >
-        <div className="band__art" aria-hidden="true">
-          <Img
-            src={project.art.src}
-            alt=""
-            sizes="(min-width: 900px) 70vw, 100vw"
-            eager
-            className="band__img"
-          />
-        </div>
+        <Print
+          as="div"
+          art={project.art}
+          sizes="(min-width: 900px) 70vw, 100vw"
+          className="band__art"
+          develop="ground"
+          hero
+          decorative
+          transitionName={morphName(`art-${project.slug}`)}
+        />
         <div className="band__inner wrap">
           <p className="band__crumb t-small">
             <Link to="/projects" viewTransition className="link">

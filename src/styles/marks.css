@@ -113,77 +113,82 @@
   }
 }
 
-/* Cyanotype art. It develops: a plotter line crosses it and the deep blue appears behind the line. */
-.art {
+/* A cyanotype printed in the page (components/Print.tsx). Until it develops it is blank paper, or its own ground
+   colour, inside a hairline; then the shared WebGL printer draws it developing into the canvas, and the plain
+   image takes over at rest. */
+.print {
   position: relative;
+  display: block;
   overflow: hidden;
-  background: var(--paper-2);
   aspect-ratio: 3 / 2;
+  background: var(--print-start, var(--paper));
+  isolation: isolate;
 }
 
-.art__img {
+.print__img {
+  display: block;
   width: 100%;
   height: 100%;
   object-fit: cover;
+  transition: opacity 600ms var(--ease);
 }
 
-.js .art--develop .art__img {
-  clip-path: inset(0 100% 0 0);
-  transition: clip-path 1100ms var(--ease-io) 120ms;
+.print__canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  pointer-events: none;
 }
 
-.js .art--develop::after {
+.js .print[data-state='idle'] .print__img,
+.js .print[data-state='developing'] .print__img {
+  opacity: 0;
+  transition: none;
+}
+
+/* Drawn by the printer: the image is shown at once under the canvas, which cross-fades away (the two are drawn
+   alike, so the hand-over cannot be seen). */
+.print[data-gl='true'] .print__img {
+  transition: none;
+}
+
+.print[data-gl='true'] .print__canvas {
+  transition: opacity 260ms linear;
+}
+
+.print[data-state='developing'] .print__canvas,
+.print[data-state='rinse'] .print__canvas {
+  opacity: 1;
+}
+
+.print[data-state='developing'] .print__canvas {
+  transition: none;
+}
+
+/* The sheet's edge while it is still blank, so an undeveloped print never looks like a missing picture. */
+.print::after {
   content: '';
   position: absolute;
   inset: 0;
-  box-shadow: inset -1px 0 0 rgb(255 255 255 / 0.9);
-  transform: translateX(-100%);
-  pointer-events: none;
-}
-
-.js .is-in .art--develop .art__img,
-.js .art--develop.is-in .art__img {
-  clip-path: inset(0);
-}
-
-.js .is-in .art--develop::after,
-.js .art--develop.is-in::after {
-  animation: plot-sweep 1100ms var(--ease-io) 120ms both;
-}
-
-@keyframes plot-sweep {
-  from {
-    transform: translateX(-100%);
-    opacity: 1;
-  }
-  97% {
-    opacity: 1;
-  }
-  to {
-    transform: translateX(0);
-    opacity: 0;
-  }
-}
-
-/* A hairline frame drawn inside the art on hover. */
-.art--develop::before {
-  content: '';
-  position: absolute;
-  inset: 14px;
   z-index: 1;
-  border: 1px solid rgb(255 255 255 / 0.55);
-  opacity: 0;
-  transform: scale(1.03);
-  transition:
-    opacity var(--t-base) var(--ease),
-    transform var(--t-base) var(--ease);
+  border: 1px solid var(--rule-2);
   pointer-events: none;
+  transition: opacity 900ms var(--ease);
 }
 
-a:hover .art--develop::before,
-a:focus-visible .art--develop::before {
-  opacity: 1;
-  transform: none;
+.print[data-develop='ground']::after {
+  border-color: rgb(255 255 255 / 0.18);
+}
+
+.print[data-state='done']::after,
+.print[data-state='rinse']::after {
+  opacity: 0;
+}
+
+.no-js .print::after {
+  display: none;
 }
 
 /* Title-block facts: label and value on hairlines. */

@@ -1,7 +1,7 @@
 import type { CSSProperties } from 'react'
 import { ai } from '../content/ai'
 import { PageHead } from '../components/PageHead'
-import { Img } from '../components/Img'
+import { Print } from '../components/Print'
 import { Closing } from '../components/Closing'
 import { useReveals } from '../lib/reveal'
 
@@ -14,14 +14,11 @@ export default function AI() {
       <PageHead title={ai.title} lead={ai.lead} />
 
       <section className="wrap ai-parts" aria-label="What it does">
-        <figure className="ai-parts__art art art--develop reveal">
-          <Img
-            src={ai.art.src}
-            alt={ai.art.alt}
-            sizes="(min-width: 900px) 42vw, 100vw"
-            className="art__img"
-          />
-        </figure>
+        <Print
+          art={ai.art}
+          sizes="(min-width: 900px) 42vw, 100vw"
+          className="ai-parts__art"
+        />
         <ol className="ai-parts__list">
           {ai.parts.map((p, i) => (
             <li
