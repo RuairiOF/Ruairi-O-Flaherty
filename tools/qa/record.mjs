@@ -50,7 +50,9 @@ await page.evaluate(() => {
 })
 
 const total = Number(seconds)
-const end = await page.evaluate(() => document.documentElement.scrollHeight - innerHeight)
+const end = await page.evaluate(
+  () => document.documentElement.scrollHeight - innerHeight
+)
 const filmEnd = await page.evaluate(() => window.__film.scrollYFor(16))
 const holdStart = 1.2 // seconds on the opening frame
 const holdEnd = 3.0 // seconds on the closing
@@ -85,7 +87,10 @@ for (let i = 0; i < frames; i++) {
       const want = Math.max(0, t - loopStart)
       if (Math.abs(v.currentTime - want) > 0.001) {
         v.currentTime = want % (v.duration || 1000)
-        return new Promise(r => v.addEventListener('seeked', () => r(true), { once: true }))
+        return new Promise(r => {
+          v.addEventListener('seeked', () => r(true), { once: true })
+          setTimeout(() => r(true), 600)
+        })
       }
       return true
     },
@@ -93,8 +98,12 @@ for (let i = 0; i < frames; i++) {
   )
   if (looping && loopStart < 0) loopStart = s
   await page.evaluate(dt => window.__step(dt), 1000 / FPS)
-  await page.screenshot({ path: `${dir}/${String(i).padStart(5, '0')}.jpg`, quality: 92 })
-  if (i % 60 === 0) console.log(`${i}/${frames} y=${y}${y > filmEnd ? ' (closing)' : ''}`)
+  await page.screenshot({
+    path: `${dir}/${String(i).padStart(5, '0')}.jpg`,
+    quality: 92,
+  })
+  if (i % 60 === 0)
+    console.log(`${i}/${frames} y=${y}${y > filmEnd ? ' (closing)' : ''}`)
 }
 await browser.close()
 

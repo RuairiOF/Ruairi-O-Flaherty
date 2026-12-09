@@ -4,6 +4,18 @@
 // frame on screen. Reports the share drawn exactly, off by one, the worst miss, long tasks, and whether the frame is
 // exact once the scroll stops.
 import { chromium } from 'playwright'
+import { readFileSync } from 'node:fs'
+
+// A protected preview: QA_BYPASS_FILE holds a Vercel automation bypass secret (never printed).
+const bypassHeaders = process.env.QA_BYPASS_FILE
+  ? {
+      'x-vercel-protection-bypass': readFileSync(
+        process.env.QA_BYPASS_FILE,
+        'utf8'
+      ).trim(),
+      'x-vercel-set-bypass-cookie': 'true',
+    }
+  : {}
 
 const [base = 'http://localhost:5192', ...sizes] = process.argv.slice(2)
 const viewports = (
@@ -60,6 +72,7 @@ for (const vp of viewports) {
     deviceScaleFactor: vp.dpr,
     isMobile: vp.touch,
     hasTouch: vp.touch,
+    extraHTTPHeaders: bypassHeaders,
   })
   const page = await ctx.newPage()
   const errors = []

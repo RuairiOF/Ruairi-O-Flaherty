@@ -21,8 +21,9 @@ If this turn is cut off: read this file top to bottom, then carry on from "Next"
 - [x] Foundation: fonts, tokens, shell, navbar, closing and footer, routes, full prerender with hydration guard.
 - [x] Homepage film player and chapters, desktop and phone, judged by eye at every chapter.
 - [x] Inner pages: Projects, project pages, Experience, Skills, Photos, Contact, AI, 404.
-- [ ] SEO, Open Graph images, redirects, cache headers.
-- [ ] QA matrix, film probe, recordings. Push, preview, QA on the preview, email ROF.
+- [x] SEO, Open Graph images, redirects, cache headers.
+- [x] QA matrix (`tools/qa/matrix.mjs`), film probe (`tools/qa/probe.mjs`), recording (`tools/qa/record.mjs`).
+- [ ] Push, preview, QA on the preview, email ROF.
 
 ## Facts gathered (sources)
 
@@ -163,6 +164,21 @@ white and ink from per-frame brightness data, with hysteresis, so they never fli
   the contact block (phones: at the top, in ink), project bands keep the art clear of the title on a matching ground
   colour (`src/content/art.ts`), and the client only hydrates when the prerendered path matches (the preview server
   serves index.html for unknown paths, which caused React #418 on `/nope`).
+- 00:12 Share images for every page (`tools/og/make-og.ts`: film stills for the main pages, the art band for
+  projects, ink on the bright-water frame for Photos), 301 redirects and year-long film/font caching in
+  `vercel.json` (data.json and luma.bin one hour), 232 unused images removed (LaserLane, old homepage, logos,
+  carrier logos, skills screenshots, unsharp gallery shots), README rewritten, STYLE.md subjects updated with two
+  new refs (`printbot_2`, `dirtbikes_1`) and the prompts kept as `subjects-site-v2.json`.
+- 00:22 QA matrix, 135 page loads (9 viewports x 15 routes): no console errors or warnings, no failed requests, no
+  4xx/5xx, no horizontal overflow, one h1 per page, alt on every image, max CLS 0.0003. Screenshots showed three
+  layout problems, all fixed (7c9b5711): portrait tablets (hero over the columns, Who I am over the busy plan, chapter
+  names overlapping under the scale), phones on their side (sheets running under the navbar and readouts, project
+  title below the fold, contact block on the bright surface), and the AI page art's develop line escaping its frame
+  on narrow screens (`position: static`).
+- 00:30 Film probe: wheel notches landed on an undecoded frame 30-55% of the time (one tick late, within a frame or
+  two). The player now predicts the next three notch landings in scroll pixels through the pacing and decodes those
+  first: exact on 94-100% of wheel steps, 97-98% of trackpad swipe frames, ~91% of touch-flick frames, exact at rest
+  always, no long tasks.
 
 ## How to check the build
 
@@ -175,6 +191,5 @@ white and ink from per-frame brightness data, with hysteresis, so they never fli
 - `window.__film.probe` holds the frame-accuracy probe (wanted vs drawn frame per tick, long tasks).
 
 ## Next
-- vercel.json: 301 redirects and immutable film cache; OG images; remove unused images; STYLE.md subjects; README note.
-- QA matrix at every viewport, film probe under wheel/trackpad/flick, reduced motion, recording.
-- Push, QA on the preview, email ROF, final report.
+- Second matrix run after the fixes; recording; push; temporary Vercel bypass for QA on the preview (revoke after);
+  screenshots and email to ROF; final report.

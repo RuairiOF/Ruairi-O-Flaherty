@@ -29,6 +29,19 @@ const VIEWPORTS = [
   { name: 'reduced-1440', w: 1440, h: 900, dpr: 2, reduced: true },
 ]
 
+// A protected preview: QA_BYPASS_FILE holds a Vercel automation bypass secret (never printed).
+const bypassHeaders = process.env.QA_BYPASS_FILE
+  ? {
+      'x-vercel-protection-bypass': readFileSync(
+        process.env.QA_BYPASS_FILE,
+        'utf8'
+      ).trim(),
+      'x-vercel-set-bypass-cookie': 'true',
+    }
+  : {}
+// QA_VIEWPORTS=laptop-1440,phone-393 runs a subset.
+const only = process.env.QA_VIEWPORTS?.split(',')
+
 const browser = await chromium.launch({
   args: ['--use-angle=metal', '--enable-gpu', '--ignore-gpu-blocklist'],
 })
@@ -42,6 +55,7 @@ async function context(vp) {
     isMobile: !!vp.mobile,
     hasTouch: !!vp.mobile,
     reducedMotion: vp.reduced ? 'reduce' : 'no-preference',
+    extraHTTPHeaders: bypassHeaders,
   })
   await ctx.addInitScript(() => {
     window.__cls = 0
@@ -110,6 +124,7 @@ const pageFacts = () => {
 }
 
 for (const vp of VIEWPORTS) {
+  if (only && !only.includes(vp.name)) continue
   const ctx = await context(vp)
   for (const route of routes) {
     const log = []

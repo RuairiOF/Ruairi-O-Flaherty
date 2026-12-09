@@ -113,6 +113,8 @@ export class FilmPlayer {
   private velocity = 0
   /** Frames and pixels moved on the last tick that moved: the size of a wheel notch. */
   private jump = 0
+  /** Where the reader was in the film on the last frame, in screen heights. */
+  private lastU = NaN
   private jumpPx = 0
   private movedY = 0
   private hasFrame = false
@@ -322,7 +324,18 @@ export class FilmPlayer {
 
   private onResize() {
     const before = this.profile
+    const unitBefore = this.unitPx
     this.measure()
+    // Keep the reader at the same point of the film when the screen changes shape (a phone turned on its side):
+    // the same scroll offset in pixels would otherwise land in another chapter.
+    const u = this.lastU
+    if (
+      Math.abs(this.unitPx - unitBefore) > 1 &&
+      Number.isFinite(u) &&
+      u > 0 &&
+      u < UNITS + 1
+    )
+      window.scrollTo(0, Math.round(this.top + u * this.unitPx))
     const next = chooseProfile(this.cssW, this.cssH)
     this.tracked = next.tracked
     if (this.data && next.profile !== before) {
@@ -336,6 +349,8 @@ export class FilmPlayer {
     this.placeVideo()
     this.drawn = -1
     this.lastScroll = -1
+    // Ask again for the frames around the reader: a new worker (or the same position) needs a fresh request.
+    this.wanted = -1
   }
 
   private startWorker() {
@@ -417,6 +432,7 @@ export class FilmPlayer {
     this.raf = requestAnimationFrame(this.tick)
     const y = window.scrollY
     const u = (y - this.top) / this.unitPx
+    this.lastU = u
     const t = masterAt(Math.min(u, UNITS))
     const index = frame48(t)
     const moved = index !== this.wanted
