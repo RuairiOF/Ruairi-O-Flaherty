@@ -55,10 +55,12 @@ function fly(
         new Promise(r => setTimeout(r, 400)),
       ])
   })
-  vt.finished.finally(() => {
+  // Clean up however it ends: a skipped or timed-out transition still clears its names and never throws.
+  const done = () => {
     if (target) target.style.viewTransitionName = ''
     html.classList.remove('vt-photo')
-  })
+  }
+  vt.finished.then(done, done)
 }
 
 /** An even grid of real photos, a loupe over it on fine pointers, and a keyboard and swipe lightbox. */
