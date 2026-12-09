@@ -1,7 +1,8 @@
 /// <reference lib="webworker" />
-// Frame loader for the scroll film. Fetches frames in priority order (near and ahead of the reader first,
-// then a sparse layer across the whole film, then every other frame, then the rest), keeps the compressed
-// files, and decodes the frames the page asks for into ImageBitmaps off the main thread.
+// Frame loader for the scroll film. Fetches frames in priority order (the frames right around the reader, a
+// coarse layer across the whole film so a fast scroll always lands near a frame, the window ahead of the reader at
+// the stride the scroll needs, finer layers, then the rest), keeps the compressed files, and decodes the frames the
+// page asks for into ImageBitmaps off the main thread.
 
 export type ToWorker =
   | {
@@ -12,7 +13,7 @@ export type ToWorker =
       decoders: number
       focus: number
     }
-  | { type: 'focus'; frame: number; dir: number }
+  | { type: 'focus'; frame: number; dir: number; stride: number }
   | { type: 'decode'; frames: number[] }
 
 export type FromWorker =
@@ -28,6 +29,7 @@ let fetchers = 6
 let decoders = 2
 let focus = 0
 let dir = 1
+let stride = 1
 let blobs: (Blob | null)[] = []
 let state = new Uint8Array(0) // 0 pending, 1 fetching, 2 have, 3 failed
 let inflight = 0
@@ -41,14 +43,26 @@ const url = (i: number) => `${base}/${String(i).padStart(4, '0')}.avif`
 function score(j: number): number {
   const d = j - focus
   const ahead = dir >= 0 ? d : -d
-  if (ahead >= -24 && ahead <= 144) {
-    let s = ahead >= 0 ? ahead : -ahead * 3
-    if (j % 2 === 1) s += 16
+  const far = Math.abs(d)
+  const odd = j % 2 === 1
+  // 1. Right around the reader, every frame (every stride-th when the scroll is fast).
+  if (ahead >= -8 && ahead <= 32) {
+    let s = ahead >= 0 ? ahead : -ahead * 2
+    if (stride > 2 && ((ahead % stride) + stride) % stride !== 0) s += 400
     return s
   }
-  const far = Math.abs(d)
-  if (j % 16 === 0) return 1000 + far / 16
-  if (j % 2 === 0) return 2000 + far / 4
+  // 2. A coarse layer across the whole film, so a fast scroll always lands near a frame.
+  if (j % 32 === 0) return 100 + far / 32
+  // 3. The window ahead of the reader: even frames, the odd ones close behind them.
+  if (ahead > 32 && ahead <= 144) {
+    if (stride > 2 && ahead % stride !== 0) return 700 + ahead
+    return 200 + ahead + (odd ? 40 : 0)
+  }
+  // 4. Finer layers, the frames just behind, then everything.
+  if (j % 16 === 0) return 500 + far / 16
+  if (ahead >= -24 && ahead < -8) return 600 - ahead * 3
+  if (j % 8 === 0) return 900 + far / 8
+  if (!odd) return 2000 + far / 4
   return 3000 + far / 4
 }
 
@@ -136,6 +150,7 @@ ctx.onmessage = (e: MessageEvent<ToWorker>) => {
   } else if (m.type === 'focus') {
     focus = m.frame
     dir = m.dir
+    stride = m.stride
     pump()
   } else if (m.type === 'decode') {
     wanted = m.frames.filter(

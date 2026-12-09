@@ -78,6 +78,23 @@ for (const vp of viewports) {
   const errors = []
   page.on('pageerror', e => errors.push(e.message))
   page.on('console', m => m.type() === 'error' && errors.push(m.text()))
+  const cdp = await ctx.newCDPSession(page)
+  // QA_THROTTLE_MBPS=21 emulates a slower connection for a cold first visit.
+  if (process.env.QA_THROTTLE_MBPS) {
+    await cdp.send('Network.enable')
+    await cdp.send('Network.emulateNetworkConditions', {
+      offline: false,
+      latency: 25,
+      downloadThroughput: (Number(process.env.QA_THROTTLE_MBPS) * 1e6) / 8,
+      uploadThroughput: 1.25e6,
+    })
+  }
+  let filmBytes = 0
+  page.on('response', async r => {
+    if (/\/film\/v12\/\w+\/\d+\.avif$/.test(r.url()))
+      filmBytes += Number((await r.allHeaders())['content-length'] || 0)
+  })
+  const t0 = Date.now()
   await page.goto(base + '/', { waitUntil: 'load' })
   await page.waitForFunction(
     () => window.__film && window.__film.drawnIndex >= 0,
@@ -85,7 +102,6 @@ for (const vp of viewports) {
     { timeout: 30000 }
   )
   await page.waitForTimeout(2500)
-  const cdp = await ctx.newCDPSession(page)
   const top = () => page.evaluate(() => window.scrollTo(0, 0))
 
   if (!vp.touch) {
@@ -159,6 +175,10 @@ for (const vp of viewports) {
     await page.waitForTimeout(900)
     await page.evaluate(() => window.scrollTo(0, 0))
     await page.waitForTimeout(600)
+  })
+  rows.push({
+    vp: vp.name,
+    name: `film download ${((filmBytes * 8) / 1e6 / ((Date.now() - t0) / 1000)).toFixed(1)} Mbit/s`,
   })
   if (errors.length) rows.push({ vp: vp.name, name: 'errors', errors })
   await ctx.close()

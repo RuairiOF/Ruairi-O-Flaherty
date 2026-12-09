@@ -109,6 +109,7 @@ export class FilmPlayer {
   private drawn = -1
   private lastScroll = -1
   private lastFocus = -1
+  private lastStride = 1
   private dir = 1
   private velocity = 0
   /** Frames and pixels moved on the last tick that moved: the size of a wheel notch. */
@@ -478,22 +479,33 @@ export class FilmPlayer {
 
   private request(index: number, y: number) {
     if (!this.worker) return
-    if (this.lastFocus < 0 || Math.abs(index - this.lastFocus) >= 6) {
+    // Ahead of a fast scroll only the frames it will land on are worth fetching and decoding.
+    const stride = Math.max(1, Math.min(6, Math.round(this.velocity * 0.75)))
+    if (
+      this.lastFocus < 0 ||
+      Math.abs(index - this.lastFocus) >= 6 ||
+      stride !== this.lastStride
+    ) {
       this.lastFocus = index
+      this.lastStride = stride
       this.worker.postMessage({
         type: 'focus',
         frame: index,
         dir: this.dir,
+        stride,
       } satisfies ToWorker)
     }
-    // Ahead of a fast scroll only the frames it will land on are worth decoding.
-    const stride = Math.max(1, Math.min(6, Math.round(this.velocity * 0.75)))
     const ahead = Math.round(Math.min(96, Math.max(24, this.velocity * 10)))
     const list: number[] = []
     const push = (i: number) => {
       if (i >= 0 && i <= LAST && !this.bitmaps.has(i)) list.push(i)
     }
     push(index)
+    // While the exact frame is still on its way, the nearest frames of the coarse layers stand in.
+    if (this.bestDistance(index) > 4) {
+      push(Math.round(index / 16) * 16)
+      push(Math.round(index / 32) * 32)
+    }
     // A mouse wheel moves in even notches of scroll, so the frames one, two and three notches on come first
     // (worked out through the pacing, which gives each notch a different number of frames).
     if (this.jump > 2)
@@ -506,6 +518,12 @@ export class FilmPlayer {
       if (k <= 4) push(index - this.dir * k)
     }
     this.worker.postMessage({ type: 'decode', frames: list } satisfies ToWorker)
+  }
+
+  /** How far the nearest decoded frame is from `index` (Infinity when none is within reach). */
+  private bestDistance(index: number): number {
+    const best = this.bestAvailable(index)
+    return best < 0 ? Infinity : Math.abs(best - index)
   }
 
   private bestAvailable(index: number): number {
