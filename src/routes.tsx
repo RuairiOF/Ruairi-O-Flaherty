@@ -25,7 +25,10 @@ export const routes: RouteObject[] = [
       { path: 'photos', element: <Photos /> },
       { path: 'contact', element: <Contact /> },
       { path: 'ai', element: <AI /> },
-      ...redirects.map(([from, to]) => ({ path: from.slice(1), element: <Navigate to={to} replace /> })),
+      ...redirects.map(([from, to]) => ({
+        path: from.slice(1),
+        element: <Navigate to={to} replace />,
+      })),
       { path: '*', element: <NotFound /> },
     ],
   },

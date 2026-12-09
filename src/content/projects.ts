@@ -4,50 +4,82 @@ import type { Project } from './types'
 // Adding a project: add an entry here and make its art with
 // `make.py` in ~/Projects/site-art/cyanotype (see README, "Adding a project").
 
-const gallery = (file: string, alt: string) => ({ src: `/images/photos/gallery/${file}`, alt })
+const gallery = (file: string, alt: string) => ({
+  src: `/images/photos/gallery/${file}`,
+  alt,
+})
 
 export const projects: Project[] = [
   {
     slug: 'rofs-3d',
     title: 'ROF’s 3D',
-    summary: 'A 3D-printing shop run on eight printers, with more than 1,000 orders shipped.',
+    summary:
+      'A 3D-printing shop run on eight printers, with more than 1,000 orders shipped.',
     kind: '3D-printing shop',
     art: {
       src: '/images/art/rofs-3d.webp',
       alt: 'Cyanotype of a printed vase, a gear, a bracket and a coil of filament beside a print nozzle',
     },
     facts: [
-      { label: 'Work', value: 'Design, printing, the shop and customer support' },
+      {
+        label: 'Work',
+        value: 'Design, printing, the shop and customer support',
+      },
       { label: 'Setup', value: 'Eight printers running in batches' },
       { label: 'Orders', value: 'More than 1,000 shipped' },
-      { label: 'Videos', value: 'TikTok, @rofs3d.com', href: 'https://www.tiktok.com/@rofs3d.com' },
+      {
+        label: 'Videos',
+        value: 'TikTok, @rofs3d.com',
+        href: 'https://www.tiktok.com/@rofs3d.com',
+      },
     ],
     body: [
       'ROF’s 3D began with one printer and a few product ideas. I modelled the parts, tested the prints and listed the finished products online. As orders grew, so did the setup, to eight printers running in batches.',
       'The work covered CAD, slicing, scheduling print batches, checking finished parts, packing and customer support. Short videos of the printers at work brought in most of the customers.',
       'The shop passed 1,000 orders and €50,000 in revenue, with an average rating of 4.8 out of 5. Printing its postage labels one at a time is what led to EirPost.',
     ],
-    links: [{ label: 'Videos on TikTok', href: 'https://www.tiktok.com/@rofs3d.com' }],
+    links: [
+      { label: 'Videos on TikTok', href: 'https://www.tiktok.com/@rofs3d.com' },
+    ],
     photos: [
-      gallery('SprunkeColaMain.webp', 'Two printed miniature vending machines, one red and one green'),
-      gallery('5CB5E1DB-5914-4C4E-94C2-75D414B3FBF0.webp', 'Purple and yellow printed arcade machine model'),
+      gallery(
+        'SprunkeColaMain.webp',
+        'Two printed miniature vending machines, one red and one green'
+      ),
+      gallery(
+        '5CB5E1DB-5914-4C4E-94C2-75D414B3FBF0.webp',
+        'Purple and yellow printed arcade machine model'
+      ),
       gallery('IMG_1492.webp', 'Blue printed arcade machine model with reels'),
-      gallery('IMG_1481.webp', 'Orange miniature vending machine on a print bed'),
+      gallery(
+        'IMG_1481.webp',
+        'Orange miniature vending machine on a print bed'
+      ),
       gallery('IMG_1482.webp', 'Red miniature vending machine on a print bed'),
-      gallery('IMG_1484.webp', 'Green miniature vending machine beside a printer'),
-      gallery('IMG_2864.webp', 'Clear dome with a blue light and printed parts inside'),
+      gallery(
+        'IMG_1484.webp',
+        'Green miniature vending machine beside a printer'
+      ),
+      gallery(
+        'IMG_2864.webp',
+        'Clear dome with a blue light and printed parts inside'
+      ),
       gallery('IMG_2856.webp', 'Black printed face mask'),
       gallery('IMG_0129.webp', 'Teal printed game-console character with legs'),
       gallery('IMG_3027.webp', 'Grey and green printed gadget with a red band'),
       gallery('IMG_0667.webp', 'Red miniature vending machine with a lit sign'),
-      gallery('IMG_1504.webp', 'Beige printed tower model on legs, beside plants'),
+      gallery(
+        'IMG_1504.webp',
+        'Beige printed tower model on legs, beside plants'
+      ),
     ],
     keywords: ['3D printing shop', 'batch production', 'product design'],
   },
   {
     slug: 'printbot',
     title: 'Printbot',
-    summary: 'Software that finds a 3D model, slices it and starts the print on a Bambu printer.',
+    summary:
+      'Software that finds a 3D model, slices it and starts the print on a Bambu printer.',
     kind: 'Automated 3D printing',
     art: {
       src: '/images/art/printbot.webp',
@@ -57,7 +89,11 @@ export const projects: Project[] = [
       { label: 'Type', value: 'Personal project' },
       { label: 'Written in', value: 'Python' },
       { label: 'Printers', value: 'Bambu Lab, over FTPS and MQTT' },
-      { label: 'Status', value: 'Search, slicing and printing work. CAD and shop orders in progress' },
+      {
+        label: 'Status',
+        value:
+          'Search, slicing and printing work. CAD and shop orders in progress',
+      },
     ],
     body: [
       'Printbot puts the repeated jobs of running several printers into one workflow. Describe a part and it searches Printables and Thingiverse, downloads the best match, slices it with a saved Bambu Studio or OrcaSlicer profile and sends it to a Bambu printer.',
@@ -67,13 +103,34 @@ export const projects: Project[] = [
     diagram: {
       kind: 'steps',
       title: 'From a description to a print',
-      intro: 'Each stage hands its settings to the next, so a job keeps the same machine and material profile from start to finish.',
+      intro:
+        'Each stage hands its settings to the next, so a job keeps the same machine and material profile from start to finish.',
       steps: [
-        { title: 'Describe the part', text: 'What it is, and any sizes that matter.', status: 'Working' },
-        { title: 'Find or model it', text: 'Search Printables and Thingiverse, or design a simple part in CAD.', status: 'Search works, CAD in progress' },
-        { title: 'Slice', text: 'A saved Bambu Studio or OrcaSlicer profile for the machine and material.', status: 'Working' },
-        { title: 'Upload and start', text: 'FTPS for the file, MQTT to start the print and watch it.', status: 'Working' },
-        { title: 'Keep stock up', text: 'Shopify orders queue jobs, and recent demand sets how much to print.', status: 'Prototype' },
+        {
+          title: 'Describe the part',
+          text: 'What it is, and any sizes that matter.',
+          status: 'Working',
+        },
+        {
+          title: 'Find or model it',
+          text: 'Search Printables and Thingiverse, or design a simple part in CAD.',
+          status: 'Search works, CAD in progress',
+        },
+        {
+          title: 'Slice',
+          text: 'A saved Bambu Studio or OrcaSlicer profile for the machine and material.',
+          status: 'Working',
+        },
+        {
+          title: 'Upload and start',
+          text: 'FTPS for the file, MQTT to start the print and watch it.',
+          status: 'Working',
+        },
+        {
+          title: 'Keep stock up',
+          text: 'Shopify orders queue jobs, and recent demand sets how much to print.',
+          status: 'Prototype',
+        },
       ],
     },
     keywords: ['Bambu Lab', 'MQTT', 'print automation', 'string art'],
@@ -81,7 +138,8 @@ export const projects: Project[] = [
   {
     slug: 'eirpost',
     title: 'EirPost',
-    summary: 'An Post shipping labels and order fulfilment for small Irish online shops.',
+    summary:
+      'An Post shipping labels and order fulfilment for small Irish online shops.',
     kind: 'Shipping for small shops',
     art: {
       src: '/images/art/eirpost.webp',
@@ -90,7 +148,10 @@ export const projects: Project[] = [
     facts: [
       { label: 'When', value: '2025 to now' },
       { label: 'For', value: 'Small online shops in Ireland' },
-      { label: 'My part', value: 'Software, postage prices, support and invoices' },
+      {
+        label: 'My part',
+        value: 'Software, postage prices, support and invoices',
+      },
       { label: 'Website', value: 'eirpost.ie', href: 'https://eirpost.ie' },
     ],
     body: [
@@ -104,7 +165,8 @@ export const projects: Project[] = [
   {
     slug: 'sleeptracker100',
     title: 'SleepTracker100',
-    summary: 'A Raspberry Pi beside the bed that estimates sleep times from overnight audio.',
+    summary:
+      'A Raspberry Pi beside the bed that estimates sleep times from overnight audio.',
     kind: 'Sleep tracking on a Raspberry Pi',
     art: {
       src: '/images/art/sleeptracker.webp',
@@ -122,15 +184,22 @@ export const projects: Project[] = [
       'The next part is a dashboard for looking back over the stored nights and checking whether the estimates hold up.',
     ],
     photos: [
-      { src: '/images/photos/SleepTracker_Rasspberry_Pi/SleepTracker_Rasspberry_Pi.webp', alt: 'The Raspberry Pi in a printed honeycomb case' },
-      { src: '/images/photos/SleepTracker_Rasspberry_Pi/SleepTracker_Rasspberry_Pi_1.webp', alt: 'The printed honeycomb case from above' },
+      {
+        src: '/images/photos/SleepTracker_Rasspberry_Pi/SleepTracker_Rasspberry_Pi.webp',
+        alt: 'The Raspberry Pi in a printed honeycomb case',
+      },
+      {
+        src: '/images/photos/SleepTracker_Rasspberry_Pi/SleepTracker_Rasspberry_Pi_1.webp',
+        alt: 'The printed honeycomb case from above',
+      },
     ],
     keywords: ['Raspberry Pi', 'sleep tracking', 'audio processing'],
   },
   {
     slug: 'electric-dirt-bike-importing',
     title: 'Electric dirt bike importing',
-    summary: 'Two electric dirt bikes bought direct from the factory in China for close to half the Irish price.',
+    summary:
+      'Two electric dirt bikes bought direct from the factory in China for close to half the Irish price.',
     kind: 'Buying direct from the factory',
     art: {
       src: '/images/art/dirt-bikes.webp',
@@ -150,7 +219,8 @@ export const projects: Project[] = [
     diagram: {
       kind: 'routes',
       title: 'Two ways to buy the same bike',
-      intro: 'The route the bikes took to an Irish shop, against ordering them direct.',
+      intro:
+        'The route the bikes took to an Irish shop, against ordering them direct.',
       steps: [
         { title: 'Factory in China', text: 'Where the bikes are made.' },
         { title: 'European company', text: 'The first distributor.' },
@@ -170,7 +240,8 @@ export const projects: Project[] = [
   {
     slug: 'cashew',
     title: 'Cashew',
-    summary: 'A contacts app with a memory, made by a team of three during Patch at Dogpatch Labs.',
+    summary:
+      'A contacts app with a memory, made by a team of three during Patch at Dogpatch Labs.',
     kind: 'Contacts app, Patch 2025',
     art: {
       src: '/images/art/cashew.webp',
@@ -186,14 +257,20 @@ export const projects: Project[] = [
       'Cashew was our team project during Patch, the summer programme at Dogpatch Labs in Dublin. After meeting someone, you record a short voice note. Cashew turns it into a contact card and reminds you to follow up.',
       'The programme gave us a fixed deadline to research the idea, build a version people could try and present it at demo day. I worked on user interviews and testing, on deciding what to build next and on the demo-day presentation. Feedback from users and mentors changed the plan as we went.',
     ],
-    photos: [{ src: '/images/photos/Patch_baltyboys.webp', alt: 'The Patch 2025 group outdoors' }],
+    photos: [
+      {
+        src: '/images/photos/Patch_baltyboys.webp',
+        alt: 'The Patch 2025 group outdoors',
+      },
+    ],
     related: { label: 'Patch at Dogpatch Labs', to: '/experience#patch' },
     keywords: ['Patch', 'Dogpatch Labs', 'demo day'],
   },
   {
     slug: 'nukacolaradio',
     title: 'Nuka-Cola Radio',
-    summary: 'Retro radios with Bluetooth, sourced from a factory and sold online. A past project, now paused.',
+    summary:
+      'Retro radios with Bluetooth, sourced from a factory and sold online. A past project, now paused.',
     kind: 'Bluetooth radios, paused',
     art: {
       src: '/images/art/nuka-cola-radio.webp',
@@ -201,8 +278,14 @@ export const projects: Project[] = [
     },
     facts: [
       { label: 'Status', value: 'Paused' },
-      { label: 'Product', value: 'Retro radio with Bluetooth and a rechargeable battery' },
-      { label: 'My part', value: 'Sourcing, samples, freight, the shop and support' },
+      {
+        label: 'Product',
+        value: 'Retro radio with Bluetooth and a rechargeable battery',
+      },
+      {
+        label: 'My part',
+        value: 'Sourcing, samples, freight, the shop and support',
+      },
     ],
     body: [
       'Nuka-Cola Radio was a small online shop selling retro, game-inspired radios with Bluetooth, radio tuning and rechargeable batteries.',
@@ -210,15 +293,34 @@ export const projects: Project[] = [
       'It was a lesson in importing finished electronics, where the work is in checking the product and getting it delivered rather than in making it.',
     ],
     photos: [
-      { src: '/images/photos/NukaColaRadio/1.webp', alt: 'Red retro radio with a gold tuning dial, from the front' },
-      { src: '/images/photos/NukaColaRadio/2.webp', alt: 'Red retro radio from a low angle' },
-      { src: '/images/photos/NukaColaRadio/3.webp', alt: 'Red retro radio turned to one side' },
-      { src: '/images/photos/NukaColaRadio/4.webp', alt: 'Red retro radio with its aerial raised' },
-      { src: '/images/photos/NukaColaRadio/5.webp', alt: 'Red retro radio with its aerial raised, from the side' },
-      { src: '/images/photos/NukaColaRadio/6.webp', alt: 'Red retro radio from the side, showing the speaker grille' },
+      {
+        src: '/images/photos/NukaColaRadio/1.webp',
+        alt: 'Red retro radio with a gold tuning dial, from the front',
+      },
+      {
+        src: '/images/photos/NukaColaRadio/2.webp',
+        alt: 'Red retro radio from a low angle',
+      },
+      {
+        src: '/images/photos/NukaColaRadio/3.webp',
+        alt: 'Red retro radio turned to one side',
+      },
+      {
+        src: '/images/photos/NukaColaRadio/4.webp',
+        alt: 'Red retro radio with its aerial raised',
+      },
+      {
+        src: '/images/photos/NukaColaRadio/5.webp',
+        alt: 'Red retro radio with its aerial raised, from the side',
+      },
+      {
+        src: '/images/photos/NukaColaRadio/6.webp',
+        alt: 'Red retro radio from the side, showing the speaker grille',
+      },
     ],
     keywords: ['sourcing', 'consumer electronics', 'import'],
   },
 ]
 
-export const projectBySlug = (slug: string) => projects.find(p => p.slug === slug)
+export const projectBySlug = (slug: string) =>
+  projects.find(p => p.slug === slug)

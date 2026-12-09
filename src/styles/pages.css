@@ -123,9 +123,13 @@
   bottom: 0;
   width: var(--art-w);
   height: var(--art-h);
-  -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 14%), linear-gradient(180deg, transparent 0, #000 9%);
+  -webkit-mask-image:
+    linear-gradient(90deg, transparent 0, #000 14%),
+    linear-gradient(180deg, transparent 0, #000 9%);
   -webkit-mask-composite: source-in;
-  mask-image: linear-gradient(90deg, transparent 0, #000 14%), linear-gradient(180deg, transparent 0, #000 9%);
+  mask-image:
+    linear-gradient(90deg, transparent 0, #000 14%),
+    linear-gradient(180deg, transparent 0, #000 9%);
   mask-composite: intersect;
 }
 
@@ -207,8 +211,20 @@
     height: auto;
     aspect-ratio: 3 / 2;
     margin-top: var(--nav-h);
-    -webkit-mask-image: linear-gradient(180deg, transparent 0, #000 8%, #000 90%, transparent);
-    mask-image: linear-gradient(180deg, transparent 0, #000 8%, #000 90%, transparent);
+    -webkit-mask-image: linear-gradient(
+      180deg,
+      transparent 0,
+      #000 8%,
+      #000 90%,
+      transparent
+    );
+    mask-image: linear-gradient(
+      180deg,
+      transparent 0,
+      #000 8%,
+      #000 90%,
+      transparent
+    );
   }
 
   .band__inner {

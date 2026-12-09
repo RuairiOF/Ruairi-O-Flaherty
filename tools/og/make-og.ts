@@ -15,25 +15,95 @@ const tmp = '/tmp/rof-og'
 mkdirSync(out, { recursive: true })
 mkdirSync(tmp, { recursive: true })
 
-const font = readFileSync(join(pub, 'fonts/montserrat-latin-wght.woff2')).toString('base64')
+const font = readFileSync(
+  join(pub, 'fonts/montserrat-latin-wght.woff2')
+).toString('base64')
 const file = (p: string) => 'file://' + join(pub, p)
 const NAME = 'Ruairí O’Flaherty'
 
 // Film cards: `zoom` widens the still from its left edge, which moves the subject right and leaves the calm left side
 // for the words; `top` puts the words high where the bottom of the frame is busy. Bands: `shift` slides the art right.
 type Card =
-  | { out: string; kind: 'film'; still: string; title: string; line?: string; zoom?: number; y?: number; top?: boolean; home?: boolean; ink?: boolean }
-  | { out: string; kind: 'band'; art: string; title: string; label?: string; line?: string; shift?: number }
+  | {
+      out: string
+      kind: 'film'
+      still: string
+      title: string
+      line?: string
+      zoom?: number
+      y?: number
+      top?: boolean
+      home?: boolean
+      ink?: boolean
+    }
+  | {
+      out: string
+      kind: 'band'
+      art: string
+      title: string
+      label?: string
+      line?: string
+      shift?: number
+    }
 
 const cards: Card[] = [
-  { out: 'home', kind: 'film', still: 'K1', zoom: 1.3, y: 0.3, title: NAME, line: 'Mechanical engineering student at UCD.', top: true, home: true },
-  { out: 'projects', kind: 'film', still: 'K7', zoom: 1.32, y: 0.2, title: 'Projects', line: 'A 3D-printing shop, print automation, a sleep tracker and more.' },
-  { out: 'experience', kind: 'band', art: '/images/art/srlk.webp', title: 'Experience', line: 'Placements, work and study, newest first.' },
-  { out: 'skills', kind: 'film', still: 'K3', title: 'Skills', line: 'CAD, 3D printing, electronics and software, and where each was used.' },
+  {
+    out: 'home',
+    kind: 'film',
+    still: 'K1',
+    zoom: 1.3,
+    y: 0.3,
+    title: NAME,
+    line: 'Mechanical engineering student at UCD.',
+    top: true,
+    home: true,
+  },
+  {
+    out: 'projects',
+    kind: 'film',
+    still: 'K7',
+    zoom: 1.32,
+    y: 0.2,
+    title: 'Projects',
+    line: 'A 3D-printing shop, print automation, a sleep tracker and more.',
+  },
+  {
+    out: 'experience',
+    kind: 'band',
+    art: '/images/art/srlk.webp',
+    title: 'Experience',
+    line: 'Placements, work and study, newest first.',
+  },
+  {
+    out: 'skills',
+    kind: 'film',
+    still: 'K3',
+    title: 'Skills',
+    line: 'CAD, 3D printing, electronics and software, and where each was used.',
+  },
   // Bright water takes ink, as the navbar does over the same frames.
-  { out: 'photos', kind: 'film', still: 'K4', title: 'Photos', line: 'Printed work: miniature vending machines, arcade models and props.', ink: true },
-  { out: 'contact', kind: 'film', still: 'K8', title: 'Contact', line: 'Email is the best way to reach me.' },
-  { out: 'ai', kind: 'band', art: ai.art.src, title: ai.title, line: 'An assistant for university admin, email and outreach.' },
+  {
+    out: 'photos',
+    kind: 'film',
+    still: 'K4',
+    title: 'Photos',
+    line: 'Printed work: miniature vending machines, arcade models and props.',
+    ink: true,
+  },
+  {
+    out: 'contact',
+    kind: 'film',
+    still: 'K8',
+    title: 'Contact',
+    line: 'Email is the best way to reach me.',
+  },
+  {
+    out: 'ai',
+    kind: 'band',
+    art: ai.art.src,
+    title: ai.title,
+    line: 'An assistant for university admin, email and outreach.',
+  },
   ...projects.map(
     (p): Card => ({
       out: `project-${p.slug}`,
@@ -42,8 +112,13 @@ const cards: Card[] = [
       title: p.title,
       label: p.kind,
       line: p.summary,
-      shift: p.slug === 'electric-dirt-bike-importing' ? 150 : p.slug === 'sleeptracker100' ? 130 : 0,
-    }),
+      shift:
+        p.slug === 'electric-dirt-bike-importing'
+          ? 150
+          : p.slug === 'sleeptracker100'
+            ? 130
+            : 0,
+    })
   ),
 ]
 
@@ -54,8 +129,12 @@ function html(c: Card) {
     c.kind === 'film'
       ? `<img class="still" src="${file(`film/v12/stills/${c.still}-w1920.jpg`)}" style="width:${1200 * (c.zoom ?? 1)}px;top:${-(675 * (c.zoom ?? 1) - 630) * (c.y ?? 0.5)}px"><div class="shade${c.top ? ' shade--top' : ''}"></div>`
       : `<div class="ground" style="background:${artGround[c.art] ?? '#0b3377'}"></div><img class="art" src="${file(c.art.slice(1))}" style="right:${-40 - (c.shift ?? 0)}px">`
-  const top = c.kind === 'film' && c.home ? '' : `<div class="name">${NAME}</div>`
-  const label = c.kind === 'band' && c.label ? `<div class="label">${esc(c.label)}</div>` : ''
+  const top =
+    c.kind === 'film' && c.home ? '' : `<div class="name">${NAME}</div>`
+  const label =
+    c.kind === 'band' && c.label
+      ? `<div class="label">${esc(c.label)}</div>`
+      : ''
   return `<!doctype html><html><head><meta charset="utf-8"><style>
 @font-face { font-family: M; src: url(data:font/woff2;base64,${font}) format('woff2'); font-weight: 100 900; }
 * { margin: 0; box-sizing: border-box; }
@@ -83,13 +162,20 @@ p { margin-top: 20px; font-size: 26px; font-weight: 450; line-height: 1.4; color
 }
 
 const browser = await chromium.launch()
-const page = await browser.newPage({ viewport: { width: 1200, height: 630 }, deviceScaleFactor: 1 })
+const page = await browser.newPage({
+  viewport: { width: 1200, height: 630 },
+  deviceScaleFactor: 1,
+})
 for (const c of cards) {
   const path = join(tmp, `${c.out}.html`)
   writeFileSync(path, html(c))
   await page.goto('file://' + path, { waitUntil: 'load' })
   await page.evaluate(() => document.fonts.ready)
-  await page.screenshot({ path: join(out, `${c.out}.jpg`), type: 'jpeg', quality: 84 })
+  await page.screenshot({
+    path: join(out, `${c.out}.jpg`),
+    type: 'jpeg',
+    quality: 84,
+  })
   console.log('og/' + c.out + '.jpg')
 }
 await browser.close()

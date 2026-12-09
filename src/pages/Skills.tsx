@@ -23,9 +23,10 @@ export default function Skills() {
     if (!el) return
     const io = new IntersectionObserver(
       entries => {
-        for (const e of entries) if (e.isIntersecting) setActive((e.target as HTMLElement).dataset.id!)
+        for (const e of entries)
+          if (e.isIntersecting) setActive((e.target as HTMLElement).dataset.id!)
       },
-      { rootMargin: '-45% 0px -45% 0px' },
+      { rootMargin: '-45% 0px -45% 0px' }
     )
     el.querySelectorAll('[data-id]').forEach(li => io.observe(li))
     return () => io.disconnect()
@@ -33,7 +34,10 @@ export default function Skills() {
 
   return (
     <div ref={ref} className="page">
-      <PageHead title="Skills" lead="What I work with, and where I have used it." />
+      <PageHead
+        title="Skills"
+        lead="What I work with, and where I have used it."
+      />
       <section className="wrap skills" aria-label="Skills">
         <ol ref={list} className="skills__list">
           {skills.map(s => {
@@ -69,7 +73,12 @@ export default function Skills() {
                   </div>
                 </dl>
                 <figure className="skill__inline">
-                  <Img src={pic.src} alt={pic.alt} sizes="100vw" className="skill__inline-img" />
+                  <Img
+                    src={pic.src}
+                    alt={pic.alt}
+                    sizes="100vw"
+                    className="skill__inline-img"
+                  />
                 </figure>
               </li>
             )
@@ -80,9 +89,20 @@ export default function Skills() {
             {skills.map(s => {
               const pic = picture(s.id)
               return (
-                <figure key={s.id} className="viewer__item" data-on={active === s.id ? 'true' : 'false'}>
-                  <Img src={pic.src} alt="" sizes="(min-width: 900px) 40vw, 1px" className="viewer__img" />
-                  <figcaption className="viewer__caption t-small">{pic.alt}</figcaption>
+                <figure
+                  key={s.id}
+                  className="viewer__item"
+                  data-on={active === s.id ? 'true' : 'false'}
+                >
+                  <Img
+                    src={pic.src}
+                    alt=""
+                    sizes="(min-width: 900px) 40vw, 1px"
+                    className="viewer__img"
+                  />
+                  <figcaption className="viewer__caption t-small">
+                    {pic.alt}
+                  </figcaption>
                 </figure>
               )
             })}

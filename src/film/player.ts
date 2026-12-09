@@ -59,14 +59,28 @@ const CAP: Record<Profile, number> = { w1920: 40, w1280: 64, p544: 64 }
 const SRC_W: Record<Profile, number> = { w1920: 1920, w1280: 1280, p544: 544 }
 const SRC_H: Record<Profile, number> = { w1920: 1080, w1280: 720, p544: 1080 }
 
-export function chooseProfile(w: number, h: number): { profile: Profile; tracked: boolean } {
+export function chooseProfile(
+  w: number,
+  h: number
+): { profile: Profile; tracked: boolean } {
   const aspect = w / h
   if (aspect <= 0.62) return { profile: 'p544', tracked: false }
   const dpr = Math.min(window.devicePixelRatio || 1, 2)
   const coverW = Math.max(w, (h * 16) / 9) * dpr
-  const c = (navigator as Navigator & { connection?: { effectiveType?: string; downlink?: number } }).connection
-  const slow = !!c && (c.effectiveType === '2g' || c.effectiveType === '3g' || (c.downlink !== undefined && c.downlink < 2.5))
-  return { profile: coverW > 1400 && !slow ? 'w1920' : 'w1280', tracked: aspect < 1.25 }
+  const c = (
+    navigator as Navigator & {
+      connection?: { effectiveType?: string; downlink?: number }
+    }
+  ).connection
+  const slow =
+    !!c &&
+    (c.effectiveType === '2g' ||
+      c.effectiveType === '3g' ||
+      (c.downlink !== undefined && c.downlink < 2.5))
+  return {
+    profile: coverW > 1400 && !slow ? 'w1920' : 'w1280',
+    tracked: aspect < 1.25,
+  }
 }
 
 export class FilmPlayer {
@@ -104,9 +118,23 @@ export class FilmPlayer {
   private destroyed = false
   private resizeObs: ResizeObserver | null = null
   private longTaskObs: PerformanceObserver | null = null
-  private tones = { left: 'light' as Tone, right: 'light' as Tone, cornerL: 'light' as Tone, cornerR: 'light' as Tone }
+  private tones = {
+    left: 'light' as Tone,
+    right: 'light' as Tone,
+    cornerL: 'light' as Tone,
+    cornerR: 'light' as Tone,
+  }
   private bands: Uint8Array | null = null
-  readonly probe: Probe = { ticks: 0, moving: 0, exact: 0, offBy1: 0, maxOff: 0, longTasks: 0, firstExactAt: 0, log: [] }
+  readonly probe: Probe = {
+    ticks: 0,
+    moving: 0,
+    exact: 0,
+    offBy1: 0,
+    maxOff: 0,
+    longTasks: 0,
+    firstExactAt: 0,
+    log: [],
+  }
 
   constructor(opts: {
     section: HTMLElement
@@ -123,7 +151,10 @@ export class FilmPlayer {
     this.video = opts.video
     this.onFrame = opts.onFrame
     this.onFail = opts.onFail ?? (() => undefined)
-    const ctx = this.canvas.getContext('2d', { alpha: false, desynchronized: false })
+    const ctx = this.canvas.getContext('2d', {
+      alpha: false,
+      desynchronized: false,
+    })
     if (!ctx) throw new Error('no 2d context')
     this.ctx = ctx
     this.measure()
@@ -151,7 +182,9 @@ export class FilmPlayer {
         if (!this.destroyed) this.onFail()
       })
     fetch(`${FILM_BASE}/luma.bin`)
-      .then(r => (r.ok ? r.arrayBuffer() : Promise.reject(new Error(String(r.status)))))
+      .then(r =>
+        r.ok ? r.arrayBuffer() : Promise.reject(new Error(String(r.status)))
+      )
       .then(b => {
         this.bands = new Uint8Array(b)
       })
@@ -163,7 +196,10 @@ export class FilmPlayer {
   lumaUnder(rect: Rect, index: number): number {
     const b = this.bands
     if (!b || !this.data) return NaN
-    const m = Math.max(0, Math.min(Math.floor(b.length / BAND_CELLS) - 1, Math.round(index / 2)))
+    const m = Math.max(
+      0,
+      Math.min(Math.floor(b.length / BAND_CELLS) - 1, Math.round(index / 2))
+    )
     const map = this.frameMap(index)
     let max = -1
     let sum = 0
@@ -189,7 +225,13 @@ export class FilmPlayer {
   }
 
   /** Where the screen sits on the source frame: source rect origin and CSS px per source px. */
-  private frameMap(index: number): { sx: number; sy: number; scale: number; k: number; off: number } {
+  private frameMap(index: number): {
+    sx: number
+    sy: number
+    scale: number
+    k: number
+    off: number
+  } {
     const sw0 = SRC_W[this.profile]
     const sh0 = SRC_H[this.profile]
     const scale = Math.max(this.cssW / sw0, this.cssH / sh0)
@@ -203,7 +245,8 @@ export class FilmPlayer {
     }
     const sy = (sh0 - sh) / 2
     const k = this.profile === 'w1280' ? 1.5 : 1
-    const off = this.profile === 'p544' && this.data ? this.data.crop_x[index] : 0
+    const off =
+      this.profile === 'p544' && this.data ? this.data.crop_x[index] : 0
     return { sx, sy, scale, k, off }
   }
 
@@ -244,7 +287,16 @@ export class FilmPlayer {
   }
 
   resetProbe(): void {
-    Object.assign(this.probe, { ticks: 0, moving: 0, exact: 0, offBy1: 0, maxOff: 0, longTasks: 0, firstExactAt: 0, log: [] })
+    Object.assign(this.probe, {
+      ticks: 0,
+      moving: 0,
+      exact: 0,
+      offBy1: 0,
+      maxOff: 0,
+      longTasks: 0,
+      firstExactAt: 0,
+      log: [],
+    })
   }
 
   private measure() {
@@ -287,7 +339,9 @@ export class FilmPlayer {
     this.profile = pick.profile
     this.tracked = pick.tracked
     this.placeVideo()
-    const worker = new Worker(new URL('./loader.worker.ts', import.meta.url), { type: 'module' })
+    const worker = new Worker(new URL('./loader.worker.ts', import.meta.url), {
+      type: 'module',
+    })
     worker.onmessage = (e: MessageEvent<FromWorker>) => this.onWorker(e.data)
     const focus = frame48(masterAt(this.scrollUnits()))
     const msg: ToWorker = {
@@ -322,7 +376,11 @@ export class FilmPlayer {
     if (old) old.close()
     this.bitmaps.set(m.index, m.bitmap)
     this.evict()
-    if (m.index === this.wanted || (this.drawn !== this.wanted && Math.abs(m.index - this.wanted) < Math.abs(this.drawn - this.wanted))) {
+    if (
+      m.index === this.wanted ||
+      (this.drawn !== this.wanted &&
+        Math.abs(m.index - this.wanted) < Math.abs(this.drawn - this.wanted))
+    ) {
       this.draw(m.index)
     }
   }
@@ -332,8 +390,10 @@ export class FilmPlayer {
     if (this.bitmaps.size <= cap) return
     const centre = this.wanted < 0 ? 0 : this.wanted
     const ranked = [...this.bitmaps.keys()].sort((a, b) => {
-      const da = Math.abs(a - centre) * (Math.sign(a - centre) === this.dir ? 1 : 2.5)
-      const db = Math.abs(b - centre) * (Math.sign(b - centre) === this.dir ? 1 : 2.5)
+      const da =
+        Math.abs(a - centre) * (Math.sign(a - centre) === this.dir ? 1 : 2.5)
+      const db =
+        Math.abs(b - centre) * (Math.sign(b - centre) === this.dir ? 1 : 2.5)
       return db - da
     })
     for (const i of ranked) {
@@ -386,16 +446,22 @@ export class FilmPlayer {
       if (off === 0) p.exact++
       else if (off === 1) p.offBy1++
       p.maxOff = Math.max(p.maxOff, off)
-      if (p.log.length < 4000) p.log.push([Math.round(performance.now()), index, this.drawn])
+      if (p.log.length < 4000)
+        p.log.push([Math.round(performance.now()), index, this.drawn])
     }
-    if (!p.firstExactAt && this.drawn === index && this.drawn >= 0) p.firstExactAt = performance.now()
+    if (!p.firstExactAt && this.drawn === index && this.drawn >= 0)
+      p.firstExactAt = performance.now()
   }
 
   private request(index: number) {
     if (!this.worker) return
     if (this.lastFocus < 0 || Math.abs(index - this.lastFocus) >= 6) {
       this.lastFocus = index
-      this.worker.postMessage({ type: 'focus', frame: index, dir: this.dir } satisfies ToWorker)
+      this.worker.postMessage({
+        type: 'focus',
+        frame: index,
+        dir: this.dir,
+      } satisfies ToWorker)
     }
     // Ahead of a fast scroll only the frames it will land on are worth decoding.
     const stride = Math.max(1, Math.min(6, Math.round(this.velocity * 0.75)))
@@ -429,7 +495,17 @@ export class FilmPlayer {
     const map = this.frameMap(index)
     const sw = this.cssW / map.scale
     const sh = this.cssH / map.scale
-    this.ctx.drawImage(bmp, map.sx, map.sy, sw, sh, 0, 0, this.canvas.width, this.canvas.height)
+    this.ctx.drawImage(
+      bmp,
+      map.sx,
+      map.sy,
+      sw,
+      sh,
+      0,
+      0,
+      this.canvas.width,
+      this.canvas.height
+    )
     this.drawn = index
     if (!this.hasFrame) {
       this.hasFrame = true
@@ -489,7 +565,8 @@ export class FilmPlayer {
       this.videoShown = true
       v.currentTime = 0
       this.stage.classList.add('is-looping')
-      if (!document.documentElement.classList.contains('still-film')) v.play().catch(() => undefined)
+      if (!document.documentElement.classList.contains('still-film'))
+        v.play().catch(() => undefined)
     } else if (!atEnd && this.videoShown) {
       this.hideVideo()
     }
@@ -508,7 +585,8 @@ export class FilmPlayer {
     if (!d) return
     const m = Math.max(0, Math.min(d.luma.wide.navL.length - 1, Math.round(t)))
     const tall = this.profile === 'p544' || this.tracked
-    const pick = (cur: Tone, l: number): Tone => (cur === 'light' ? (l > 150 ? 'ink' : 'light') : l < 124 ? 'light' : 'ink')
+    const pick = (cur: Tone, l: number): Tone =>
+      cur === 'light' ? (l > 150 ? 'ink' : 'light') : l < 124 ? 'light' : 'ink'
     if (tall) {
       const n = d.luma.tall.nav[m]
       const c = d.luma.tall.corner[m]

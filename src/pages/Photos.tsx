@@ -8,9 +8,16 @@ export default function Photos() {
   const ref = useReveals<HTMLDivElement>()
   return (
     <div ref={ref} className="page">
-      <PageHead title="Photos" lead="Printed work, photographed as it came off the printers." />
+      <PageHead
+        title="Photos"
+        lead="Printed work, photographed as it came off the printers."
+      />
       <section className="wrap photos" aria-label="Photos">
-        <Gallery photos={galleryPhotos} columns={[2, 4, 5]} label="Photos of printed work" />
+        <Gallery
+          photos={galleryPhotos}
+          columns={[2, 4, 5]}
+          label="Photos of printed work"
+        />
       </section>
       <Closing variant="page" />
     </div>

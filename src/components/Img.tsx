@@ -11,7 +11,14 @@ interface ImgProps {
 }
 
 /** A responsive image with its size reserved, so nothing shifts when it loads. */
-export function Img({ src, alt, sizes, className, eager = false, style }: ImgProps) {
+export function Img({
+  src,
+  alt,
+  sizes,
+  className,
+  eager = false,
+  style,
+}: ImgProps) {
   const info = imgInfo(src)
   return (
     <img

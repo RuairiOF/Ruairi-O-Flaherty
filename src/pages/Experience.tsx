@@ -14,9 +14,16 @@ export default function Experience() {
   const [srlk, ...others] = roles
   return (
     <div ref={ref} className="page">
-      <PageHead title="Experience" lead="Placements, work and study, newest first." />
+      <PageHead
+        title="Experience"
+        lead="Placements, work and study, newest first."
+      />
 
-      <article id={srlk.id} className="feature wrap" aria-labelledby={`${srlk.id}-title`}>
+      <article
+        id={srlk.id}
+        className="feature wrap"
+        aria-labelledby={`${srlk.id}-title`}
+      >
         <header className="feature__head reveal">
           <p className="feature__when t-small">
             {srlk.when}, {srlk.where}
@@ -37,7 +44,12 @@ export default function Experience() {
           </div>
           <aside className="feature__side reveal" aria-label="Placement facts">
             <figure className="art art--develop feature__art">
-              <Img src={srlk.art.src} alt={srlk.art.alt} sizes="(min-width: 900px) 36vw, 100vw" className="art__img" />
+              <Img
+                src={srlk.art.src}
+                alt={srlk.art.alt}
+                sizes="(min-width: 900px) 36vw, 100vw"
+                className="art__img"
+              />
             </figure>
             {srlk.facts && (
               <dl className="facts">
@@ -55,8 +67,21 @@ export default function Experience() {
         {srlk.photos && (
           <div className="feature__photos">
             {srlk.photos.map((p, i) => (
-              <figure key={p.src} className={`feature__photo feature__photo--${i} reveal`} style={{ '--i': i } as CSSProperties}>
-                <Img src={p.src} alt={p.alt} sizes={i === 0 ? '(min-width: 900px) 33vw, 100vw' : '(min-width: 900px) 50vw, 100vw'} className="feature__img" />
+              <figure
+                key={p.src}
+                className={`feature__photo feature__photo--${i} reveal`}
+                style={{ '--i': i } as CSSProperties}
+              >
+                <Img
+                  src={p.src}
+                  alt={p.alt}
+                  sizes={
+                    i === 0
+                      ? '(min-width: 900px) 33vw, 100vw'
+                      : '(min-width: 900px) 50vw, 100vw'
+                  }
+                  className="feature__img"
+                />
                 <figcaption className="t-small t-muted">{p.alt}</figcaption>
               </figure>
             ))}
@@ -80,7 +105,11 @@ export default function Experience() {
                 <p className="row__role t-ui">{r.role}</p>
                 <p className="row__text t-body">{r.summary}</p>
                 {r.link && (
-                  <Link to={r.link.to} viewTransition className="row__link t-ui">
+                  <Link
+                    to={r.link.to}
+                    viewTransition
+                    className="row__link t-ui"
+                  >
                     {r.link.label}
                     <ArrowRight />
                   </Link>
@@ -88,13 +117,24 @@ export default function Experience() {
                 {r.photos && (
                   <div className="row__photos">
                     {r.photos.map(p => (
-                      <Img key={p.src} src={p.src} alt={p.alt} sizes="(min-width: 900px) 22vw, 50vw" className="row__photo" />
+                      <Img
+                        key={p.src}
+                        src={p.src}
+                        alt={p.alt}
+                        sizes="(min-width: 900px) 22vw, 50vw"
+                        className="row__photo"
+                      />
                     ))}
                   </div>
                 )}
               </div>
               <figure className="row__art art art--develop">
-                <Img src={r.art.src} alt={r.art.alt} sizes="(min-width: 900px) 26vw, 100vw" className="art__img" />
+                <Img
+                  src={r.art.src}
+                  alt={r.art.alt}
+                  sizes="(min-width: 900px) 26vw, 100vw"
+                  className="art__img"
+                />
               </figure>
             </li>
           ))}
@@ -110,7 +150,11 @@ export default function Experience() {
         </div>
         <ol className="rows">
           {studies.map(s => (
-            <li key={s.id} id={s.id} className={`row reveal${s.art ? '' : ' row--plain'}`}>
+            <li
+              key={s.id}
+              id={s.id}
+              className={`row reveal${s.art ? '' : ' row--plain'}`}
+            >
               <p className="row__when t-small tnum">{s.when}</p>
               <div className="row__main">
                 <h3 className="row__title t-h3">{s.title}</h3>
@@ -119,7 +163,12 @@ export default function Experience() {
               </div>
               {s.art && (
                 <figure className="row__art art art--develop">
-                  <Img src={s.art.src} alt={s.art.alt} sizes="(min-width: 900px) 26vw, 100vw" className="art__img" />
+                  <Img
+                    src={s.art.src}
+                    alt={s.art.alt}
+                    sizes="(min-width: 900px) 26vw, 100vw"
+                    className="art__img"
+                  />
                 </figure>
               )}
             </li>

@@ -6,7 +6,12 @@ import {
   type CSSProperties,
 } from 'react'
 import { Link } from 'react-router-dom'
-import { FilmPlayer, type FrameState, type Rect, type Tone } from '../film/player'
+import {
+  FilmPlayer,
+  type FrameState,
+  type Rect,
+  type Tone,
+} from '../film/player'
 import { UNITS, cameraAt, unitsAt } from '../film/timeline'
 import { FILM_BASE, still as stillUrl } from '../film/assets'
 import {
@@ -35,7 +40,10 @@ const STOPS = [0, ...chapters.map(c => chapterUnits(c.at))]
 function progressAt(u: number): number {
   if (u <= 0) return 0
   for (let i = 0; i < STOPS.length - 1; i++) {
-    if (u <= STOPS[i + 1]) return (i + (u - STOPS[i]) / (STOPS[i + 1] - STOPS[i])) / (STOPS.length - 1)
+    if (u <= STOPS[i + 1])
+      return (
+        (i + (u - STOPS[i]) / (STOPS[i + 1] - STOPS[i])) / (STOPS.length - 1)
+      )
   }
   return 1
 }
@@ -67,9 +75,16 @@ export default function Home() {
   const player = useRef<FilmPlayer | null>(null)
   const [artOn, setArtOn] = useState(false)
   const artSeen = useRef(false)
-  const tones = useRef<Record<ToneKey, Tone>>({ navL: 'light', navR: 'light', readL: 'light', readR: 'light' })
+  const tones = useRef<Record<ToneKey, Tone>>({
+    navL: 'light',
+    navR: 'light',
+    readL: 'light',
+    readR: 'light',
+  })
   const rects = useRef<Partial<Record<ToneKey, Rect>>>({})
-  const linkTones = useRef<Tone[]>(Array.from({ length: LINKS }, () => 'light' as Tone))
+  const linkTones = useRef<Tone[]>(
+    Array.from({ length: LINKS }, () => 'light' as Tone)
+  )
   const linkRects = useRef<(Rect | undefined)[]>([])
 
   // Reduced motion and save-data get the stills instead of the film (decided before first paint in index.html).
@@ -207,7 +222,8 @@ export default function Home() {
     // Layers of the printing sheet: it extends as each entry arrives with the column's layers.
     let layers = 0
     for (const e of printing.entries) if (t >= e.at) layers++
-    const layerKey = t >= printing.on[0] && t < printing.on[1] ? String(layers) : 'off'
+    const layerKey =
+      t >= printing.on[0] && t < printing.on[1] ? String(layers) : 'off'
     if (layerKey !== L.layers) {
       L.layers = layerKey
       const el = root.querySelector<HTMLElement>('.printing')
@@ -222,7 +238,14 @@ export default function Home() {
         const rect = r[key]
         const luma = rect ? p.lumaUnder(rect, s.index) : NaN
         if (Number.isNaN(luma)) {
-          tn[key] = key === 'navL' ? fallback.left : key === 'navR' ? fallback.right : key === 'readL' ? fallback.cornerL : fallback.cornerR
+          tn[key] =
+            key === 'navL'
+              ? fallback.left
+              : key === 'navR'
+                ? fallback.right
+                : key === 'readL'
+                  ? fallback.cornerL
+                  : fallback.cornerR
         } else tn[key] = pickTone(tn[key], luma)
       }
       const lt = linkTones.current
@@ -232,8 +255,14 @@ export default function Home() {
       if (tn.readL !== L.toneL || tn.readR !== L.toneR) {
         L.toneL = tn.readL
         L.toneR = tn.readR
-        root.style.setProperty('--readout-l', tn.readL === 'ink' ? 'var(--ink)' : '#fff')
-        root.style.setProperty('--readout-r', tn.readR === 'ink' ? 'var(--ink)' : '#fff')
+        root.style.setProperty(
+          '--readout-l',
+          tn.readL === 'ink' ? 'var(--ink)' : '#fff'
+        )
+        root.style.setProperty(
+          '--readout-r',
+          tn.readR === 'ink' ? 'var(--ink)' : '#fff'
+        )
         root.dataset.toneL = tn.readL
         root.dataset.toneR = tn.readR
       }
@@ -276,9 +305,11 @@ export default function Home() {
       () => ({
         left: tones.current.navL,
         right: tones.current.navR,
-        links: linkRects.current.some(Boolean) ? [...linkTones.current] : undefined,
+        links: linkRects.current.some(Boolean)
+          ? [...linkTones.current]
+          : undefined,
       }),
-      1,
+      1
     )
 
     // Where the navbar and readouts sit, for reading the brightness under them.
@@ -287,11 +318,17 @@ export default function Home() {
         const el = document.querySelector<HTMLElement>(sel)
         if (!el) return undefined
         const b = el.getBoundingClientRect()
-        return b.width && b.height ? { left: b.left, top: b.top, right: b.right, bottom: b.bottom } : undefined
+        return b.width && b.height
+          ? { left: b.left, top: b.top, right: b.right, bottom: b.bottom }
+          : undefined
       }
-      linkRects.current = [...document.querySelectorAll<HTMLElement>('.nav__link')].map(el => {
+      linkRects.current = [
+        ...document.querySelectorAll<HTMLElement>('.nav__link'),
+      ].map(el => {
         const b = el.getBoundingClientRect()
-        return b.width && b.height ? { left: b.left, top: b.top, right: b.right, bottom: b.bottom } : undefined
+        return b.width && b.height
+          ? { left: b.left, top: b.top, right: b.right, bottom: b.bottom }
+          : undefined
       })
       rects.current = {
         navL: box('.nav__name'),
@@ -321,8 +358,17 @@ export default function Home() {
       const pad = parseFloat(getComputedStyle(sheet).paddingBottom) || 0
       const title = sheet.querySelector<HTMLElement>('.sheet__title')
       const entries = sheet.querySelectorAll<HTMLElement>('.entry')
-      if (title) sheet.style.setProperty('--h0', `${title.offsetTop + title.offsetHeight + pad}px`)
-      entries.forEach((e, i) => sheet.style.setProperty(`--h${i + 1}`, `${e.offsetTop + e.offsetHeight + pad}px`))
+      if (title)
+        sheet.style.setProperty(
+          '--h0',
+          `${title.offsetTop + title.offsetHeight + pad}px`
+        )
+      entries.forEach((e, i) =>
+        sheet.style.setProperty(
+          `--h${i + 1}`,
+          `${e.offsetTop + e.offsetHeight + pad}px`
+        )
+      )
     }
     measure()
     const ro = new ResizeObserver(measure)

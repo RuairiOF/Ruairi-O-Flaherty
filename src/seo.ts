@@ -22,10 +22,22 @@ export const redirects: [from: string, to: string][] = [
   ['/projects/laserlane', '/projects'],
 ]
 
-export const pagePaths = ['/', '/projects', '/experience', '/skills', '/photos', '/contact', '/ai']
-export const indexablePaths = [...pagePaths, ...projects.map(p => `/projects/${p.slug}`)]
+export const pagePaths = [
+  '/',
+  '/projects',
+  '/experience',
+  '/skills',
+  '/photos',
+  '/contact',
+  '/ai',
+]
+export const indexablePaths = [
+  ...pagePaths,
+  ...projects.map(p => `/projects/${p.slug}`),
+]
 
-const abs = (path: string) => (path.startsWith('http') ? path : `${site.url}${path === '/' ? '' : path}`)
+const abs = (path: string) =>
+  path.startsWith('http') ? path : `${site.url}${path === '/' ? '' : path}`
 const PERSON_ID = `${site.url}#person`
 
 function clip(text: string, max = 158): string {
@@ -44,10 +56,20 @@ function personLd() {
     url: site.url,
     jobTitle: 'Mechanical engineering student',
     email: `mailto:${person.email}`,
-    address: { '@type': 'PostalAddress', addressLocality: person.city, addressCountry: 'IE' },
+    address: {
+      '@type': 'PostalAddress',
+      addressLocality: person.city,
+      addressCountry: 'IE',
+    },
     alumniOf: { '@type': 'CollegeOrUniversity', name: studies[0].org },
     sameAs: [person.linkedin, person.github],
-    knowsAbout: ['Mechanical engineering', '3D printing', 'Paste extrusion', 'CAD', 'Python'],
+    knowsAbout: [
+      'Mechanical engineering',
+      '3D printing',
+      'Paste extrusion',
+      'CAD',
+      'Python',
+    ],
   }
 }
 
@@ -75,7 +97,13 @@ function crumbs(items: [name: string, path: string][]) {
   }
 }
 
-function page(type: string, path: string, title: string, description: string, extra: Record<string, unknown> = {}) {
+function page(
+  type: string,
+  path: string,
+  title: string,
+  description: string,
+  extra: Record<string, unknown> = {}
+) {
   return {
     '@context': 'https://schema.org',
     '@type': type,
@@ -103,11 +131,20 @@ export function headFor(pathname: string): Head {
       image: '/og/home.jpg',
       imageAlt: `${person.name}: a white marble colonnade on a cliff above the Aegean`,
       type: 'profile',
-      jsonLd: [personLd(), websiteLd(), page('ProfilePage', path, title, site.description, { mainEntity: { '@id': PERSON_ID } })],
+      jsonLd: [
+        personLd(),
+        websiteLd(),
+        page('ProfilePage', path, title, site.description, {
+          mainEntity: { '@id': PERSON_ID },
+        }),
+      ],
     }
   }
 
-  const simple: Record<string, [title: string, description: string, type: string]> = {
+  const simple: Record<
+    string,
+    [title: string, description: string, type: string]
+  > = {
     '/projects': [
       'Projects',
       'Projects by Ruairí O’Flaherty: a 3D-printing shop, print automation software, An Post shipping for small shops, a Raspberry Pi sleep tracker and more.',
@@ -123,8 +160,16 @@ export function headFor(pathname: string): Head {
       'CAD, 3D printing, electronics, software and site engineering, with the projects and jobs where each one was used.',
       'WebPage',
     ],
-    '/photos': ['Photos', 'Photos of 3D-printed work by Ruairí O’Flaherty: miniature vending machines, arcade models, props and keyrings.', 'CollectionPage'],
-    '/contact': ['Contact', 'Contact Ruairí O’Flaherty by email, on LinkedIn or on GitHub. Based in Dublin.', 'ContactPage'],
+    '/photos': [
+      'Photos',
+      'Photos of 3D-printed work by Ruairí O’Flaherty: miniature vending machines, arcade models, props and keyrings.',
+      'CollectionPage',
+    ],
+    '/contact': [
+      'Contact',
+      'Contact Ruairí O’Flaherty by email, on LinkedIn or on GitHub. Based in Dublin.',
+      'ContactPage',
+    ],
     '/ai': [
       'How I use AI',
       'How Ruairí O’Flaherty uses AI: an assistant that handles university admin, email and outreach, and the harness it runs on.',
@@ -150,7 +195,15 @@ export function headFor(pathname: string): Head {
             },
           }
         : path === '/experience'
-          ? { mainEntity: { '@id': PERSON_ID }, hasPart: roles.map(r => ({ '@type': 'OrganizationRole', roleName: r.role, startDate: r.when, name: r.org })) }
+          ? {
+              mainEntity: { '@id': PERSON_ID },
+              hasPart: roles.map(r => ({
+                '@type': 'OrganizationRole',
+                roleName: r.role,
+                startDate: r.when,
+                name: r.org,
+              })),
+            }
           : {}
     return {
       title,
@@ -159,7 +212,13 @@ export function headFor(pathname: string): Head {
       image: `/og/${slug}.jpg`,
       imageAlt: `${name}, ${person.name}`,
       type: 'website',
-      jsonLd: [page(type, path, title, description, extra), crumbs([['Home', '/'], [name, path]])],
+      jsonLd: [
+        page(type, path, title, description, extra),
+        crumbs([
+          ['Home', '/'],
+          [name, path],
+        ]),
+      ],
     }
   }
 
@@ -186,14 +245,19 @@ export function headFor(pathname: string): Head {
           author: { '@id': PERSON_ID },
           keywords: project.keywords?.join(', '),
         },
-        crumbs([['Home', '/'], ['Projects', '/projects'], [project.title, path]]),
+        crumbs([
+          ['Home', '/'],
+          ['Projects', '/projects'],
+          [project.title, path],
+        ]),
       ],
     }
   }
 
   return {
     title: suffix('Page not found'),
-    description: 'This page does not exist. The projects, experience and contact details are a click away.',
+    description:
+      'This page does not exist. The projects, experience and contact details are a click away.',
     path,
     image: '/og/home.jpg',
     imageAlt: person.name,
@@ -204,17 +268,25 @@ export function headFor(pathname: string): Head {
 }
 
 const esc = (s: string) =>
-  s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;')
+  s
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
 
 /** Head tags as HTML, for the prerendered pages. */
 export function renderHead(h: Head): string {
   const url = abs(h.path)
-  const robots = h.noindex ? 'noindex, follow' : 'index, follow, max-image-preview:large'
+  const robots = h.noindex
+    ? 'noindex, follow'
+    : 'index, follow, max-image-preview:large'
   const tags = [
     `<title>${esc(h.title)}</title>`,
     `<meta name="description" content="${esc(h.description)}" data-head="description" />`,
     `<meta name="robots" content="${robots}" data-head="robots" />`,
-    h.noindex ? '' : `<link rel="canonical" href="${url}" data-head="canonical" />`,
+    h.noindex
+      ? ''
+      : `<link rel="canonical" href="${url}" data-head="canonical" />`,
     `<meta property="og:type" content="${h.type}" data-head="og:type" />`,
     `<meta property="og:site_name" content="${esc(person.name)}" />`,
     `<meta property="og:locale" content="${site.locale}" />`,
@@ -247,7 +319,11 @@ export function applyHead(h: Head): void {
     else el.setAttribute(attr, value)
   }
   set('description', 'content', h.description)
-  set('robots', 'content', h.noindex ? 'noindex, follow' : 'index, follow, max-image-preview:large')
+  set(
+    'robots',
+    'content',
+    h.noindex ? 'noindex, follow' : 'index, follow, max-image-preview:large'
+  )
   set('canonical', 'href', url)
   set('og:type', 'content', h.type)
   set('og:title', 'content', h.title)

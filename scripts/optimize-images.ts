@@ -17,12 +17,24 @@ import sharp from 'sharp'
 const PROJECT_ROOT = process.cwd()
 const PUBLIC_DIR = resolve(PROJECT_ROOT, 'public')
 const IMAGES_DIR = resolve(PUBLIC_DIR, 'images')
-const MANIFEST_PATH = resolve(PROJECT_ROOT, 'src', 'content', 'image-manifest.json')
+const MANIFEST_PATH = resolve(
+  PROJECT_ROOT,
+  'src',
+  'content',
+  'image-manifest.json'
+)
 // Slim copy for the client bundle: [width, height, ...variant widths] per public path.
 const SIZES_PATH = resolve(PROJECT_ROOT, 'src', 'content', 'image-sizes.json')
 
 const SOURCE_EXTENSIONS = new Set(['.png', '.jpg', '.jpeg', '.webp'])
-const TEXT_FILE_EXTENSIONS = new Set(['.ts', '.tsx', '.js', '.jsx', '.json', '.html'])
+const TEXT_FILE_EXTENSIONS = new Set([
+  '.ts',
+  '.tsx',
+  '.js',
+  '.jsx',
+  '.json',
+  '.html',
+])
 const VARIANT_WIDTHS = [320, 640, 960, 1440, 2000]
 const MAX_DIMENSION = 2000
 const QUALITY = 78
@@ -45,8 +57,7 @@ function walk(directory: string): string[] {
     const fullPath = join(directory, entry.name)
     if (entry.isDirectory()) {
       if (!SKIP_DIRS.has(fullPath)) files.push(...walk(fullPath))
-    }
-    else files.push(fullPath)
+    } else files.push(fullPath)
   }
   return files
 }
@@ -60,19 +71,21 @@ function sanitizeName(fileName: string): string {
   const stem = fileName.slice(0, -ext.length)
   const clean = stem
     .replace(/[()]/g, '')
-    .replace(/[\s_]+/g, (m) => (m.includes(' ') ? '-' : m))
+    .replace(/[\s_]+/g, m => (m.includes(' ') ? '-' : m))
     .replace(/-+/g, '-')
     .replace(/-$/, '')
   return `${clean}${ext}`
 }
 
-async function rewriteReferences(replacements: Map<string, string>): Promise<void> {
+async function rewriteReferences(
+  replacements: Map<string, string>
+): Promise<void> {
   if (replacements.size === 0) return
   const targets = [
     resolve(PROJECT_ROOT, 'index.html'),
     resolve(PUBLIC_DIR, 'manifest.webmanifest'),
-    ...walk(resolve(PROJECT_ROOT, 'src')).filter((f) =>
-      TEXT_FILE_EXTENSIONS.has(extname(f).toLowerCase()),
+    ...walk(resolve(PROJECT_ROOT, 'src')).filter(f =>
+      TEXT_FILE_EXTENSIONS.has(extname(f).toLowerCase())
     ),
   ]
   for (const filePath of targets) {
@@ -106,7 +119,7 @@ async function main(): Promise<void> {
   await rewriteReferences(replacements)
 
   // 2. Collect source images (skip generated variants).
-  const sources = walk(IMAGES_DIR).filter((f) => {
+  const sources = walk(IMAGES_DIR).filter(f => {
     const ext = extname(f).toLowerCase()
     return SOURCE_EXTENSIONS.has(ext) && !VARIANT_PATTERN.test(basename(f))
   })
@@ -129,9 +142,12 @@ async function main(): Promise<void> {
       continue
     }
 
-    const webpPath = ext === '.webp' ? sourcePath : sourcePath.slice(0, -ext.length) + '.webp'
+    const webpPath =
+      ext === '.webp' ? sourcePath : sourcePath.slice(0, -ext.length) + '.webp'
     const needsCap = srcWidth > MAX_DIMENSION || srcHeight > MAX_DIMENSION
-    const scale = needsCap ? Math.min(MAX_DIMENSION / srcWidth, MAX_DIMENSION / srcHeight) : 1
+    const scale = needsCap
+      ? Math.min(MAX_DIMENSION / srcWidth, MAX_DIMENSION / srcHeight)
+      : 1
     const fullWidth = Math.round(srcWidth * scale)
     const fullHeight = Math.round(srcHeight * scale)
 
@@ -139,7 +155,12 @@ async function main(): Promise<void> {
     if (needsCap || ext !== '.webp') {
       const buffer = await sharp(sourcePath)
         .rotate()
-        .resize({ width: MAX_DIMENSION, height: MAX_DIMENSION, fit: 'inside', withoutEnlargement: true })
+        .resize({
+          width: MAX_DIMENSION,
+          height: MAX_DIMENSION,
+          fit: 'inside',
+          withoutEnlargement: true,
+        })
         .webp({ quality: QUALITY, effort: 6, smartSubsample: true })
         .toBuffer()
       // Only replace an existing webp if the re-encode actually helps.
@@ -171,7 +192,10 @@ async function main(): Promise<void> {
     variants.push({ w: fullWidth, src: publicPath(webpPath) })
 
     // LQIP: tiny blurred placeholder inlined as a data URI.
-    const lqipBuffer = await sharp(webpPath).resize({ width: 16 }).webp({ quality: 20 }).toBuffer()
+    const lqipBuffer = await sharp(webpPath)
+      .resize({ width: 16 })
+      .webp({ quality: 20 })
+      .toBuffer()
 
     const finalStat = await stat(webpPath)
     afterTotal += finalStat.size
@@ -185,23 +209,31 @@ async function main(): Promise<void> {
 
   await rewriteReferences(conversionRenames)
 
-  const sorted = Object.fromEntries(Object.entries(manifest).sort(([a], [b]) => a.localeCompare(b)))
+  const sorted = Object.fromEntries(
+    Object.entries(manifest).sort(([a], [b]) => a.localeCompare(b))
+  )
   await writeFile(MANIFEST_PATH, JSON.stringify(sorted, null, 2))
   const sizes = Object.fromEntries(
     Object.entries(sorted).map(([path, entry]) => [
       path,
-      [entry.width, entry.height, ...entry.variants.filter((v) => v.w !== entry.width).map((v) => v.w)],
-    ]),
+      [
+        entry.width,
+        entry.height,
+        ...entry.variants.filter(v => v.w !== entry.width).map(v => v.w),
+      ],
+    ])
   )
   await writeFile(SIZES_PATH, JSON.stringify(sizes))
 
   const mb = (n: number) => `${(n / (1024 * 1024)).toFixed(1)} MB`
   console.log(`Processed ${sources.length} images.`)
   console.log(`Full-size total: ${mb(beforeTotal)} -> ${mb(afterTotal)}`)
-  console.log(`Manifest entries: ${Object.keys(sorted).length} -> ${relative(PROJECT_ROOT, MANIFEST_PATH)}`)
+  console.log(
+    `Manifest entries: ${Object.keys(sorted).length} -> ${relative(PROJECT_ROOT, MANIFEST_PATH)}`
+  )
 }
 
-main().catch((error) => {
+main().catch(error => {
   console.error('Image optimization failed:', error)
   process.exit(1)
 })

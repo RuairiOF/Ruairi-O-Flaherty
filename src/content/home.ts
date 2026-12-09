@@ -4,7 +4,10 @@ import type { Fact } from './types'
 // (see src/content/film-timeline.json): each chapter arrives when its shot settles and clears before the next move.
 
 export const hero = {
-  lines: ['Mechanical engineering student at UCD.', 'Usually with a side project on the go.'],
+  lines: [
+    'Mechanical engineering student at UCD.',
+    'Usually with a side project on the go.',
+  ],
   /** The hero clears while the crane lifts off. */
   fade: [6, 44] as const,
 }

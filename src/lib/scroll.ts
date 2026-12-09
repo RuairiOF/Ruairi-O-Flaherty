@@ -2,13 +2,20 @@
 
 let active: (() => void) | null = null
 
-const easeInOut = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2)
+const easeInOut = (t: number) =>
+  t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2
 
 export function reducedMotion(): boolean {
-  return typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches
+  return (
+    typeof window !== 'undefined' &&
+    window.matchMedia('(prefers-reduced-motion: reduce)').matches
+  )
 }
 
-export function scrollToY(target: number, opts: { duration?: number; onDone?: () => void } = {}): void {
+export function scrollToY(
+  target: number,
+  opts: { duration?: number; onDone?: () => void } = {}
+): void {
   active?.()
   const start = window.scrollY
   const distance = target - start
@@ -17,7 +24,8 @@ export function scrollToY(target: number, opts: { duration?: number; onDone?: ()
     opts.onDone?.()
     return
   }
-  const duration = opts.duration ?? Math.min(2600, Math.max(700, Math.abs(distance) * 0.12))
+  const duration =
+    opts.duration ?? Math.min(2600, Math.max(700, Math.abs(distance) * 0.12))
   const t0 = performance.now()
   let raf = 0
   const html = document.documentElement

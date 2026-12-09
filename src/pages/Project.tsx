@@ -40,9 +40,21 @@ export default function ProjectPage() {
 
   return (
     <div ref={ref} className="page page--project" key={project.slug}>
-      <header ref={band} className="band" style={{ ['--ground' as string]: artGround[project.art.src] ?? '#0a2f70' }}>
+      <header
+        ref={band}
+        className="band"
+        style={{
+          ['--ground' as string]: artGround[project.art.src] ?? '#0a2f70',
+        }}
+      >
         <div className="band__art" aria-hidden="true">
-          <Img src={project.art.src} alt="" sizes="(min-width: 900px) 70vw, 100vw" eager className="band__img" />
+          <Img
+            src={project.art.src}
+            alt=""
+            sizes="(min-width: 900px) 70vw, 100vw"
+            eager
+            className="band__img"
+          />
         </div>
         <div className="band__inner wrap">
           <p className="band__crumb t-small">
@@ -63,7 +75,12 @@ export default function ProjectPage() {
                 <dt>{f.label}</dt>
                 <dd>
                   {f.href ? (
-                    <a href={f.href} target="_blank" rel="noreferrer" className="link">
+                    <a
+                      href={f.href}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="link"
+                    >
                       {f.value}
                     </a>
                   ) : (
@@ -77,7 +94,12 @@ export default function ProjectPage() {
             <ul className="project__links">
               {project.links.map(l => (
                 <li key={l.href}>
-                  <a href={l.href} target="_blank" rel="noreferrer" className="out-link t-ui">
+                  <a
+                    href={l.href}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="out-link t-ui"
+                  >
                     {l.label}
                     <ArrowOut />
                   </a>
@@ -115,12 +137,20 @@ export default function ProjectPage() {
           <h2 id="photos-title" className="t-h3 section-title reveal">
             Photos
           </h2>
-          <Gallery photos={project.photos} columns={columnsFor(project.photos.length)} label={`Photos of ${project.title}`} />
+          <Gallery
+            photos={project.photos}
+            columns={columnsFor(project.photos.length)}
+            label={`Photos of ${project.title}`}
+          />
         </section>
       )}
 
       <nav className="wrap next" aria-label="Next project">
-        <Link to={`/projects/${next.slug}`} viewTransition className="next__link reveal">
+        <Link
+          to={`/projects/${next.slug}`}
+          viewTransition
+          className="next__link reveal"
+        >
           <span className="next__label t-small">Next project</span>
           <span className="next__title t-h2">{next.title}</span>
           <span className="next__kind t-body t-muted">{next.kind}</span>

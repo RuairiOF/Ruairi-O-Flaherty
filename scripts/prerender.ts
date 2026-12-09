@@ -14,14 +14,21 @@ const ssrEntry = join(root, 'dist-ssr', 'entry-server.js')
 
 type Render = (path: string) => Promise<{ html: string; head: string }>
 
-const { render, indexablePaths } = (await import(pathToFileURL(ssrEntry).href)) as {
+const { render, indexablePaths } = (await import(
+  pathToFileURL(ssrEntry).href
+)) as {
   render: Render
   indexablePaths: string[]
 }
 
 const template = readFileSync(join(dist, 'index.html'), 'utf8')
-if (!template.includes('<!--app-head-->') || !template.includes('<!--app-html-->')) {
-  throw new Error('dist/index.html is missing the app-head or app-html placeholder')
+if (
+  !template.includes('<!--app-head-->') ||
+  !template.includes('<!--app-html-->')
+) {
+  throw new Error(
+    'dist/index.html is missing the app-head or app-html placeholder'
+  )
 }
 
 // The homepage's first frame, fetched with the HTML so the film is there at first paint.
@@ -33,14 +40,20 @@ const homePreload = [
 function page(head: string, html: string, path: string): string {
   return template
     .replace('<!--app-head-->', head)
-    .replace('<div id="root"><!--app-html-->', `<div id="root" data-path="${path}">${html}`)
+    .replace(
+      '<div id="root"><!--app-html-->',
+      `<div id="root" data-path="${path}">${html}`
+    )
 }
 
 const written: string[] = []
 for (const path of indexablePaths) {
   const { html, head } = await render(path)
   const extra = path === '/' ? `\n    ${homePreload}` : ''
-  const file = path === '/' ? join(dist, 'index.html') : join(dist, path.slice(1), 'index.html')
+  const file =
+    path === '/'
+      ? join(dist, 'index.html')
+      : join(dist, path.slice(1), 'index.html')
   mkdirSync(dirname(file), { recursive: true })
   writeFileSync(file, page(head + extra, html, path))
   written.push(path)
@@ -62,9 +75,14 @@ const urls = indexablePaths
   .join('\n')
 writeFileSync(
   join(dist, 'sitemap.xml'),
-  `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls}\n</urlset>\n`,
+  `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls}\n</urlset>\n`
 )
-writeFileSync(join(dist, 'robots.txt'), `User-agent: *\nAllow: /\n\nSitemap: ${site}/sitemap.xml\n`)
+writeFileSync(
+  join(dist, 'robots.txt'),
+  `User-agent: *\nAllow: /\n\nSitemap: ${site}/sitemap.xml\n`
+)
 
 rmSync(join(root, 'dist-ssr'), { recursive: true, force: true })
-console.log(`prerendered ${written.length} pages + 404.html, sitemap.xml, robots.txt`)
+console.log(
+  `prerendered ${written.length} pages + 404.html, sitemap.xml, robots.txt`
+)

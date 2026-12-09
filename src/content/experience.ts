@@ -13,7 +13,8 @@ export const roles: Role[] = [
       src: '/images/art/srlk.webp',
       alt: 'Cyanotype of a syringe extruding a layered wall of paste in a curve, with drafting lines',
     },
-    summary: 'Turned a desktop 3D printer into a paste extruder for clay, as groundwork for 3D-printed construction.',
+    summary:
+      'Turned a desktop 3D printer into a paste extruder for clay, as groundwork for 3D-printed construction.',
     body: [
       'My placement with SRLK, through the NMIS Scotland-Ireland offshore wind internship programme, was to build a desktop rig for printing with clay paste. It is groundwork for printing building materials, with possible uses in offshore wind.',
       'There was no reliable conversion kit for the older open-frame Ender 3 I had to work with, so I designed and printed the parts myself: gantry mounts, a piston reservoir and a tapered nozzle. I retuned the firmware so the extruder driver pushes the paste through under pressure.',
@@ -24,13 +25,25 @@ export const roles: Role[] = [
     facts: [
       { label: 'Where', value: 'Aberdeen, Scotland' },
       { label: 'When', value: 'Summer 2026' },
-      { label: 'Programme', value: 'NMIS Scotland-Ireland offshore wind internships' },
+      {
+        label: 'Programme',
+        value: 'NMIS Scotland-Ireland offshore wind internships',
+      },
       { label: 'Tools', value: 'Ender 3, Python, Rhino 3D, Grasshopper' },
     ],
     photos: [
-      { src: '/images/photos/srlk/srlk-printer.webp', alt: 'The converted Ender 3 on a workbench, with the paste reservoir beside it' },
-      { src: '/images/photos/srlk/srlk-wall.webp', alt: 'A double-skin wall section printing in clay' },
-      { src: '/images/photos/srlk/srlk-test-pieces.webp', alt: 'Clay test pieces lined up on a table after drying' },
+      {
+        src: '/images/photos/srlk/srlk-printer.webp',
+        alt: 'The converted Ender 3 on a workbench, with the paste reservoir beside it',
+      },
+      {
+        src: '/images/photos/srlk/srlk-wall.webp',
+        alt: 'A double-skin wall section printing in clay',
+      },
+      {
+        src: '/images/photos/srlk/srlk-test-pieces.webp',
+        alt: 'Clay test pieces lined up on a table after drying',
+      },
     ],
   },
   {
@@ -43,7 +56,8 @@ export const roles: Role[] = [
       src: '/images/art/eirpost.webp',
       alt: 'Cyanotype of three taped parcels with a blank label, beside a roll of tape',
     },
-    summary: 'I work on the software, postage prices, account setup and customer support for EirPost, an An Post shipping service for small online shops.',
+    summary:
+      'I work on the software, postage prices, account setup and customer support for EirPost, an An Post shipping service for small online shops.',
     link: { label: 'EirPost', to: '/projects/eirpost' },
   },
   {
@@ -56,7 +70,8 @@ export const roles: Role[] = [
       src: '/images/art/patch.webp',
       alt: 'Cyanotype of sticky notes, index cards, a marker, a lanyard badge and a presentation clicker',
     },
-    summary: 'Made Cashew with a team of three, from user interviews to demo day.',
+    summary:
+      'Made Cashew with a team of three, from user interviews to demo day.',
     link: { label: 'Cashew', to: '/projects/cashew' },
   },
   {
@@ -69,10 +84,17 @@ export const roles: Role[] = [
       src: '/images/art/walls.webp',
       alt: 'Cyanotype of a surveying level on a tripod, a levelling staff, a hard hat and a steel beam',
     },
-    summary: 'Surveying and site checks on the UCD O’Connor Centre for Learning, weekly reports, and following up defects with subcontractors.',
+    summary:
+      'Surveying and site checks on the UCD O’Connor Centre for Learning, weekly reports, and following up defects with subcontractors.',
     photos: [
-      { src: '/images/skills/construction-site/Construction_Site.webp', alt: 'Reinforcement and formwork on the building site' },
-      { src: '/images/skills/construction-site/Construction_Site1.webp', alt: 'Ductwork and pipes under a concrete soffit on site' },
+      {
+        src: '/images/skills/construction-site/Construction_Site.webp',
+        alt: 'Reinforcement and formwork on the building site',
+      },
+      {
+        src: '/images/skills/construction-site/Construction_Site1.webp',
+        alt: 'Ductwork and pipes under a concrete soffit on site',
+      },
     ],
   },
   {
@@ -85,7 +107,8 @@ export const roles: Role[] = [
       src: '/images/art/carechoice.webp',
       alt: 'Cyanotype of a tray with stacked plates, a ladle, a teapot and two cups',
     },
-    summary: 'Catering at a residential care home, with food hygiene, safeguarding and manual handling training.',
+    summary:
+      'Catering at a residential care home, with food hygiene, safeguarding and manual handling training.',
   },
   {
     id: 'institute-of-education',

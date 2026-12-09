@@ -6,7 +6,10 @@ import { ArrowRight } from '../components/Icons'
 export default function NotFound() {
   return (
     <div className="page">
-      <PageHead title="Page not found" lead="This page does not exist, or it has moved.">
+      <PageHead
+        title="Page not found"
+        lead="This page does not exist, or it has moved."
+      >
         <ul className="lost">
           {[
             ['Home', '/'],

@@ -28,7 +28,10 @@ export function masterAt(u: number): number {
 }
 
 /** Scroll position (units) where a master frame is first reached, or where its hold ends. */
-export function unitsAt(frame: number, end: 'first' | 'last' = 'first'): number {
+export function unitsAt(
+  frame: number,
+  end: 'first' | 'last' = 'first'
+): number {
   let found: number | null = null
   for (const [u, f] of points) {
     if (f === frame) {
@@ -40,7 +43,8 @@ export function unitsAt(frame: number, end: 'first' | 'last' = 'first'): number 
   return found ?? (frame <= 0 ? 0 : UNITS)
 }
 
-export const frame48 = (t: number) => Math.max(0, Math.min(LAST, Math.round(t * 2)))
+export const frame48 = (t: number) =>
+  Math.max(0, Math.min(LAST, Math.round(t * 2)))
 
 const smooth = (a: number, b: number, x: number) => {
   const k = Math.max(0, Math.min(1, (x - a) / (b - a)))

@@ -15,11 +15,20 @@ export default function AI() {
 
       <section className="wrap ai-parts" aria-label="What it does">
         <figure className="ai-parts__art art art--develop reveal">
-          <Img src={ai.art.src} alt={ai.art.alt} sizes="(min-width: 900px) 42vw, 100vw" className="art__img" />
+          <Img
+            src={ai.art.src}
+            alt={ai.art.alt}
+            sizes="(min-width: 900px) 42vw, 100vw"
+            className="art__img"
+          />
         </figure>
         <ol className="ai-parts__list">
           {ai.parts.map((p, i) => (
-            <li key={p.id} className="ai-part reveal" style={{ '--i': i } as CSSProperties}>
+            <li
+              key={p.id}
+              className="ai-part reveal"
+              style={{ '--i': i } as CSSProperties}
+            >
               <h2 className="t-h3">{p.title}</h2>
               <p className="t-body">{p.text}</p>
             </li>
@@ -38,7 +47,10 @@ export default function AI() {
             ))}
           </div>
         </div>
-        <figure className="stack reveal" aria-label="Diagram of the harness: the models at the top, the harness layer in the middle, then the tools and the jobs it runs">
+        <figure
+          className="stack reveal"
+          aria-label="Diagram of the harness: the models at the top, the harness layer in the middle, then the tools and the jobs it runs"
+        >
           <StackRow label="Models" items={h.engines} i={0} />
           <StackRow label="Harness" items={h.layer} i={1} strong />
           <StackRow label="Tools" items={h.tools} i={2} />
@@ -51,11 +63,27 @@ export default function AI() {
   )
 }
 
-function StackRow({ label, items, i, strong = false }: { label: string; items: string[]; i: number; strong?: boolean }) {
+function StackRow({
+  label,
+  items,
+  i,
+  strong = false,
+}: {
+  label: string
+  items: string[]
+  i: number
+  strong?: boolean
+}) {
   return (
-    <div className={`stack__row${strong ? ' stack__row--strong' : ''}`} style={{ '--i': i } as CSSProperties}>
+    <div
+      className={`stack__row${strong ? ' stack__row--strong' : ''}`}
+      style={{ '--i': i } as CSSProperties}
+    >
       <p className="stack__label t-small">{label}</p>
-      <ul className="stack__items" style={{ '--n': items.length } as CSSProperties}>
+      <ul
+        className="stack__items"
+        style={{ '--n': items.length } as CSSProperties}
+      >
         {items.map(x => (
           <li key={x} className="stack__item t-ui">
             {x}

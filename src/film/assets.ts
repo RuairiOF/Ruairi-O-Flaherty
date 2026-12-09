@@ -20,8 +20,11 @@ export const LOOP = {
 /** Keyframe stills, for reduced motion, save-data and link previews. */
 export const STILLS = ['K1', 'K3', 'K6', 'K7', 'K8'] as const
 export type StillKey = (typeof STILLS)[number] | 'K2' | 'K4' | 'K4B' | 'K5'
-export const still = (key: StillKey, width: 1920 | 960 = 1920, ext: 'avif' | 'jpg' = 'avif') =>
-  `${FILM_BASE}/stills/${key}-w${width}.${ext}`
+export const still = (
+  key: StillKey,
+  width: 1920 | 960 = 1920,
+  ext: 'avif' | 'jpg' = 'avif'
+) => `${FILM_BASE}/stills/${key}-w${width}.${ext}`
 
 export type Profile = 'w1920' | 'w1280' | 'p544'
 export const frameUrl = (profile: Profile, index: number) =>

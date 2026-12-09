@@ -38,7 +38,12 @@ export function Navbar() {
         data-solid={tone.solid && !open ? 'true' : 'false'}
       >
         <div className="nav__inner wrap">
-          <Link to="/" className="nav__name" viewTransition aria-label={`${person.name}, home`}>
+          <Link
+            to="/"
+            className="nav__name"
+            viewTransition
+            aria-label={`${person.name}, home`}
+          >
             {person.name}
           </Link>
           <nav className="nav__links" aria-label="Main">
@@ -66,7 +71,9 @@ export function Navbar() {
               <span />
               <span />
             </span>
-            <span className="visually-hidden">{open ? 'Close menu' : 'Menu'}</span>
+            <span className="visually-hidden">
+              {open ? 'Close menu' : 'Menu'}
+            </span>
           </button>
         </div>
       </header>
@@ -81,7 +88,12 @@ function Menu({ open }: { open: boolean }) {
     if (open) first.current?.focus({ preventScroll: true })
   }, [open])
   return (
-    <div id="site-menu" className="menu" data-open={open ? 'true' : 'false'} aria-hidden={!open}>
+    <div
+      id="site-menu"
+      className="menu"
+      data-open={open ? 'true' : 'false'}
+      aria-hidden={!open}
+    >
       <div className="menu__inner wrap">
         <nav aria-label="Menu">
           <ul className="menu__list">
@@ -104,10 +116,20 @@ function Menu({ open }: { open: boolean }) {
             {person.email}
           </a>
           <span>
-            <a href={person.linkedin} className="link" target="_blank" rel="noreferrer">
+            <a
+              href={person.linkedin}
+              className="link"
+              target="_blank"
+              rel="noreferrer"
+            >
               LinkedIn
             </a>
-            <a href={person.github} className="link" target="_blank" rel="noreferrer">
+            <a
+              href={person.github}
+              className="link"
+              target="_blank"
+              rel="noreferrer"
+            >
               GitHub
             </a>
           </span>

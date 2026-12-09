@@ -4,7 +4,14 @@
 // files, and decodes the frames the page asks for into ImageBitmaps off the main thread.
 
 export type ToWorker =
-  | { type: 'init'; base: string; count: number; fetchers: number; decoders: number; focus: number }
+  | {
+      type: 'init'
+      base: string
+      count: number
+      fetchers: number
+      decoders: number
+      focus: number
+    }
   | { type: 'focus'; frame: number; dir: number }
   | { type: 'decode'; frames: number[] }
 
@@ -74,7 +81,8 @@ function pump() {
         blobs[j] = b
         state[j] = 2
         loaded++
-        if (loaded % 24 === 0 || loaded === count) ctx.postMessage({ type: 'progress', loaded } satisfies FromWorker)
+        if (loaded % 24 === 0 || loaded === count)
+          ctx.postMessage({ type: 'progress', loaded } satisfies FromWorker)
         if (wantedSet.has(j)) decodeMore()
       })
       .catch(() => {
@@ -96,7 +104,12 @@ function decodeMore() {
     wantedSet.delete(j)
     decoding.add(j)
     createImageBitmap(blobs[j] as Blob)
-      .then(bitmap => ctx.postMessage({ type: 'frame', index: j, bitmap } satisfies FromWorker, [bitmap]))
+      .then(bitmap =>
+        ctx.postMessage(
+          { type: 'frame', index: j, bitmap } satisfies FromWorker,
+          [bitmap]
+        )
+      )
       .catch(() => {
         state[j] = 3
         blobs[j] = null
@@ -125,7 +138,9 @@ ctx.onmessage = (e: MessageEvent<ToWorker>) => {
     dir = m.dir
     pump()
   } else if (m.type === 'decode') {
-    wanted = m.frames.filter(i => i >= 0 && i < count && state[i] !== 3 && !decoding.has(i))
+    wanted = m.frames.filter(
+      i => i >= 0 && i < count && state[i] !== 3 && !decoding.has(i)
+    )
     wantedSet = new Set(wanted)
     decodeMore()
   }

@@ -3,13 +3,16 @@
 
 @font-face {
   font-family: 'Montserrat';
-  src: url('/fonts/montserrat-latin-wght.woff2') format('woff2-variations'),
+  src:
+    url('/fonts/montserrat-latin-wght.woff2') format('woff2-variations'),
     url('/fonts/montserrat-latin-wght.woff2') format('woff2');
   font-weight: 100 900;
   font-style: normal;
   font-display: swap;
-  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329,
-    U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+  unicode-range:
+    U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC,
+    U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212,
+    U+2215, U+FEFF, U+FFFD;
 }
 
 /* Metric-matched fallback so text does not shift when Montserrat arrives. */
@@ -43,7 +46,9 @@
   --rule-blue: rgb(255 255 255 / 0.26);
   --rule-blue-2: rgb(255 255 255 / 0.5);
 
-  --font: 'Montserrat', 'Montserrat fallback', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font:
+    'Montserrat', 'Montserrat fallback', ui-sans-serif, system-ui,
+    -apple-system, 'Segoe UI', sans-serif;
   --fs-h1: clamp(2.5rem, 1.55rem + 2.9vw, 4.5rem);
   --fs-h2: clamp(1.75rem, 1.3rem + 1.4vw, 2.75rem);
   --fs-h3: clamp(1.25rem, 1.12rem + 0.4vw, 1.5rem);
@@ -304,7 +309,9 @@ a {
   text-decoration-thickness: 1px;
   text-underline-offset: 0.24em;
   text-decoration-color: var(--rule-2);
-  transition: text-decoration-color var(--t-fast) linear, color var(--t-fast) linear;
+  transition:
+    text-decoration-color var(--t-fast) linear,
+    color var(--t-fast) linear;
 }
 
 .link:hover {

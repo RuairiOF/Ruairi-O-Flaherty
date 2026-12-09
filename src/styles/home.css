@@ -57,7 +57,12 @@
   position: absolute;
   inset: 0;
   pointer-events: none;
-  background: linear-gradient(100deg, rgb(4 22 66 / 0.34) 0%, rgb(4 22 66 / 0.14) 34%, rgb(4 22 66 / 0) 56%);
+  background: linear-gradient(
+    100deg,
+    rgb(4 22 66 / 0.34) 0%,
+    rgb(4 22 66 / 0.14) 34%,
+    rgb(4 22 66 / 0) 56%
+  );
   opacity: calc(1 - var(--hero-out, 0));
 }
 
@@ -345,7 +350,8 @@
 .sheet {
   position: relative;
   width: min(500px, 38vw);
-  padding: clamp(24px, 2.4vw, 34px) clamp(24px, 2.6vw, 36px) clamp(20px, 2vw, 28px);
+  padding: clamp(24px, 2.4vw, 34px) clamp(24px, 2.6vw, 36px)
+    clamp(20px, 2vw, 28px);
   background: var(--paper);
   color: var(--ink);
   clip-path: inset(0 0 100% 0);
@@ -827,7 +833,12 @@
 
   /* The phone crop puts a white column behind the name, so the sky is deepened behind it. */
   .film__shade {
-    background: linear-gradient(180deg, rgb(4 22 66 / 0.62) 0%, rgb(4 22 66 / 0.42) 34%, rgb(4 22 66 / 0) 62%);
+    background: linear-gradient(
+      180deg,
+      rgb(4 22 66 / 0.62) 0%,
+      rgb(4 22 66 / 0.42) 34%,
+      rgb(4 22 66 / 0) 62%
+    );
   }
 
   .about__facts {
@@ -1052,29 +1063,44 @@
 
 .still-film .chapter[data-still='K1'] {
   background-image: url('/film/v12/stills/K1-w1920.jpg');
-  background-image: image-set(url('/film/v12/stills/K1-w1920.avif') type('image/avif'), url('/film/v12/stills/K1-w1920.jpg') type('image/jpeg'));
+  background-image: image-set(
+    url('/film/v12/stills/K1-w1920.avif') type('image/avif'),
+    url('/film/v12/stills/K1-w1920.jpg') type('image/jpeg')
+  );
   background-position: 40% 50%;
 }
 
 .still-film .chapter[data-still='K3'] {
   background-image: url('/film/v12/stills/K3-w1920.jpg');
-  background-image: image-set(url('/film/v12/stills/K3-w1920.avif') type('image/avif'), url('/film/v12/stills/K3-w1920.jpg') type('image/jpeg'));
+  background-image: image-set(
+    url('/film/v12/stills/K3-w1920.avif') type('image/avif'),
+    url('/film/v12/stills/K3-w1920.jpg') type('image/jpeg')
+  );
 }
 
 .still-film .chapter[data-still='K5'] {
   background-image: url('/film/v12/stills/K5-w1920.jpg');
-  background-image: image-set(url('/film/v12/stills/K5-w1920.avif') type('image/avif'), url('/film/v12/stills/K5-w1920.jpg') type('image/jpeg'));
+  background-image: image-set(
+    url('/film/v12/stills/K5-w1920.avif') type('image/avif'),
+    url('/film/v12/stills/K5-w1920.jpg') type('image/jpeg')
+  );
 }
 
 .still-film .chapter[data-still='K7'] {
   background-image: url('/film/v12/stills/K7-w1920.jpg');
-  background-image: image-set(url('/film/v12/stills/K7-w1920.avif') type('image/avif'), url('/film/v12/stills/K7-w1920.jpg') type('image/jpeg'));
+  background-image: image-set(
+    url('/film/v12/stills/K7-w1920.avif') type('image/avif'),
+    url('/film/v12/stills/K7-w1920.jpg') type('image/jpeg')
+  );
 }
 
 .still-film .closing--home {
   background-color: var(--cy-cobalt);
   background-image: url('/film/v12/loop/poster-w1920.jpg');
-  background-image: image-set(url('/film/v12/loop/poster-w1920.avif') type('image/avif'), url('/film/v12/loop/poster-w1920.jpg') type('image/jpeg'));
+  background-image: image-set(
+    url('/film/v12/loop/poster-w1920.avif') type('image/avif'),
+    url('/film/v12/loop/poster-w1920.jpg') type('image/jpeg')
+  );
   background-size: cover;
   background-position: 50% 0;
 }
@@ -1082,26 +1108,41 @@
 @media (max-width: 960px) {
   .still-film .chapter[data-still='K1'] {
     background-image: url('/film/v12/stills/K1-w960.jpg');
-    background-image: image-set(url('/film/v12/stills/K1-w960.avif') type('image/avif'), url('/film/v12/stills/K1-w960.jpg') type('image/jpeg'));
+    background-image: image-set(
+      url('/film/v12/stills/K1-w960.avif') type('image/avif'),
+      url('/film/v12/stills/K1-w960.jpg') type('image/jpeg')
+    );
   }
 
   .still-film .chapter[data-still='K3'] {
     background-image: url('/film/v12/stills/K3-w960.jpg');
-    background-image: image-set(url('/film/v12/stills/K3-w960.avif') type('image/avif'), url('/film/v12/stills/K3-w960.jpg') type('image/jpeg'));
+    background-image: image-set(
+      url('/film/v12/stills/K3-w960.avif') type('image/avif'),
+      url('/film/v12/stills/K3-w960.jpg') type('image/jpeg')
+    );
   }
 
   .still-film .chapter[data-still='K5'] {
     background-image: url('/film/v12/stills/K5-w960.jpg');
-    background-image: image-set(url('/film/v12/stills/K5-w960.avif') type('image/avif'), url('/film/v12/stills/K5-w960.jpg') type('image/jpeg'));
+    background-image: image-set(
+      url('/film/v12/stills/K5-w960.avif') type('image/avif'),
+      url('/film/v12/stills/K5-w960.jpg') type('image/jpeg')
+    );
   }
 
   .still-film .chapter[data-still='K7'] {
     background-image: url('/film/v12/stills/K7-w960.jpg');
-    background-image: image-set(url('/film/v12/stills/K7-w960.avif') type('image/avif'), url('/film/v12/stills/K7-w960.jpg') type('image/jpeg'));
+    background-image: image-set(
+      url('/film/v12/stills/K7-w960.avif') type('image/avif'),
+      url('/film/v12/stills/K7-w960.jpg') type('image/jpeg')
+    );
   }
 
   .still-film .closing--home {
     background-image: url('/film/v12/loop/poster-p544.jpg');
-    background-image: image-set(url('/film/v12/loop/poster-p544.avif') type('image/avif'), url('/film/v12/loop/poster-p544.jpg') type('image/jpeg'));
+    background-image: image-set(
+      url('/film/v12/loop/poster-p544.avif') type('image/avif'),
+      url('/film/v12/loop/poster-p544.jpg') type('image/jpeg')
+    );
   }
 }

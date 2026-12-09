@@ -11,12 +11,19 @@ export default function Projects() {
   const ref = useReveals<HTMLDivElement>()
   return (
     <div ref={ref} className="page">
-      <PageHead title="Projects" lead="3D printing, software and a few small businesses, each with its own page." />
+      <PageHead
+        title="Projects"
+        lead="3D printing, software and a few small businesses, each with its own page."
+      />
       <section className="wrap" aria-label="All projects">
         <ol className="work">
           {projects.map((p, i) => (
             <li key={p.slug} className="work__item reveal">
-              <Link to={`/projects/${p.slug}`} viewTransition className="work__row">
+              <Link
+                to={`/projects/${p.slug}`}
+                viewTransition
+                className="work__row"
+              >
                 <span className="work__text">
                   <span className="work__kind t-small">{p.kind}</span>
                   <span className="work__title t-h2">{p.title}</span>
@@ -27,7 +34,13 @@ export default function Projects() {
                   </span>
                 </span>
                 <span className="work__art art art--develop">
-                  <Img src={p.art.src} alt={p.art.alt} sizes="(min-width: 900px) 50vw, 100vw" className="art__img" eager={i === 0} />
+                  <Img
+                    src={p.art.src}
+                    alt={p.art.alt}
+                    sizes="(min-width: 900px) 50vw, 100vw"
+                    className="art__img"
+                    eager={i === 0}
+                  />
                 </span>
               </Link>
             </li>
