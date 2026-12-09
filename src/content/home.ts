@@ -62,6 +62,9 @@ export const printing = {
     },
   ] as PrintingEntry[],
   on: [568, 684] as const,
+  /** A leader from the newest entry to the nozzle printing the column (48 fps frames, content/nozzle.json), with
+   *  the layer it is on. */
+  callout: { in: [1150, 1172], out: [1340, 1362], firstLayer: 96 } as const,
 }
 
 export const projectsChapter = {

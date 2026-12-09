@@ -23,6 +23,7 @@ import {
 } from '../content/home'
 import { projects } from '../content/projects'
 import columns from '../content/columns.json'
+import nozzle from '../content/nozzle.json'
 import { person } from '../content/site'
 import { Closing } from '../components/Closing'
 import { addToneRegion, scheduleTone } from '../lib/tone'
@@ -77,6 +78,7 @@ export default function Home() {
   const ui = useRef<HTMLDivElement>(null)
   const player = useRef<FilmPlayer | null>(null)
   const callouts = useRef<Callouts | null>(null)
+  const printingCallout = useRef<Callouts | null>(null)
   const tones = useRef<Record<ToneKey, Tone>>({
     navL: 'light',
     navR: 'light',
@@ -278,7 +280,10 @@ export default function Home() {
         root.dataset.toneR = tn.readR
       }
     }
-    if (p) callouts.current?.(s, p)
+    if (p) {
+      printingCallout.current?.(s, p)
+      callouts.current?.(s, p)
+    }
     scheduleTone()
   }, [])
 
@@ -537,45 +542,7 @@ export default function Home() {
               </div>
             </div>
 
-            <div
-              className="chapter printing"
-              data-layers="off"
-              data-on-key="printing"
-              data-at={printing.on[0] + 60}
-              data-still="K5"
-            >
-              <div className="wrap chapter__wrap">
-                <div className="sheet">
-                  <h2 className="sheet__title t-h2">{printing.title}</h2>
-                  <ol className="sheet__entries">
-                    {printing.entries.map((e, i) => (
-                      <li
-                        key={e.title}
-                        className="entry"
-                        data-on-key={`entry${i}`}
-                      >
-                        <Link to={e.to} viewTransition className="entry__link">
-                          <span className="entry__layer" aria-hidden="true" />
-                          <span className="entry__title t-h3">{e.title}</span>
-                          <span className="entry__meta t-small">{e.meta}</span>
-                          <span className="entry__text">{e.text}</span>
-                          <svg
-                            className="arrow entry__arrow"
-                            width="16"
-                            height="16"
-                            viewBox="0 0 16 16"
-                            aria-hidden="true"
-                            focusable="false"
-                          >
-                            <path d="M2 8 H13 M9 4 L13 8 L9 12" />
-                          </svg>
-                        </Link>
-                      </li>
-                    ))}
-                  </ol>
-                </div>
-              </div>
-            </div>
+            <PrintingChapter bind={printingCallout} />
 
             <ProjectsChapter bind={callouts} />
 
@@ -591,6 +558,191 @@ export default function Home() {
 }
 
 type Callouts = (s: FrameState, p: FilmPlayer) => void
+
+/** Distance from the top of `ancestor` to the top of `el`, by layout (transforms ignored). */
+function offsetWithin(el: HTMLElement, ancestor: HTMLElement): number {
+  let y = 0
+  let node: HTMLElement | null = el
+  while (node && node !== ancestor) {
+    y += node.offsetTop
+    node = node.offsetParent as HTMLElement | null
+  }
+  return y
+}
+
+/** The 3D printing sheet. It extends layer by layer as the entries arrive, and a leader runs from the newest one to
+ *  the nozzle printing the column (tracked, content/nozzle.json), flagged with the layer it is on. */
+function PrintingChapter({
+  bind,
+}: {
+  bind: React.MutableRefObject<Callouts | null>
+}) {
+  const svg = useRef<SVGSVGElement>(null)
+  const sheet = useRef<HTMLDivElement>(null)
+  const tag = useRef<HTMLSpanElement>(null)
+  const layer = useRef<HTMLElement>(null)
+  // The sheet's right edge and the height of each anchor (title, then each entry's title), in drawing coordinates.
+  const anchors = useRef<{ x: number; ys: number[] } | null>(null)
+  const shown = useRef(false)
+  const lastLayer = useRef(-1)
+
+  const measure = useCallback(() => {
+    const drawing = svg.current?.getBoundingClientRect()
+    const paper = sheet.current
+    if (!drawing || !paper) return
+    const box = paper.getBoundingClientRect()
+    const centre = (el: HTMLElement | null) =>
+      el
+        ? box.top - drawing.top + offsetWithin(el, paper) + el.offsetHeight / 2
+        : NaN
+    anchors.current = {
+      x: box.right - drawing.left,
+      ys: [
+        centre(paper.querySelector<HTMLElement>('.sheet__title')),
+        ...[...paper.querySelectorAll<HTMLElement>('.entry__title')].map(
+          centre
+        ),
+      ],
+    }
+  }, [])
+
+  useEffect(() => {
+    measure()
+    document.fonts?.ready.then(measure).catch(() => undefined)
+    window.addEventListener('resize', measure)
+    return () => window.removeEventListener('resize', measure)
+  }, [measure])
+
+  useEffect(() => {
+    const { in: on, out, firstLayer } = printing.callout
+    bind.current = (s, p) => {
+      const drawing = svg.current
+      if (!drawing) return
+      const f = s.drawn >= 0 ? s.drawn : s.index
+      const draw = Math.min(
+        clamp((f - on[0]) / (on[1] - on[0])),
+        clamp((out[1] - f) / (out[1] - out[0]))
+      )
+      if (draw <= 0) {
+        if (shown.current) {
+          shown.current = false
+          drawing.dataset.callouts = 'off'
+          drawing.style.setProperty('--draw', '0')
+          tag.current?.removeAttribute('data-on')
+        }
+        return
+      }
+      if (!shown.current) {
+        shown.current = true
+        measure()
+      }
+      const a = anchors.current
+      if (!a) return
+      drawing.dataset.callouts = draw >= 1 ? 'full' : 'drawing'
+      drawing.style.setProperty('--draw', draw.toFixed(3))
+      // The leader starts beside the newest entry, sliding down to each one as it arrives.
+      let y = a.ys[0]
+      printing.entries.forEach((e, k) => {
+        const to = a.ys[k + 1]
+        if (Number.isNaN(to)) return
+        const k01 = clamp((s.t - e.at) / 10)
+        y += (to - y) * (k01 * k01 * (3 - 2 * k01))
+      })
+      const at = Math.max(nozzle.from, Math.min(nozzle.to, f)) - nozzle.from
+      const [nx, ny] = nozzle.tips[at]
+      const tip = p.toScreen(nx, ny, f)
+      const g = drawing.querySelector<SVGGElement>('.callout')
+      if (!g) return
+      const [leader, dot, ring] = g.children as unknown as [
+        SVGPathElement,
+        SVGCircleElement,
+        SVGCircleElement,
+      ]
+      leader.setAttribute(
+        'd',
+        `M${(a.x + 10).toFixed(1)} ${y.toFixed(1)} h16 L${tip.x.toFixed(1)} ${tip.y.toFixed(1)}`
+      )
+      for (const c of [dot, ring]) {
+        c.setAttribute('cx', tip.x.toFixed(1))
+        c.setAttribute('cy', tip.y.toFixed(1))
+      }
+      const t = tag.current
+      if (t) {
+        t.style.transform = `translate(${(tip.x + 16).toFixed(1)}px, ${(tip.y - 16).toFixed(1)}px) translateY(-100%)`
+        t.toggleAttribute('data-on', draw >= 1)
+      }
+      const n = firstLayer + Math.max(0, Math.floor((f - nozzle.from) / 3))
+      if (n !== lastLayer.current && layer.current) {
+        lastLayer.current = n
+        layer.current.textContent = String(n)
+      }
+    }
+    return () => {
+      bind.current = null
+    }
+  }, [bind, measure])
+
+  return (
+    <div
+      className="chapter printing"
+      data-layers="off"
+      data-on-key="printing"
+      data-at={printing.on[0] + 60}
+      data-still="K5"
+    >
+      <svg
+        ref={svg}
+        className="callouts callouts--printing"
+        aria-hidden="true"
+        focusable="false"
+        data-callouts="off"
+      >
+        <g className="callout">
+          <path className="callout__leader" pathLength={1} />
+          <circle className="callout__dot" r="3" />
+          <circle className="callout__ring" r="10" />
+        </g>
+      </svg>
+      <span
+        ref={tag}
+        className="callout__tag callout__tag--layer"
+        aria-hidden="true"
+      >
+        Layer{' '}
+        <b ref={layer} className="tnum">
+          {printing.callout.firstLayer}
+        </b>
+      </span>
+      <div className="wrap chapter__wrap">
+        <div ref={sheet} className="sheet">
+          <h2 className="sheet__title t-h2">{printing.title}</h2>
+          <ol className="sheet__entries">
+            {printing.entries.map((e, i) => (
+              <li key={e.title} className="entry" data-on-key={`entry${i}`}>
+                <Link to={e.to} viewTransition className="entry__link">
+                  <span className="entry__layer" aria-hidden="true" />
+                  <span className="entry__title t-h3">{e.title}</span>
+                  <span className="entry__meta t-small">{e.meta}</span>
+                  <span className="entry__text">{e.text}</span>
+                  <svg
+                    className="arrow entry__arrow"
+                    width="16"
+                    height="16"
+                    viewBox="0 0 16 16"
+                    aria-hidden="true"
+                    focusable="false"
+                  >
+                    <path d="M2 8 H13 M9 4 L13 8 L9 12" />
+                  </svg>
+                </Link>
+              </li>
+            ))}
+          </ol>
+        </div>
+      </div>
+    </div>
+  )
+}
 
 /** The projects as the drawing's parts list: each row's balloon has a leader to the top of one of the seven printed
  *  columns, tracked through the shot (content/columns.json). Hover a row or a column and the pair lights up. */
