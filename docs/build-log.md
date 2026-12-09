@@ -23,7 +23,7 @@ If this turn is cut off: read this file top to bottom, then carry on from "Next"
 - [x] Inner pages: Projects, project pages, Experience, Skills, Photos, Contact, AI, 404.
 - [x] SEO, Open Graph images, redirects, cache headers.
 - [x] QA matrix (`tools/qa/matrix.mjs`), film probe (`tools/qa/probe.mjs`), recording (`tools/qa/record.mjs`).
-- [ ] Push, preview, QA on the preview, email ROF.
+- [x] Push, preview, QA on the preview, email ROF (sent 2026-12-09 01:05).
 
 ## Facts gathered (sources)
 
@@ -180,6 +180,22 @@ white and ink from per-frame brightness data, with hysteresis, so they never fli
   first: exact on 94-100% of wheel steps, 97-98% of trackpad swipe frames, ~91% of touch-flick frames, exact at rest
   always, no long tasks.
 
+- 00:38 Interaction checks (`tools/qa/interact.mjs`): all pass. Rotation exposed a real fault, fixed (f6d018bc): turning a
+  phone mid-film kept the pixel offset and so jumped chapters; the player now keeps the same point of the film and
+  asks for frames again after the worker restarts. Frame-exact recording of the homepage scroll
+  (`tools/qa/record.mjs`, virtual clock for CSS animations and the loop).
+- 00:45 Preview (Vercel ran the full build and prerender in 17 s). Temporary automation bypass created for QA, then
+  revoked (the project has no bypass entries again; the preview answers 302 to the Vercel sign-in). On the preview:
+  every page 200, /nope 404, /study, /study/ and /study.html 200 and untouched, the three old addresses 301, cache
+  headers as set; matrix at 1440, 1745, phone and reduced motion with no errors (the only console line is Chrome
+  reporting the 404 status of the 404 page itself); interaction checks all pass.
+- 00:50 Film over the real network: this Mac's Wi-Fi gave 10-22 Mbit/s, and a fast first scroll outran the download
+  (worst miss up to 491 frames). The loader now fetches the frames right around the reader, then a coarse layer
+  across the whole film with downloads reserved for it, then the window ahead at the scroll's stride, and coarse
+  frames stand in until the exact one arrives (236de2d0, 1534472c). Worst miss on the preview now about 40-50
+  frames on a cold fast scroll; exact at rest always; fast-connection results unchanged.
+- 01:05 Email to ROF with the preview link, the ten default questions, six images and a 36 s scroll recording.
+
 ## How to check the build
 
 - `npm run build`, then `npx vite preview --port 5192 --strictPort` (stop it afterwards; check
@@ -191,5 +207,8 @@ white and ink from per-frame brightness data, with hysteresis, so they never fli
 - `window.__film.probe` holds the frame-accuracy probe (wanted vs drawn frame per tick, long tasks).
 
 ## Next
-- Second matrix run after the fixes; recording; push; temporary Vercel bypass for QA on the preview (revoke after);
-  screenshots and email to ROF; final report.
+- Wait for ROF's answers to the ten questions in the email (font, AI page, October video, degree wording, SRLK
+  wording, film feel, EirPost wording, closing, adding projects, photos incl. Cashew source and SRLK photos).
+- Nothing is merged or live. Going live means merging `site-v2` into `main` (Vercel production), only on ROF's word.
+- Possible follow-up: on slow connections, load a lighter frame size first across the film and upgrade near the
+  reader (the cold first scroll at 10-20 Mbit/s is bandwidth-bound at 125 KB per 1080p frame).
