@@ -22,6 +22,7 @@ import {
   projectsChapter,
 } from '../content/home'
 import { projects } from '../content/projects'
+import columns from '../content/columns.json'
 import { person } from '../content/site'
 import { Closing } from '../components/Closing'
 import { addToneRegion, scheduleTone } from '../lib/tone'
@@ -75,8 +76,7 @@ export default function Home() {
   const water = useRef<HTMLCanvasElement>(null)
   const ui = useRef<HTMLDivElement>(null)
   const player = useRef<FilmPlayer | null>(null)
-  const [artOn, setArtOn] = useState(false)
-  const artSeen = useRef(false)
+  const callouts = useRef<Callouts | null>(null)
   const tones = useRef<Record<ToneKey, Tone>>({
     navL: 'light',
     navR: 'light',
@@ -278,11 +278,8 @@ export default function Home() {
         root.dataset.toneR = tn.readR
       }
     }
+    if (p) callouts.current?.(s, p)
     scheduleTone()
-    if (t >= 700 && !artSeen.current) {
-      artSeen.current = true
-      setArtOn(true)
-    }
   }, [])
 
   useEffect(() => {
@@ -580,7 +577,7 @@ export default function Home() {
               </div>
             </div>
 
-            <ProjectsChapter artOn={artOn || still} />
+            <ProjectsChapter bind={callouts} />
 
             <Readouts onJump={jump} />
           </div>
@@ -593,77 +590,207 @@ export default function Home() {
   )
 }
 
-function ProjectsChapter({ artOn }: { artOn: boolean }) {
-  const [hover, setHover] = useState<string | null>(null)
-  const [leader, setLeader] = useState<string>('')
-  const sheet = useRef<HTMLDivElement>(null)
-  const figure = useRef<HTMLDivElement>(null)
+type Callouts = (s: FrameState, p: FilmPlayer) => void
 
-  const show = (slug: string, row: HTMLElement) => {
-    setHover(slug)
-    const box = sheet.current?.parentElement?.getBoundingClientRect()
-    const fig = figure.current?.getBoundingClientRect()
-    const r = row.getBoundingClientRect()
-    if (!box || !fig) return
-    const x0 = r.right - box.left + 12
-    const y0 = r.top + r.height / 2 - box.top
-    const x1 = fig.left - box.left - 1
-    const y1 = fig.top + fig.height / 2 - box.top
-    const mid = x0 + Math.max(16, (x1 - x0) * 0.4)
-    setLeader(
-      `M${x0.toFixed(1)} ${y0.toFixed(1)} H${mid.toFixed(1)} L${(mid + Math.abs(y1 - y0) * 0.35).toFixed(1)} ${y1.toFixed(1)} H${x1.toFixed(1)}`
-    )
-  }
+/** The projects as the drawing's parts list: each row's balloon has a leader to the top of one of the seven printed
+ *  columns, tracked through the shot (content/columns.json). Hover a row or a column and the pair lights up. */
+function ProjectsChapter({
+  bind,
+}: {
+  bind: React.MutableRefObject<Callouts | null>
+}) {
+  const [hot, setHot] = useState<number | null>(null)
+  const root = useRef<HTMLDivElement>(null)
+  const svg = useRef<SVGSVGElement>(null)
+  const list = useRef<HTMLOListElement>(null)
+  const hits = useRef<(HTMLAnchorElement | null)[]>([])
+  const tags = useRef<(HTMLSpanElement | null)[]>([])
+  const starts = useRef<{ x: number; y: number }[]>([])
+  const shown = useRef(false)
+
+  // Where each row's balloon ends, in the drawing's coordinates.
+  const measure = useCallback(() => {
+    const box = svg.current?.getBoundingClientRect()
+    const balloons =
+      list.current?.querySelectorAll<HTMLElement>('.parts__balloon')
+    if (!box || !balloons) return
+    starts.current = [...balloons].map(el => {
+      const r = el.getBoundingClientRect()
+      return { x: r.right - box.left, y: r.top + r.height / 2 - box.top }
+    })
+  }, [])
+
+  useEffect(() => {
+    measure()
+    document.fonts?.ready.then(measure).catch(() => undefined)
+    window.addEventListener('resize', measure)
+    return () => window.removeEventListener('resize', measure)
+  }, [measure])
+
+  useEffect(() => {
+    const [a, b] = projectsChapter.callouts.in
+    const [c, d] = projectsChapter.callouts.out
+    bind.current = (s, p) => {
+      const el = root.current
+      const drawing = svg.current
+      if (!el || !drawing) return
+      const f = s.drawn >= 0 ? s.drawn : s.index
+      const draw = Math.min(clamp((f - a) / (b - a)), clamp((d - f) / (d - c)))
+      if (draw <= 0) {
+        if (shown.current) {
+          shown.current = false
+          el.dataset.callouts = 'off'
+          drawing.style.setProperty('--draw', '0')
+        }
+        return
+      }
+      if (!shown.current) {
+        shown.current = true
+        measure()
+      }
+      el.dataset.callouts = draw >= 1 ? 'full' : 'drawing'
+      drawing.style.setProperty('--draw', draw.toFixed(3))
+      const at = Math.max(columns.from, Math.min(columns.to, f)) - columns.from
+      const tops = columns.tops[at]
+      const points = projects.map((_, k) =>
+        p.toScreen(tops[2 * k], tops[2 * k + 1], f)
+      )
+      // Every leader turns at the same x, just short of the farthest column, and runs level into its column's
+      // top: the rows and the tops are in the same order, so no two leaders can cross.
+      const turn = Math.min(...points.map(t => t.x)) - 18
+      const groups = drawing.querySelectorAll<SVGGElement>('.callout')
+      groups.forEach((g, k) => {
+        const start = starts.current[k]
+        const top = points[k]
+        const x = top.x.toFixed(1)
+        const y = top.y.toFixed(1)
+        const [leader, dot, ring] = g.children as unknown as [
+          SVGPathElement,
+          SVGCircleElement,
+          SVGCircleElement,
+        ]
+        if (start) {
+          const x0 = start.x + 6
+          const xt = Math.max(x0 + 26, turn)
+          leader.setAttribute(
+            'd',
+            `M${x0.toFixed(1)} ${start.y.toFixed(1)} h10 L${xt.toFixed(1)} ${y} H${x}`
+          )
+        }
+        dot.setAttribute('cx', x)
+        dot.setAttribute('cy', y)
+        ring.setAttribute('cx', x)
+        ring.setAttribute('cy', y)
+        const tag = tags.current[k]
+        if (tag)
+          tag.style.transform = `translate(${(top.x + 14).toFixed(1)}px, ${(top.y - 14).toFixed(1)}px) translateY(-100%)`
+        // The column's own link: as big as the gap to its neighbours allows.
+        const hit = hits.current[k]
+        if (hit) {
+          let gap = 44
+          points.forEach((o, j) => {
+            if (j !== k) gap = Math.min(gap, Math.hypot(o.x - top.x, o.y - top.y))
+          })
+          const r = Math.max(8, Math.min(22, gap / 2))
+          hit.style.width = hit.style.height = `${(r * 2).toFixed(1)}px`
+          hit.style.transform = `translate(${(top.x - r).toFixed(1)}px, ${(top.y - r).toFixed(1)}px)`
+        }
+      })
+    }
+    return () => {
+      bind.current = null
+    }
+  }, [bind, measure])
 
   return (
     <div
+      ref={root}
       className="chapter projects-ch"
       data-on-key="projects"
       data-at={projectsChapter.on[0] + 50}
       data-still="K7"
+      data-callouts="off"
+      data-hot={hot === null ? undefined : ''}
     >
-      <div className="wrap chapter__wrap">
-        <div
-          ref={sheet}
-          className="sheet sheet--index"
-          onMouseLeave={() => setHover(null)}
+      <svg
+        ref={svg}
+        className="callouts"
+        aria-hidden="true"
+        focusable="false"
+      >
+        {projects.map((p, i) => (
+          <g
+            key={p.slug}
+            className="callout"
+            data-hot={hot === i ? '' : undefined}
+          >
+            <path className="callout__leader" pathLength={1} />
+            <circle className="callout__dot" r="3" />
+            <circle className="callout__ring" r="10" />
+          </g>
+        ))}
+      </svg>
+      {projects.map((p, i) => (
+        <span
+          key={p.slug}
+          ref={el => {
+            tags.current[i] = el
+          }}
+          className="callout__tag"
+          data-hot={hot === i ? '' : undefined}
+          aria-hidden="true"
         >
-          <h2 className="sheet__title t-h2">{projectsChapter.title}</h2>
-          <ul className="index">
+          {p.title}
+        </span>
+      ))}
+      {projects.map((p, i) => (
+        <Link
+          key={p.slug}
+          ref={el => {
+            hits.current[i] = el
+          }}
+          to={`/projects/${p.slug}`}
+          viewTransition
+          className="callout__hit"
+          tabIndex={-1}
+          aria-hidden="true"
+          onMouseEnter={() => setHot(i)}
+          onMouseLeave={() => setHot(null)}
+        />
+      ))}
+      <div className="wrap chapter__wrap">
+        <div className="parts">
+          <h2 className="parts__title t-h2">{projectsChapter.title}</h2>
+          <ol ref={list} className="parts__list">
             {projects.map((p, i) => (
               <li
                 key={p.slug}
-                className="index__item"
+                className="parts__item"
                 style={{ '--i': i } as CSSProperties}
+                data-hot={hot === i ? '' : undefined}
               >
                 <Link
                   to={`/projects/${p.slug}`}
                   viewTransition
-                  className="index__row"
-                  onMouseEnter={e => show(p.slug, e.currentTarget)}
-                  onFocus={e => show(p.slug, e.currentTarget)}
-                  onBlur={() => setHover(null)}
+                  className="parts__row"
+                  onMouseEnter={() => setHot(i)}
+                  onMouseLeave={() => setHot(null)}
+                  onFocus={() => setHot(i)}
+                  onBlur={() => setHot(null)}
                 >
-                  <span className="index__title">{p.title}</span>
-                  <span className="index__kind">{p.kind}</span>
-                  <svg
-                    className="arrow index__arrow"
-                    width="14"
-                    height="14"
-                    viewBox="0 0 16 16"
-                    aria-hidden="true"
-                    focusable="false"
-                  >
-                    <path d="M2 8 H13 M9 4 L13 8 L9 12" />
-                  </svg>
+                  <span className="parts__name">{p.title}</span>
+                  <span className="parts__kind">{p.kind}</span>
+                  <span className="parts__balloon tnum" aria-hidden="true">
+                    {i + 1}
+                  </span>
                 </Link>
               </li>
             ))}
-          </ul>
+          </ol>
           <Link
             to={projectsChapter.more.to}
             viewTransition
-            className="sheet__more t-ui"
+            className="parts__more t-ui"
           >
             {projectsChapter.more.label}
             <svg
@@ -678,35 +805,6 @@ function ProjectsChapter({ artOn }: { artOn: boolean }) {
             </svg>
           </Link>
         </div>
-        <div
-          ref={figure}
-          className="preview"
-          data-on={hover ? 'true' : 'false'}
-          aria-hidden="true"
-        >
-          {artOn &&
-            projects.map(p => (
-              <img
-                key={p.slug}
-                className="preview__img"
-                data-on={hover === p.slug ? 'true' : 'false'}
-                src={p.art.src.replace(/\.webp$/, '-w640.webp')}
-                alt=""
-                width={640}
-                height={427}
-                loading="lazy"
-                decoding="async"
-              />
-            ))}
-        </div>
-        <svg
-          className="leader"
-          aria-hidden="true"
-          focusable="false"
-          data-on={hover ? 'true' : 'false'}
-        >
-          {leader && <path key={leader} d={leader} pathLength={1} />}
-        </svg>
       </div>
     </div>
   )

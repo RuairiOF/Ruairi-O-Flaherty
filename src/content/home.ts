@@ -67,7 +67,10 @@ export const printing = {
 export const projectsChapter = {
   title: 'Projects',
   more: { label: 'All projects', to: '/projects' },
-  on: [746, 836] as const,
+  /** On screen once the row of columns has moved clear of the list, until the camera tilts up. */
+  on: [758, 836] as const,
+  /** The leaders draw out to the seven columns as the shot settles, and retract before it moves on (48 fps). */
+  callouts: { in: [1568, 1592], out: [1644, 1660] } as const,
 }
 
 /** Ticks on the progress scale, in the order the film reaches them. `at` is a master frame. */

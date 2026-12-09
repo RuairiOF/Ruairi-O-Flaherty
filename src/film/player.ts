@@ -233,6 +233,15 @@ export class FilmPlayer {
     return n ? 0.6 * max + 0.4 * (sum / n) : NaN
   }
 
+  /** Where a point of the 1920 x 1080 picture of frame `index` is on screen, in CSS px (crop and scale included). */
+  toScreen(x: number, y: number, index: number): { x: number; y: number } {
+    const map = this.frameMap(index)
+    return {
+      x: ((x - map.off) / map.k - map.sx) * map.scale,
+      y: (y / map.k - map.sy) * map.scale,
+    }
+  }
+
   /** Where the screen sits on the source frame: source rect origin and CSS px per source px. */
   private frameMap(index: number): {
     sx: number

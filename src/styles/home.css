@@ -485,150 +485,285 @@
   color: var(--cobalt);
 }
 
-/* The projects index sheet */
-.index__item {
-  border-bottom: 1px solid var(--rule);
+/* The list sits high, over open water: the sand starts about two thirds of the way down the shot. */
+@media (min-width: 901px) and (min-aspect-ratio: 5/4) {
+  .projects-ch .chapter__wrap {
+    align-items: flex-start;
+    padding-top: calc(var(--nav-h) + clamp(28px, 8vh, 96px));
+  }
 }
 
-.index__row {
+/* Projects: the drawing's parts list over the open water. Each row's balloon has a leader to the top of one of the
+   seven printed columns, tracked through the shot (Home.tsx, ProjectsChapter). */
+.parts {
+  width: clamp(300px, 31vw, 440px);
+  color: #fff;
+}
+
+.parts__title {
+  padding-bottom: 16px;
+  border-bottom: 1px solid rgb(255 255 255 / 0.6);
+}
+
+.parts__item {
+  border-bottom: 1px solid rgb(255 255 255 / 0.22);
+  opacity: 0;
+  transition: opacity 240ms var(--ease);
+}
+
+.chapter.is-on .parts__item {
+  opacity: 1;
+  transition: opacity var(--t-slow) var(--ease) calc(200ms + var(--i) * 55ms);
+}
+
+.parts__row {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-columns: minmax(0, 1fr) auto 24px;
   align-items: center;
-  column-gap: 16px;
-  padding: 11px 0 12px;
+  column-gap: 14px;
+  padding: 10px 0 11px;
 }
 
-.index__title {
+.parts__name {
   font-size: 1.0625rem;
   font-weight: 600;
   letter-spacing: -0.01em;
   line-height: 1.3;
-  transition: color var(--t-fast) linear;
+  text-decoration: underline;
+  text-decoration-color: transparent;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 5px;
+  transition: text-decoration-color var(--t-fast) linear;
 }
 
-.index__kind {
-  grid-column: 1;
+.parts__kind {
   font-size: var(--fs-small);
   font-weight: 500;
-  color: var(--ink-3);
   line-height: 1.35;
+  color: rgb(255 255 255 / 0.74);
+  text-align: right;
 }
 
-.index__arrow {
-  grid-column: 2;
-  grid-row: 1 / span 2;
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 1.5;
-}
-
-.index__row:hover .index__title,
-.index__row:focus-visible .index__title {
-  color: var(--cobalt);
-}
-
-.index__item {
-  opacity: 0;
-  transform: translateY(8px);
+.parts__balloon {
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border: 1px solid rgb(255 255 255 / 0.85);
+  border-radius: 50%;
+  font-size: 0.75rem;
+  font-weight: 600;
+  line-height: 1;
   transition:
-    opacity 240ms var(--ease),
-    transform 240ms var(--ease);
+    background-color var(--t-fast) linear,
+    color var(--t-fast) linear;
 }
 
-.chapter.is-on .index__item {
-  opacity: 1;
-  transform: none;
-  transition:
-    opacity var(--t-slow) var(--ease) calc(260ms + var(--i) * 55ms),
-    transform var(--t-slow) var(--ease) calc(260ms + var(--i) * 55ms);
+.parts__item[data-hot] .parts__name {
+  text-decoration-color: currentColor;
 }
 
-.sheet__more {
+.parts__item[data-hot] .parts__balloon {
+  background: #fff;
+  color: var(--ink);
+}
+
+.parts__more {
   display: inline-flex;
   align-items: center;
   gap: 10px;
   margin-top: 16px;
   padding: 8px 0;
   font-weight: 600;
+  color: #fff;
 }
 
-.sheet__more svg {
+.parts__more svg {
   fill: none;
   stroke: currentColor;
   stroke-width: 1.5;
+  transition: transform var(--t-fast) var(--ease);
 }
 
-.sheet__more:hover {
-  color: var(--cobalt);
+.parts__more:hover svg {
+  transform: translateX(4px);
 }
 
-/* Art preview beside the index, joined to the hovered row by a leader line. */
-.preview {
-  position: absolute;
-  top: 50%;
-  left: calc(var(--g) + min(500px, 38vw) + clamp(64px, 7vw, 120px));
-  width: clamp(280px, 26vw, 440px);
-  aspect-ratio: 3 / 2;
-  transform: translateY(-50%);
-  pointer-events: none;
-  background: var(--cy-ground);
-  clip-path: inset(0 100% 0 0);
-  transition: clip-path 300ms var(--ease-io);
-}
-
-.preview[data-on='true'] {
-  clip-path: inset(0);
-  transition: clip-path 520ms var(--ease-io);
-}
-
-.preview__img {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  clip-path: inset(0 100% 0 0);
-  transition: clip-path 420ms var(--ease-io);
-}
-
-.preview__img[data-on='true'] {
-  clip-path: inset(0);
-}
-
-.leader {
+/* The leaders: drawn out from the balloons as the shot settles (--draw, 0 to 1), locked to the columns. */
+.callouts {
   position: absolute;
   inset: 0;
   width: 100%;
   height: 100%;
   overflow: visible;
   pointer-events: none;
+  --draw: 0;
+}
+
+.callout__leader {
   fill: none;
   stroke: #fff;
   stroke-width: 1;
+  stroke-opacity: 0.62;
+  stroke-dasharray: 1 1;
+  stroke-dashoffset: calc(1 - var(--draw));
+  transition:
+    stroke-opacity var(--t-fast) linear,
+    stroke-width var(--t-fast) linear;
+}
+
+.callout__dot {
+  fill: #fff;
   opacity: 0;
   transition: opacity 200ms linear;
 }
 
-.leader[data-on='true'] {
+.projects-ch[data-callouts='full'] .callout__dot {
   opacity: 1;
 }
 
-.leader path {
-  stroke-dasharray: 1;
-  stroke-dashoffset: 1;
-  animation: leader-draw 520ms var(--ease-io) forwards;
-  vector-effect: non-scaling-stroke;
+.callout__ring {
+  fill: none;
+  stroke: #fff;
+  stroke-width: 1;
+  opacity: 0;
+  transform: scale(0.4);
+  transform-box: fill-box;
+  transform-origin: center;
+  transition:
+    opacity 180ms linear,
+    transform 280ms var(--ease);
 }
 
-@keyframes leader-draw {
-  to {
-    stroke-dashoffset: 0;
-  }
+/* A flag note beside the lit column: the project's name on a solid ground, readable over anything. */
+.callout__tag {
+  position: absolute;
+  left: 0;
+  top: 0;
+  padding: 5px 9px 6px;
+  background: var(--ink);
+  color: #fff;
+  font-size: var(--fs-small);
+  font-weight: 600;
+  line-height: 1.2;
+  white-space: nowrap;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 160ms linear;
+}
+
+.projects-ch[data-callouts='full'] .callout__tag[data-hot] {
+  opacity: 1;
+}
+
+.projects-ch[data-hot] .callout:not([data-hot]) .callout__leader {
+  stroke-opacity: 0.2;
+}
+
+.projects-ch[data-callouts='full'] .callout[data-hot] .callout__ring {
+  opacity: 1;
+  transform: none;
+}
+
+.callout[data-hot] .callout__leader {
+  stroke-opacity: 1;
+  stroke-width: 1.5;
+}
+
+/* Each column top is a link too, once its leader has reached it (mouse only; the rows are the real links). */
+.callout__hit {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 44px;
+  height: 44px;
+}
+
+.chapter.is-on .callout__hit {
+  pointer-events: none;
+}
+
+.chapter.is-on[data-callouts='full'] .callout__hit {
+  pointer-events: auto;
 }
 
 @media (max-width: 1100px), (hover: none) {
-  .preview,
-  .leader {
+  .callout__hit {
+    display: none;
+  }
+}
+
+/* Narrower screens crop the shot closer to the columns: the list keeps to the names. */
+@media (max-width: 1360px) {
+  .parts {
+    width: auto;
+    min-width: 250px;
+  }
+
+  .parts__row {
+    grid-template-columns: minmax(0, 1fr) 24px;
+  }
+
+  .parts__kind {
+    display: none;
+  }
+}
+
+/* Upright screens follow the robot, so the columns are out of frame: the list is on paper like the other sheets,
+   with no leaders. */
+@media (max-width: 900px), (max-aspect-ratio: 5/4) {
+  .parts {
+    width: min(520px, 100%);
+    padding: 24px 22px 12px;
+    background: var(--paper);
+    color: var(--ink);
+    clip-path: inset(0 0 100% 0);
+    transition: clip-path 380ms var(--ease-io);
+  }
+
+  .chapter.is-on .parts {
+    clip-path: inset(0);
+    transition: clip-path 700ms var(--ease-io);
+  }
+
+  .parts__title {
+    border-bottom-color: var(--ink);
+  }
+
+  .parts__item {
+    border-bottom-color: var(--rule);
+  }
+
+  .parts__row {
+    grid-template-columns: minmax(0, 1fr) 24px;
+    row-gap: 1px;
+  }
+
+  .parts__kind {
+    display: block;
+    grid-column: 1;
+    text-align: left;
+    color: var(--ink-3);
+  }
+
+  .parts__balloon {
+    grid-column: 2;
+    grid-row: 1 / span 2;
+    border-color: var(--ink-3);
+  }
+
+  .parts__item[data-hot] .parts__balloon {
+    background: var(--ink);
+    color: #fff;
+  }
+
+  .parts__more {
+    color: var(--ink);
+  }
+
+  .callouts,
+  .callout__tag,
+  .callout__hit {
     display: none;
   }
 }
@@ -940,19 +1075,19 @@
     display: none;
   }
 
-  .index__row {
+  .parts__row {
     padding: 8px 0 9px;
   }
 
-  .index__title {
+  .parts__name {
     font-size: var(--fs-ui);
   }
 
-  .index__kind {
+  .parts__kind {
     font-size: var(--fs-micro);
   }
 
-  .sheet__more {
+  .parts__more {
     margin-top: 8px;
   }
 
@@ -984,11 +1119,11 @@
     display: none;
   }
 
-  .index__row {
+  .parts__row {
     padding: 6px 0 7px;
   }
 
-  .index__kind {
+  .parts__kind {
     display: none;
   }
 
@@ -1034,21 +1169,21 @@
     font-size: var(--fs-small);
   }
 
-  .index {
+  .parts__list {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
     column-gap: 28px;
   }
 
-  .index__row {
+  .parts__row {
     padding: 5px 0 6px;
   }
 
-  .index__title {
+  .parts__name {
     font-size: var(--fs-ui);
   }
 
-  .sheet__more {
+  .parts__more {
     margin-top: 2px;
     padding: 6px 0;
   }
@@ -1082,8 +1217,9 @@
 .still-film .film__loop,
 .still-film .film__track,
 .still-film .readouts,
-.still-film .preview,
-.still-film .leader {
+.still-film .callouts,
+.still-film .callout__tag,
+.still-film .callout__hit {
   display: none;
 }
 
@@ -1125,7 +1261,7 @@
 
 .still-film .rise,
 .still-film .entry,
-.still-film .index__item {
+.still-film .parts__item {
   opacity: 1;
   transform: none;
 }
