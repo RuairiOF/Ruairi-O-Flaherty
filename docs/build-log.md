@@ -264,8 +264,7 @@ white and ink from per-frame brightness data, with hysteresis, so they never fli
   between them; the height dimension keeps its room on the right; the bed fade stays inside the canvas; phones get
   a 5:4 sheet (99a9dc35). The photo flight cleans up on a skipped or timed-out transition too.
 - 03:05 Final QA. Interaction checks 17 of 17 with a clean console (twice). One earlier run logged a route
-  transition timing out in its DOM update, once (cause not found); it did not come back in two more
-  full runs or five rounds of the same navigations, and every check passed in that run.
+  transition timing out in its DOM update; see 03:40 for what it is.
   Chrome also warns that the font preload went unused when a second full page load in the same tab gets the font
   from its memory cache; first loads are clean and visitors move between pages client-side, so the preload stays.
   Final matrix on this build: 135 loads, max CLS 0.0003, median LCP 20 ms, max LCP 900 ms, no problems.
@@ -274,6 +273,18 @@ white and ink from per-frame brightness data, with hysteresis, so they never fli
   asked for a texture taller than the GPU allows. Both grids are now bounded (prints at most 320 cells along the
   long side, the closing water at most four times as tall as wide); squeezing either box to 1-2 px wide now logs
   nothing, and normal boxes get exactly the grid they had.
+- 03:30 Shipped. `site-v2` pushed; Vercel built the same bundles as the local build that was checked
+  (index-d12f71bc, style-36ebc2ea, vendor-7d19331b). `main` fast-forwarded a3842549..363c170b; production READY.
+  On www: all 14 routes 200, /nope 404, /study, /study/ and /study.html 200 and untouched, /about,
+  /projects/sleeptracket100 and /projects/laserlane 301, the bare domain 308 to www, assets immutable, film frames
+  served. Full-page shots at 1440x900@2, 1745x859@1.1 and 393x793@3 with no console output; film probe 99-100% exact
+  on a steady wheel at 1440 and 1920 (92-99.5% at 1745x859, always within two frames), 84-98% on a fast spin (96-100%
+  within one frame), phone flicks 95% (98% within one frame), exact at rest, no long tasks.
+- 03:40 The rare "Transition was aborted because of timeout in DOM update": seen in 3 of 13 interaction runs, always
+  in the step that takes screenshots while a page transition runs (`interact.mjs` now labels each message with its
+  step). Six instrumented runs of the same steps logged every transition: DOM update 35-141 ms, finished in 0.7-0.8 s,
+  and the same step alone, with or without screenshots, never showed it. It comes from capturing frames during the
+  transition, not from the site.
 
 ## How to check the build
 

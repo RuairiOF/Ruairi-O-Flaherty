@@ -23,12 +23,19 @@ const results = []
 const ok = (name, pass, detail = '') =>
   results.push({ check: name, result: pass ? 'pass' : 'FAIL', detail })
 const errors = []
+// The step running when a message arrives, so a stray error can be traced to what caused it.
+let step = 'start'
+const at = name => {
+  step = name
+}
 function watch(page, label) {
   page.on('console', m => {
     if (m.type() === 'error' || m.type() === 'warning')
-      errors.push(`${label} console.${m.type()}: ${m.text()}`)
+      errors.push(`${label} [${step}] console.${m.type()}: ${m.text()}`)
   })
-  page.on('pageerror', e => errors.push(`${label} pageerror: ${e.message}`))
+  page.on('pageerror', e =>
+    errors.push(`${label} [${step}] pageerror: ${e.message}`)
+  )
 }
 
 // Desktop
@@ -43,6 +50,7 @@ function watch(page, label) {
   watch(page, 'desktop')
 
   // Keyboard: skip link first, then every stop shows a focus ring.
+  at('keyboard')
   await page.goto(base + '/projects', { waitUntil: 'load' })
   await page.waitForTimeout(600)
   const stops = []
@@ -87,8 +95,10 @@ function watch(page, label) {
   )
 
   // Back and forward through client-side navigation, with titles and scroll.
+  at('back and forward')
   await page.goto(base + '/', { waitUntil: 'load' })
   await page.waitForTimeout(1000)
+  at('click /projects')
   await page.click('.nav__links a[href="/projects"]')
   await page.waitForURL('**/projects')
   await page.waitForTimeout(900)
@@ -99,6 +109,7 @@ function watch(page, label) {
   await link.scrollIntoViewIfNeeded()
   await page.waitForTimeout(200)
   const leftAt = await page.evaluate(() => window.scrollY)
+  at('click printbot')
   await link.click()
   await page.waitForURL('**/projects/printbot')
   await page.waitForTimeout(900)
@@ -112,6 +123,7 @@ function watch(page, label) {
     'navigation: new page starts at the top',
     (await page.evaluate(() => window.scrollY)) === 0
   )
+  at('back to /projects')
   await page.goBack()
   await page.waitForURL('**/projects')
   await page.waitForTimeout(900)
@@ -121,6 +133,7 @@ function watch(page, label) {
     Math.abs(backY - leftAt) < 4,
     `left at ${leftAt}, back at ${backY}`
   )
+  at('back to /')
   await page.goBack()
   await page.waitForURL(u => new URL(u).pathname === '/')
   await page.waitForTimeout(1200)
@@ -128,11 +141,13 @@ function watch(page, label) {
     'back: homepage film draws again',
     await page.evaluate(() => (window.__film?.drawnIndex ?? -1) >= 0)
   )
+  at('forward to /projects')
   await page.goForward()
   await page.waitForURL('**/projects')
   ok('forward: /projects again', true)
 
   // Hash link straight to SRLK.
+  at('hash link')
   await page.goto(base + '/experience#srlk', { waitUntil: 'load' })
   await page.waitForTimeout(900)
   const top = await page.evaluate(
@@ -145,6 +160,7 @@ function watch(page, label) {
   )
 
   // Copy email.
+  at('copy email')
   await page.goto(base + '/contact', { waitUntil: 'load' })
   await page.waitForTimeout(700)
   await page.click('.closing__copy')
@@ -158,6 +174,7 @@ function watch(page, label) {
   )
 
   // Redirects in the router (the server sends 301s on Vercel).
+  at('redirects')
   for (const [from, to] of [
     ['/about', '/experience'],
     ['/projects/sleeptracket100', '/projects/sleeptracker100'],
@@ -173,6 +190,7 @@ function watch(page, label) {
   }
 
   // Page transition frames, for review.
+  at('transition frames')
   await page.goto(base + '/projects', { waitUntil: 'load' })
   await page.waitForTimeout(1200)
   const clicking = page.click('.nav__links a[href="/experience"]')
@@ -198,6 +216,7 @@ function watch(page, label) {
   })
   const page = await ctx.newPage()
   watch(page, 'phone')
+  at('phone menu')
   await page.goto(base + '/projects', { waitUntil: 'load' })
   await page.waitForTimeout(600)
   await page.click('.nav__menu')
@@ -222,6 +241,7 @@ function watch(page, label) {
   )
 
   // Rotate mid-film and back.
+  at('rotation')
   await page.goto(base + '/', { waitUntil: 'load' })
   await page.waitForFunction(() => (window.__film?.drawnIndex ?? -1) >= 0)
   await page.evaluate(() => window.scrollTo(0, window.__film.scrollYFor(6)))
