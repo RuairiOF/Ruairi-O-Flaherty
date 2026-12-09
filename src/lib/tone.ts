@@ -9,7 +9,7 @@ export interface NavState {
   right: Tone
   /** Over the film each link can take its own colour, from the picture under that word. */
   links: Tone[] | null
-  /** Solid paper backing (ordinary pages once scrolled), or clear over imagery. */
+  /** A backing: paper on ordinary pages once scrolled, deep water where the closing passes under the navbar. */
   solid: boolean
 }
 
@@ -54,7 +54,7 @@ export function useNavState(): NavState {
   )
 }
 
-type Tones = { left: Tone; right: Tone; links?: Tone[] }
+type Tones = { left: Tone; right: Tone; links?: Tone[]; solid?: boolean }
 type RegionTone = Tone | Tones | (() => Tones | null)
 type Region = { el: Element; tone: RegionTone; priority: number }
 const regions = new Set<Region>()
@@ -101,7 +101,7 @@ function update() {
       left: found.left,
       right: found.right,
       links: found.links ?? null,
-      solid: false,
+      solid: found.solid ?? false,
     })
   else
     publish({

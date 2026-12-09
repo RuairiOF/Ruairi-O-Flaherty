@@ -817,21 +817,11 @@
 
 /* Phones and portrait tablets */
 @media (max-width: 900px), (max-aspect-ratio: 5/4) {
-  .about__block {
-    width: min(520px, 100%);
-  }
-
-  .sheet {
-    width: min(520px, 100%);
-  }
-}
-
-@media (max-width: 640px), (max-aspect-ratio: 31/50) {
   .hero__wrap {
     padding-top: calc(var(--nav-h) + 4vh);
   }
 
-  /* The phone crop puts a white column behind the name, so the sky is deepened behind it. */
+  /* The upright crop puts a white column behind the name, so the sky is deepened behind it. */
   .film__shade {
     background: linear-gradient(
       180deg,
@@ -841,17 +831,15 @@
     );
   }
 
-  .about__facts {
-    display: none;
+  .about__block {
+    width: min(520px, 100%);
   }
 
-  .chapter__wrap,
-  .about__wrap {
-    align-items: flex-end;
-    padding-bottom: calc(max(22px, env(safe-area-inset-bottom)) + 64px);
+  .sheet {
+    width: min(520px, 100%);
   }
 
-  /* On a phone the plan is too busy behind white words, so Who I am is on paper too. */
+  /* Upright, the plan is too busy behind white words, so Who I am is on paper like the other sheets. */
   .about__block {
     background: var(--paper);
     color: var(--ink);
@@ -889,6 +877,38 @@
 
   .about__facts dt {
     color: var(--ink-3);
+  }
+}
+
+/* Only the current chapter is named under the scale where there is no room for all four. */
+@media (max-width: 1100px), (max-aspect-ratio: 5/4) {
+  .scale__label {
+    display: none;
+  }
+
+  .scale__tick[data-current] .scale__label {
+    display: block;
+    position: absolute;
+    right: 0;
+    bottom: 22px;
+  }
+
+  .scale__tick:not(:last-child)[data-current] .scale__label {
+    right: auto;
+    left: 50%;
+    transform: translateX(-50%);
+  }
+}
+
+@media (max-width: 640px), (max-aspect-ratio: 31/50) {
+  .about__facts {
+    display: none;
+  }
+
+  .chapter__wrap,
+  .about__wrap {
+    align-items: flex-end;
+    padding-bottom: calc(max(22px, env(safe-area-inset-bottom)) + 64px);
   }
 
   .sheet {
@@ -935,28 +955,16 @@
   .readout--scale {
     width: 38vw;
   }
-
-  .scale__label {
-    display: none;
-  }
-
-  .scale__tick[data-current] .scale__label {
-    display: block;
-    position: absolute;
-    right: 0;
-    bottom: 22px;
-  }
-
-  .scale__tick:not(:last-child)[data-current] .scale__label {
-    right: auto;
-    left: 50%;
-    transform: translateX(-50%);
-  }
 }
 
 @media (max-height: 640px) and (min-aspect-ratio: 5/4) {
   .hero__wrap {
     padding-top: calc(var(--nav-h) + 6vh);
+  }
+
+  /* A phone on its side: the first column stands close, so the lines stay in the sky to its left. */
+  .hero__lines {
+    max-width: min(24em, 38vw);
   }
 
   .entry__text {
@@ -977,6 +985,74 @@
 
   .gauge {
     height: 64px;
+  }
+}
+
+/* A phone on its side: the sheets go wide and short so they sit between the navbar and the readouts. */
+@media (max-height: 500px) and (min-aspect-ratio: 5/4) {
+  .chapter__wrap,
+  .about__wrap {
+    padding-top: calc(var(--nav-h) + 4px);
+    padding-bottom: 48px;
+  }
+
+  .sheet {
+    width: min(660px, 78vw);
+    padding: 12px 20px 6px;
+  }
+
+  .sheet__title {
+    font-size: var(--fs-h3);
+    padding-bottom: 8px;
+  }
+
+  .sheet__entries {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    column-gap: 22px;
+  }
+
+  .entry__link {
+    padding: 10px 0 12px;
+    column-gap: 8px;
+  }
+
+  .entry__meta {
+    font-size: var(--fs-small);
+  }
+
+  .index {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: 28px;
+  }
+
+  .index__row {
+    padding: 5px 0 6px;
+  }
+
+  .index__title {
+    font-size: var(--fs-ui);
+  }
+
+  .sheet__more {
+    margin-top: 2px;
+    padding: 6px 0;
+  }
+
+  .about__block {
+    width: min(620px, 74vw);
+    padding: 16px 22px;
+  }
+
+  .about__text {
+    margin-top: 10px;
+    font-size: var(--fs-body);
+  }
+
+  .readout__sub,
+  .gauge {
+    display: none;
   }
 }
 

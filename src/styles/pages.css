@@ -197,7 +197,7 @@
   animation-delay: 140ms;
 }
 
-@media (max-width: 900px) {
+@media (max-width: 900px) and (max-aspect-ratio: 5/4) {
   .band {
     --art-h: auto;
     min-height: 0;
@@ -1342,12 +1342,18 @@ html.lightbox-open {
     row-gap: 32px;
   }
 
-  .ai-parts__art,
   .ai-parts__list,
   .harness__text,
   .stack {
     grid-column: 1;
     position: static;
+  }
+
+  /* Not static: the art's develop line is positioned inside it. */
+  .ai-parts__art {
+    grid-column: 1;
+    position: relative;
+    top: auto;
   }
 
   .stack__row {

@@ -28,9 +28,10 @@ export function Closing({ variant, asPage = false }: ClosingProps) {
       el,
       () => {
         const r = top.getBoundingClientRect()
+        // Past the surface the contact block itself runs under the navbar (short screens), so it gets a backing.
         return r.bottom > 34
           ? { left: 'ink', right: 'ink' }
-          : { left: 'light', right: 'light' }
+          : { left: 'light', right: 'light', solid: true }
       },
       2
     )
