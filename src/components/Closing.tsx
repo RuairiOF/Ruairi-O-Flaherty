@@ -87,7 +87,7 @@ export function Closing({ variant, asPage = false }: ClosingProps) {
             <div className="closing__actions">
               <CopyEmail />
               <a className="btn btn--line" href={`mailto:${person.email}`}>
-                Open in your mail app
+                Open in mail app
               </a>
             </div>
           </div>

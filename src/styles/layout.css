@@ -294,24 +294,24 @@ html.menu-open {
   position: relative;
   display: flex;
   flex-direction: column;
-  justify-content: flex-end;
   min-height: inherit;
 }
 
+/* The bright surface: an empty stretch of water above the contact block, sized by what is left of the screen. */
 .closing__surface {
-  position: absolute;
-  left: 0;
-  right: 0;
-  top: 0;
-  height: 47%;
+  position: relative;
+  flex: 1 0 auto;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  min-height: clamp(180px, 30svh, 480px);
+  padding-top: calc(var(--nav-h) + 16px);
+  padding-bottom: clamp(20px, 7vh, 96px);
   pointer-events: none;
 }
 
 /* "Back to the surface": a hairline drawn up to the water, not a button shape. */
 .surface {
-  position: absolute;
-  left: 50%;
-  bottom: 0;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -319,7 +319,6 @@ html.menu-open {
   padding: 8px 16px;
   color: #fff;
   pointer-events: auto;
-  transform: translateX(-50%);
 }
 
 .surface__line {
@@ -385,7 +384,6 @@ html.menu-open {
   grid-template-columns: minmax(0, 1fr) minmax(300px, 460px);
   align-items: end;
   gap: 48px;
-  padding-top: calc(var(--nav-h) + 40vh);
   padding-bottom: clamp(40px, 7vh, 80px);
 }
 
@@ -546,7 +544,6 @@ html.menu-open {
   .closing__contact {
     grid-template-columns: minmax(0, 1fr);
     gap: 32px;
-    padding-top: calc(var(--nav-h) + 34vh);
   }
 
   .footer {
@@ -562,44 +559,76 @@ html.menu-open {
 }
 
 @media (max-width: 640px) {
+  /* On a phone the way back up sits high in the bright water, in ink like the navbar above it. */
   .closing__surface {
-    height: 41%;
+    align-items: flex-start;
+    min-height: 30svh;
+    padding-top: calc(var(--nav-h) + 20px);
+    padding-bottom: 24px;
+  }
+
+  .surface {
+    flex-direction: row;
+    gap: 10px;
+    color: var(--ink);
   }
 
   .surface__line {
-    height: clamp(72px, 14vh, 120px);
+    width: 14px;
+    height: 44px;
+  }
+
+  .surface__label {
+    text-shadow: none;
   }
 
   .closing__contact {
-    padding-top: calc(var(--nav-h) + 30vh);
-    padding-bottom: 28px;
-    gap: 26px;
+    padding-bottom: 24px;
+    gap: 24px;
   }
 
   .closing__label {
-    margin-bottom: 14px;
+    margin-bottom: 12px;
+  }
+
+  .closing__heading {
+    font-size: var(--fs-h2);
   }
 
   .closing__email {
-    margin-top: 18px;
+    margin-top: 14px;
     font-size: 1.375rem;
   }
 
   .closing__actions {
-    margin-top: 20px;
+    margin-top: 18px;
+    gap: 10px;
   }
 
   .closing__actions .btn {
-    padding: 0 16px;
+    padding: 0 14px;
   }
 
   .closing__facts > div {
-    grid-template-columns: 118px minmax(0, 1fr);
+    grid-template-columns: 112px minmax(0, 1fr);
     min-height: 46px;
+  }
+
+  .closing__facts > div:nth-child(3) {
+    display: none;
   }
 
   .footer {
     font-size: var(--fs-micro);
+    gap: 4px 16px;
+  }
+
+  .footer__links {
+    gap: 0 16px;
+  }
+
+  .footer__links a {
+    padding: 8px 0;
   }
 }
 

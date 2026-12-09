@@ -12,6 +12,14 @@ const router = createBrowserRouter(routes, { future: routerFuture })
 setInitialTone(window.location.pathname)
 
 const app = <RouterProvider router={router} future={{ v7_startTransition: true }} />
+// Hydrate the prerendered page when it is the page for this address (404.html serves any unknown one);
+// otherwise render from scratch.
 const root = document.getElementById('root')!
-if (root.firstElementChild) hydrateRoot(root, app)
-else createRoot(root).render(app)
+const trim = (p: string) => (p.length > 1 ? p.replace(/\/+$/, '') : p)
+const pre = root.dataset.path
+if (root.firstElementChild && (pre === '*' || (pre && trim(pre) === trim(window.location.pathname)))) {
+  hydrateRoot(root, app)
+} else {
+  root.textContent = ''
+  createRoot(root).render(app)
+}

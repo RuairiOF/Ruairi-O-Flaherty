@@ -30,8 +30,10 @@ const homePreload = [
   '<link rel="preload" as="image" type="image/avif" href="/film/v12/p544/0000.avif" media="(max-aspect-ratio: 31/50)" fetchpriority="high" />',
 ].join('\n    ')
 
-function page(head: string, html: string): string {
-  return template.replace('<!--app-head-->', head).replace('<!--app-html-->', html)
+function page(head: string, html: string, path: string): string {
+  return template
+    .replace('<!--app-head-->', head)
+    .replace('<div id="root"><!--app-html-->', `<div id="root" data-path="${path}">${html}`)
 }
 
 const written: string[] = []
@@ -40,13 +42,13 @@ for (const path of indexablePaths) {
   const extra = path === '/' ? `\n    ${homePreload}` : ''
   const file = path === '/' ? join(dist, 'index.html') : join(dist, path.slice(1), 'index.html')
   mkdirSync(dirname(file), { recursive: true })
-  writeFileSync(file, page(head + extra, html))
+  writeFileSync(file, page(head + extra, html, path))
   written.push(path)
 }
 
 {
   const { html, head } = await render('/404')
-  writeFileSync(join(dist, '404.html'), page(head, html))
+  writeFileSync(join(dist, '404.html'), page(head, html, '*'))
 }
 
 const today = new Date().toISOString().slice(0, 10)

@@ -1,6 +1,7 @@
 import { useEffect, useRef } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { projectBySlug, projects } from '../content/projects'
+import { artGround } from '../content/art'
 import { Img } from '../components/Img'
 import { Gallery } from '../components/Gallery'
 import { Diagram } from '../components/Diagram'
@@ -39,7 +40,7 @@ export default function ProjectPage() {
 
   return (
     <div ref={ref} className="page page--project" key={project.slug}>
-      <header ref={band} className="band">
+      <header ref={band} className="band" style={{ ['--ground' as string]: artGround[project.art.src] ?? '#0a2f70' }}>
         <div className="band__art" aria-hidden="true">
           <Img src={project.art.src} alt="" sizes="(min-width: 900px) 70vw, 100vw" eager className="band__img" />
         </div>

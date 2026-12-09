@@ -126,6 +126,7 @@
 
 .hero__lines span {
   display: block;
+  text-wrap: balance;
 }
 
 .js .hero__name span,
@@ -723,6 +724,10 @@
   background: currentColor;
 }
 
+.readout__text {
+  white-space: nowrap;
+}
+
 .readout__value {
   font-weight: 600;
   font-variant-numeric: tabular-nums;
@@ -820,6 +825,15 @@
     padding-top: calc(var(--nav-h) + 4vh);
   }
 
+  /* The phone crop puts a white column behind the name, so the sky is deepened behind it. */
+  .film__shade {
+    background: linear-gradient(180deg, rgb(4 22 66 / 0.62) 0%, rgb(4 22 66 / 0.42) 34%, rgb(4 22 66 / 0) 62%);
+  }
+
+  .about__facts {
+    display: none;
+  }
+
   .chapter__wrap,
   .about__wrap {
     align-items: flex-end;
@@ -908,7 +922,7 @@
   }
 
   .readout--scale {
-    width: 46vw;
+    width: 38vw;
   }
 
   .scale__label {

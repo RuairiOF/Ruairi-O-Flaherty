@@ -32,7 +32,11 @@ async function newPage(vp) {
     if (m.type() === 'error' || m.type() === 'warning') problems.push(`${vp.name} ${page.url()} console.${m.type()}: ${m.text()}`)
   })
   page.on('pageerror', e => problems.push(`${vp.name} ${page.url()} pageerror: ${e.message}`))
-  page.on('requestfailed', r => problems.push(`${vp.name} requestfailed ${r.url()} ${r.failure()?.errorText}`))
+  page.on('requestfailed', r => {
+    // Media requests the browser cancels itself (range switching, page closed by the script) are not faults.
+    if (r.failure()?.errorText === 'net::ERR_ABORTED' && /\.(mp4|webm)$/.test(r.url())) return
+    problems.push(`${vp.name} requestfailed ${r.url()} ${r.failure()?.errorText}`)
+  })
   page.on('response', r => {
     if (r.status() >= 400) problems.push(`${vp.name} ${r.status()} ${r.url()}`)
   })
@@ -75,7 +79,9 @@ if (mode === 'home' || mode === 'all') {
       ['tilt', unitsAt(880)],
       ['end', timeline.units],
     ]
+    const only = process.env.SHOTS ? process.env.SHOTS.split(',') : null
     for (const [name, u] of shots) {
+      if (only && !only.includes(name)) continue
       await filmAt(page, u)
       await page.screenshot({ path: `${out}/home-${vp.name}-${name}.jpg`, quality: 80 })
     }
