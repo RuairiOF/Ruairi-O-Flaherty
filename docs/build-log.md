@@ -2,8 +2,8 @@
 
 The whole site rebuilt around the v12 homepage film. Brief: `~/Projects/homepage-film/v12/site-brief/BUILD-BRIEF.md`.
 ROF's own words and rejections: `~/Projects/homepage-film/v12/site-brief/rof-requirements.md` (the checklist).
-Live since 2026-12-09 01:07 (ROF: "push it live", `main` fast-forwarded to a3842549). Work continues on `site-v2`;
-`main` is fast-forwarded only to a verified build.
+Live since 2026-12-09 01:07 (ROF: "push it live", `main` fast-forwarded to a3842549); v4 live at ae912c9a (15:13).
+Work continues on `site-v2`; `main` is fast-forwarded only to a verified build.
 
 If this turn is cut off: read this file top to bottom, then carry on from "Next" at the end.
 
@@ -380,6 +380,13 @@ white and ink from per-frame brightness data, with hysteresis, so they never fli
   three desktop sizes, fast spin 96-100%, phone flicks 98-100% and never more than one frame off in three repeats);
   at 20 Mbit/s steady wheel 62% exact with the worst 16 frames off (was 43), fast spin worst 31 (was 125), exact the
   moment the scroll stops. Interaction checks 17 of 17.
+- 15:13 Live: ae912c9a (`site-v2` pushed, Vercel built the same bundles as the checked build: index-5d4dc36a,
+  h264.worker-78ce22c8, style-5d6c8fae, vendor-7d19331b; `main` fast-forwarded dbed8e70..ae912c9a). On www the same
+  checks as at 14:50 pass. Over this Mac's Wi-Fi (28-34 Mbit/s on one connection by then): no downloads stopped, a
+  steady wheel at 1745x859 88% exact with the worst 16 frames off (13% and 703 before the fix), trackpad and upwards
+  100%, a fast spin 36% (worst 140), phone flicks 98.5% (worst 1), exact the moment the scroll stops; throttled to
+  20 Mbit/s on top, 62% exact, worst 29, no downloads stopped. Email to ROF with the before and after figures
+  (Gmail 1a25b5de09f3e355).
 
 ## How to check the build
 
