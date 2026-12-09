@@ -159,14 +159,17 @@ const ZOOM = 2.5
  */
 function Loupe({ area }: { area: RefObject<HTMLElement> }) {
   const lens = useRef<HTMLDivElement>(null)
-  const pic = useRef<HTMLImageElement>(null)
 
   useEffect(() => {
     const el = area.current
     const box = lens.current
-    const img = pic.current
-    if (!el || !box || !img) return
+    if (!el || !box) return
     if (!window.matchMedia('(hover: hover) and (pointer: fine)').matches) return
+    // The lens image exists only with a mouse, and joins the page only once it has a source.
+    const img = document.createElement('img')
+    img.className = 'loupe__img'
+    img.alt = ''
+    img.decoding = 'async'
     el.dataset.loupe = 'true'
     let over: HTMLImageElement | null = null
     let x = 0
@@ -203,6 +206,7 @@ function Loupe({ area }: { area: RefObject<HTMLElement> }) {
         const w = Math.round(dw * ZOOM)
         img.removeAttribute('srcset')
         img.src = t.currentSrc || t.src
+        if (!img.isConnected) box.appendChild(img)
         img.style.width = `${w}px`
         img.style.height = `${Math.round(dh * ZOOM)}px`
         if (info.srcSet) {
@@ -245,6 +249,7 @@ function Loupe({ area }: { area: RefObject<HTMLElement> }) {
     window.addEventListener('scroll', onScroll, { passive: true })
     return () => {
       delete el.dataset.loupe
+      img.remove()
       el.removeEventListener('pointermove', onMove)
       el.removeEventListener('pointerleave', onLeave)
       el.removeEventListener('pointerdown', onLeave)
@@ -252,11 +257,7 @@ function Loupe({ area }: { area: RefObject<HTMLElement> }) {
     }
   }, [area])
 
-  return (
-    <div ref={lens} className="loupe" data-on="false" aria-hidden="true">
-      <img ref={pic} className="loupe__img" alt="" decoding="async" />
-    </div>
-  )
+  return <div ref={lens} className="loupe" data-on="false" aria-hidden="true" />
 }
 
 interface LightboxProps {
