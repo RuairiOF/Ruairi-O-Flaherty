@@ -165,6 +165,8 @@ if (mode === 'pages' || mode === 'all') {
         path: `${out}/page-${vp.name}-${route.replace(/\//g, '_')}-full.jpg`,
         quality: 70,
         fullPage: true,
+        // One pixel per CSS pixel: long pages at 3x pass Chrome's capture limit (16384 px).
+        scale: 'css',
       })
       await ctx.close()
     }

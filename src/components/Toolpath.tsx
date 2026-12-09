@@ -5,8 +5,11 @@ import { reducedMotion } from '../lib/scroll'
 // A toolpath preview for the paste-printing placement, drawn on paper. When it comes into view the piece prints
 // itself at a steady nozzle speed, layer by layer, and turns slowly or under a drag. The readouts are measured
 // from the path as it is drawn, and the scrubber steps through the layers.
+// The house wall follows ROF's own Rhino model and the piece in his showcase photo: a rounded rectangular ring of
+// two skins with a continuous wave between them, in 1.5 mm layers (his metrology viewer reads 24 layers to
+// 35.7 mm on the drying test pieces). The vase is an illustration in the same layers.
 
-type Piece = 'vase' | 'wall'
+type Piece = 'wall' | 'vase'
 
 interface Path {
   /** x, y, z in mm, one point after another, z up. */
@@ -21,8 +24,6 @@ interface Path {
 const TAU = Math.PI * 2
 /** How long a whole piece takes to print on screen. */
 const BUILD_MS = 7000
-/** The tallest piece, in mm: both pieces share one scale, so their sizes compare. */
-const TALLEST = 190
 const PITCH = 0.42
 
 function finish(raw: number[], layers: number[], layerHeight: number): Path {
@@ -39,9 +40,9 @@ function finish(raw: number[], layers: number[], layerHeight: number): Path {
 
 /** A fluted vase printed as one continuous spiral (vase mode): the radius swells, narrows to a neck and flares. */
 function vase(): Path {
-  const layerHeight = 3
-  const count = 62
-  const steps = 160
+  const layerHeight = 1.5
+  const count = 80
+  const steps = 144
   const height = layerHeight * count
   const pts: number[] = []
   const layers: number[] = []
@@ -51,40 +52,94 @@ function vase(): Path {
       const a = (i / steps) * TAU
       const z = (l + (i + 1) / steps) * layerHeight
       const t = z / height
-      const swell = Math.sin(Math.PI * Math.min(1, t * 1.08)) * 24
-      const flare = Math.max(0, (t - 0.82) / 0.18) ** 2 * 10
-      const r = 34 + swell - t * 8 + flare + Math.cos(a * 12) * 2.4
+      const swell = Math.sin(Math.PI * Math.min(1, t * 1.08)) * 16
+      const flare = Math.max(0, (t - 0.82) / 0.18) ** 2 * 6.5
+      const r = 22 + swell - t * 5 + flare + Math.cos(a * 12) * 1.6
       pts.push(Math.cos(a) * r, Math.sin(a) * r, z)
     }
   }
   return finish(pts, layers, layerHeight)
 }
 
-/** A double-skin wall section: the outer skin, a zigzag back across the cavity, then the inner skin. */
+/** A rounded rectangle's centreline, walked by length from the middle of one long side: point and outward normal. */
+function roundedRect(a: number, b: number, r: number) {
+  const sx = a - r
+  const sy = b - r
+  const q = Math.PI / 2
+  const arc = (cx: number, cy: number, from: number) => (u: number) => {
+    const t = from + u * q
+    return [
+      cx + Math.cos(t) * r,
+      cy + Math.sin(t) * r,
+      Math.cos(t),
+      Math.sin(t),
+    ]
+  }
+  const segs: { len: number; at: (u: number) => number[] }[] = [
+    { len: sx, at: u => [u * sx, -b, 0, -1] },
+    { len: q * r, at: arc(sx, -sy, -q) },
+    { len: 2 * sy, at: u => [a, -sy + u * 2 * sy, 1, 0] },
+    { len: q * r, at: arc(sx, sy, 0) },
+    { len: 2 * sx, at: u => [sx - u * 2 * sx, b, 0, 1] },
+    { len: q * r, at: arc(-sx, sy, q) },
+    { len: 2 * sy, at: u => [-a, sy - u * 2 * sy, -1, 0] },
+    { len: q * r, at: arc(-sx, -sy, 2 * q) },
+    { len: sx, at: u => [-sx + u * sx, -b, 0, -1] },
+  ]
+  const perimeter = segs.reduce((t, g) => t + g.len, 0)
+  const at = (s: number): number[] => {
+    let d = Math.min(Math.max(s, 0), perimeter)
+    for (const g of segs) {
+      if (d <= g.len) return g.at(g.len ? d / g.len : 0)
+      d -= g.len
+    }
+    return segs[0].at(0)
+  }
+  return { perimeter, at }
+}
+
+/** The house wall section: per layer the outer skin, then the wave between the skins, then the inner skin. */
 function wall(): Path {
-  const layerHeight = 4
-  const count = 32
-  const length = 200
-  const gap = 44
+  const layerHeight = 1.5
+  const count = 24
+  const gap = 16
+  const ring = roundedRect(82, 58, 26)
+  const per = ring.perimeter
+  // A whole number of waves round the ring, so the wave meets itself.
+  const waves = Math.round(per / 28)
   const pts: number[] = []
   const layers: number[] = []
-  const x0 = -length / 2
+  const loop = (z: number, n: number, offset: (s: number) => number) => {
+    for (let i = 0; i <= n; i++) {
+      const s = (i / n) * per
+      const [x, y, nx, ny] = ring.at(s)
+      const o = offset(s)
+      pts.push(x + nx * o, y + ny * o, z)
+    }
+  }
   for (let l = 0; l < count; l++) {
     layers.push(pts.length / 3)
     const z = (l + 1) * layerHeight
-    const forward = l % 2 === 0
-    const along = (k: number) => x0 + (forward ? k : 1 - k) * length
-    const back = (k: number) => x0 + (forward ? 1 - k : k) * length
-    for (let i = 0; i <= 40; i++) pts.push(along(i / 40), -gap / 2, z)
-    for (let i = 0; i <= 120; i++) {
-      const k = i / 120
-      const zig = Math.abs(((k * 8) % 2) - 1)
-      pts.push(back(k), -gap / 2 + zig * gap, z)
-    }
-    for (let i = 0; i <= 40; i++) pts.push(along(i / 40), gap / 2, z)
+    loop(z, 240, () => gap / 2)
+    loop(z, waves * 16, s => Math.sin((TAU * waves * s) / per) * (gap / 2))
+    loop(z, 240, () => -gap / 2)
   }
   return finish(pts, layers, layerHeight)
 }
+
+/** How far a path reaches from the centre and how tall it stands, for fitting it on the sheet. */
+function extent(p: Path) {
+  let reach = 0
+  let height = 0
+  for (let i = 0; i < p.pts.length; i += 3) {
+    reach = Math.max(reach, Math.hypot(p.pts[i], p.pts[i + 1]))
+    height = Math.max(height, p.pts[i + 2])
+  }
+  return { reach, height }
+}
+
+/** Millimetres to one decimal place, without a trailing ".0". */
+const mm = (v: number) => String(Math.round(v * 10) / 10)
 
 /** Points drawn once `len` mm of path is printed. */
 function pointsAt(p: Path, len: number): number {
@@ -120,7 +175,7 @@ function lengthTo(p: Path, v: number): number {
 function readout(p: Path, n: number) {
   return {
     layer: layerOf(p, n),
-    height: n > 0 ? Math.round(p.pts[(n - 1) * 3 + 2]) : 0,
+    height: n > 0 ? mm(p.pts[(n - 1) * 3 + 2]) : '0',
     metres: n > 0 ? (p.cum[n - 1] / 1000).toFixed(1) : '0.0',
   }
 }
@@ -129,8 +184,20 @@ const INK = '11, 27, 58'
 const COBALT = '23, 71, 200'
 
 export function Toolpath() {
-  const [piece, setPiece] = useState<Piece>('vase')
-  const paths = useMemo(() => ({ vase: vase(), wall: wall() }), [])
+  const [piece, setPiece] = useState<Piece>('wall')
+  const paths = useMemo(() => ({ wall: wall(), vase: vase() }), [])
+  // One scale for both pieces, so their sizes compare, fitted whatever the turn.
+  const fit = useMemo(() => {
+    const cp = Math.cos(PITCH)
+    const sp = Math.sin(PITCH)
+    const all = Object.values(paths).map(extent)
+    const half = Math.max(...all.map(e => e.reach))
+    return {
+      half,
+      below: half * sp,
+      above: Math.max(...all.map(e => e.height * cp + e.reach * sp)),
+    }
+  }, [paths])
   const path = paths[piece]
   const total = path.layers.length
   // Points printed. The page is served with the piece finished; on screen it prints itself.
@@ -183,7 +250,7 @@ export function Toolpath() {
         key = next
         setShown(n)
       }
-      draw(ctx, cvs, path, n, s)
+      draw(ctx, cvs, path, n, s, fit)
     }
 
     const io = new IntersectionObserver(
@@ -209,7 +276,7 @@ export function Toolpath() {
       ro.disconnect()
       off?.()
     }
-  }, [path])
+  }, [path, fit])
 
   const onPointerDown = (e: React.PointerEvent) => {
     const s = state.current
@@ -235,7 +302,7 @@ export function Toolpath() {
           Toolpaths
         </h3>
         <div className="toolpath__pick" role="group" aria-label="Piece">
-          {(['vase', 'wall'] as Piece[]).map(p => (
+          {(['wall', 'vase'] as Piece[]).map(p => (
             <button
               key={p}
               type="button"
@@ -247,7 +314,7 @@ export function Toolpath() {
                 setShown(reducedMotion() ? paths[p].cum.length : 0)
               }}
             >
-              {p === 'vase' ? 'Vase' : 'Double-skin wall'}
+              {p === 'wall' ? 'House wall' : 'Vase'}
             </button>
           ))}
         </div>
@@ -258,9 +325,9 @@ export function Toolpath() {
           className="toolpath__canvas"
           role="img"
           aria-label={
-            piece === 'vase'
-              ? 'A fluted vase toolpath, printed as one continuous spiral'
-              : 'A double-skin wall toolpath, two skins tied by a zigzag'
+            piece === 'wall'
+              ? 'A house wall toolpath: a rounded ring of two skins tied by a continuous wave'
+              : 'A fluted vase toolpath, printed as one continuous spiral'
           }
           onPointerDown={onPointerDown}
           onPointerMove={onPointerMove}
@@ -308,9 +375,10 @@ export function Toolpath() {
         </div>
       </div>
       <figcaption className="toolpath__cap t-small">
-        Like the pieces I printed at SRLK: a vase as one continuous spiral, and
-        a double-skin wall with a zigzag tying the skins together. Drag to turn
-        the piece, or scrub through its layers.
+        The house wall section I printed at SRLK, from my Rhino model: two skins
+        tied by a continuous wave, in 1.5 mm layers of clay. And a vase, printed
+        as one continuous spiral. Drag to turn the piece, or scrub through its
+        layers.
       </figcaption>
     </figure>
   )
@@ -321,7 +389,8 @@ function draw(
   cvs: HTMLCanvasElement,
   path: Path,
   n: number,
-  s: { yaw: number; right: number }
+  s: { yaw: number; right: number },
+  fit: { half: number; above: number; below: number }
 ) {
   const box = cvs.getBoundingClientRect()
   const dpr = Math.min(window.devicePixelRatio || 1, 2)
@@ -340,10 +409,12 @@ function draw(
   const sy = Math.sin(s.yaw)
   const cp = Math.cos(PITCH)
   const sp = Math.sin(PITCH)
-  // Fit the tallest piece with its rims, whatever the turn, so the scale holds still while it spins.
-  const above = TALLEST * cp + 70 * sp
-  const below = 70 * sp
-  const scale = Math.min((H * 0.86) / (above + below), (W * 0.84) / 240)
+  // Both pieces at one scale, with room on the right for the height, so it holds still while a piece spins.
+  const { above, below } = fit
+  const scale = Math.min(
+    (H * 0.86) / (above + below),
+    (W - 150) / (2 * fit.half)
+  )
   const ox = W / 2
   const oy = (H - (above + below) * scale) / 2 + above * scale
   const project = (x: number, y: number, z: number) => {
@@ -456,5 +527,5 @@ function draw(
   ctx.font = '500 12px Montserrat, system-ui, sans-serif'
   ctx.textAlign = 'left'
   ctx.textBaseline = 'middle'
-  ctx.fillText(`${Math.round(z)} mm`, x + 9, (by + ty) / 2)
+  ctx.fillText(`${mm(z)} mm`, x + 9, (by + ty) / 2)
 }

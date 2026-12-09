@@ -40,21 +40,28 @@ reacts to the visitor, nothing belongs to the film's world except colour.
 The idea: the site behaves like the materials in the film. Images develop like sun prints, water moves when you touch
 it, drawings plot themselves, the cursor is a drafting crosshair, and the homepage interface locks onto the footage.
 
-- [ ] Foundation: one animation ticker; smooth wheel scrolling (Lenis) driven by it, so the film plays every frame
-      between wheel notches; the film prefetches towards Lenis's target.
-- [ ] Living water: the closing loop on every page refracts and ripples under the cursor or finger (WebGL wave
-      simulation drawn over the video only where the water moves).
-- [ ] Sun-print art: every cyanotype develops from blank paper, shadows first, the first time it is seen, and ripples
-      like a print in the rinse tray under the cursor (one shared WebGL context, copied to each image's canvas).
-- [ ] Shared-element transitions: a project's art morphs from the list into the project page.
-- [ ] Homepage: the seven printed columns in the last shot are the seven projects (hover a project, a leader line
-      locks onto its column, tracked through the shot); instruments for depth and camera pitch; the printing chapter
-      prints its text; the hero name is plotted.
-- [ ] Experience: SRLK gets a toolpath viewer, a paste-extruded vase plotted layer by layer as you scroll.
-- [ ] Skills: a connection drawing between disciplines, tools and the work they were used in.
-- [ ] Projects index: a large list with the art following the cursor; Photos: loupe and a morphing lightbox.
-- [ ] Drafting cursor with object snaps on fine pointers; menu, buttons and links redrawn; paper grain.
-- [ ] QA: matrix, interaction checks, film probe, recordings, phone; then fast-forward `main`.
+- [x] Foundation: one animation ticker; smooth wheel scrolling (Lenis) driven by it, so the film plays every frame
+      between wheel notches; the film prefetches towards Lenis's target (39e59f28).
+- [x] Living water: the closing loop on every page refracts and ripples under the cursor or finger (WebGL wave
+      simulation drawn over the video only where the water moves) (39e59f28).
+- [x] Sun-print art: every cyanotype develops from blank paper, shadows first, the first time it is seen, and ripples
+      like a print in the rinse tray under the cursor (one shared WebGL context, copied to each image's canvas)
+      (0a86d7a5).
+- [x] Shared-element transitions: a project's art morphs from the list into the project page (0a86d7a5).
+- [x] Homepage: the seven printed columns in the last shot are the seven projects: a parts list with balloons, and
+      leaders tracked onto each column through the shot (6d623f0f); the printing chapter's newest entry has a leader
+      to the nozzle with the layer it is printing (1d3b1868). Depth and pitch instruments were already there.
+      The hero name plot was dropped (see decisions).
+- [x] Experience: SRLK gets a toolpath preview: ROF's house wall section and a fluted vase (one spiral) that print
+      themselves layer by layer once in view, drag to turn, a layer scrubber, readouts measured from the path
+      (ee2f95af, then the wall redrawn to his real piece). Time-based rather than scroll-linked: scroll-linked
+      finished most of the print with the bed still below the fold.
+- [x] Photos: a square loupe at 2.5x on mouse pointers, and each photo flies into the viewer and back as a view
+      transition, with focus returned to the last photo shown (88d468b6, edc69e23).
+- [x] Links: text links plot their underline from the left and retract to the right (942b9bbc).
+- [ ] Skills connection drawing, Projects index with art following the cursor, drafting cursor, paper grain: not
+      built (see decisions).
+- [x] QA: matrix, interaction checks, film probe, shots at 1440, 1745@1.1 and phone; then fast-forward `main`.
 
 ## Facts gathered (sources)
 
@@ -181,6 +188,11 @@ white and ink from per-frame brightness data, with hysteresis, so they never fli
 3. Frames stay in the repo under `public/film/v12` with year-long immutable cache headers; Vercel has no output size
    or file-count limit for git deploys (64 GB build disk, 45 min build).
 4. The closing section (K8 loop + contact + footer) ends every page, so the footer is identical everywhere.
+5. v3 left out, on purpose: the plotted hero name (the brief bans long entrance animations and the name must always
+   render in full); a drafting cursor (cursor gimmicks are on the banned list with Magnet-style effects); paper grain
+   (a trend texture that would soften the cyanotypes and photos); a Skills connection graph and a cursor-following
+   Projects index (Skills already swaps real photos with a plotter wipe, and the Projects rows already develop,
+   rinse and fly into their pages, so both would repeat an idea rather than add one).
 
 ## Log
 
@@ -227,6 +239,27 @@ white and ink from per-frame brightness data, with hysteresis, so they never fli
 - 01:02 Interaction checks on the preview (1534472c): all pass. Bypass revoked: the project has no bypass entries
   again and the preview answers 302 to the Vercel sign-in. Email to ROF with the preview link, the ten default
   questions, six images and a 36 s scroll recording.
+- 01:07 ROF: "push it live". `main` fast-forwarded to a3842549; production verified.
+- 01:10 to 02:40 The v3 pass (checklist above). Notes worth keeping:
+  - Sun prints: the develop runs 2 s (1.5 s on a hero) with a 1.2 ease so the bloom is visible; the WebGL copy uses
+    Catmull-Rom sampling below 1.25x and a biased mip blend above it, matching the browser's own image at 1x.
+  - Column tracking (`tools/film/track_columns.py`, `track_nozzle.py`): OpenCV on the source frames, written to
+    `src/content/columns.json` and `nozzle.json` in film pixels; `FilmPlayer.toScreen` maps them onto the page.
+  - Leaders share one elbow so they never cross; hit areas are half the gap to the next column.
+  - Phones and portrait screens keep the paper parts list without leaders (white over the bright robot failed).
+  - The toolpath preview prints in 7 s at a steady nozzle speed; reduced motion shows the finished piece, still.
+  - The photo viewer image is sized to the photo (no letterbox), so the view transition lands exactly; the navbar
+    and plotter line are kept out of the photo transition so the navbar never flashes over the viewer.
+- 02:40 QA on the production build: interaction checks all pass with no console output; film probe 100% exact on
+  wheel and trackpad, 99.6% on a fast spin, touch flicks 89.8% exact (98.1% within one frame), exact at rest, no
+  long tasks; shots at 1440x900@2, 1745x859@1.1 and 393x793@3 clean with no console errors, warnings or failed
+  requests. The first matrix run flagged the loupe's empty image (fixed in edc69e23). `tools/qa/shoot.mjs` now
+  takes full-page shots at CSS scale (the phone Experience page is 8,690 px, over Chrome's 16,384 px capture limit
+  at 3x).
+- 02:55 The toolpath wall now follows ROF's own piece (his Rhino model and the mid-print photo in the NMIS deck):
+  a rounded ring of two skins 16 mm apart tied by one continuous wave, 24 layers of 1.5 mm to 36 mm, matching
+  the 24 layers and 35.7 mm his metrology viewer measured. The vase stays as the illustrative spiral. Second matrix
+  run on the loupe fix: 135 loads across 9 viewports and 15 routes, max CLS 0.0003, max LCP 880 ms, no problems.
 
 ## How to check the build
 
@@ -241,6 +274,6 @@ white and ink from per-frame brightness data, with hysteresis, so they never fli
 ## Next
 - Wait for ROF's answers to the ten questions in the email (font, AI page, October video, degree wording, SRLK
   wording, film feel, EirPost wording, closing, adding projects, photos incl. Cashew source and SRLK photos).
-- Nothing is merged or live. Going live means merging `site-v2` into `main` (Vercel production), only on ROF's word.
+- `main` follows `site-v2` by fast-forward only, after the checks in "How to check the build" pass.
 - Possible follow-up: on slow connections, load a lighter frame size first across the film and upgrade near the
   reader (the cold first scroll at 10-20 Mbit/s is bandwidth-bound at 125 KB per 1080p frame).
