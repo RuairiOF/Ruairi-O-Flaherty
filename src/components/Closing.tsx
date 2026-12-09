@@ -1,9 +1,10 @@
-import { useEffect, useRef, useState } from 'react'
+import { type RefObject, useEffect, useRef, useState } from 'react'
 import { Link, useLocation } from 'react-router-dom'
 import { closing, footerLinks, person } from '../content/site'
 import { addToneRegion } from '../lib/tone'
 import { reducedMotion, scrollToY } from '../lib/scroll'
 import { LOOP } from '../film/assets'
+import { rippleAt, useWater } from '../gl/useWater'
 
 interface ClosingProps {
   /** `home`: sits over the film's own pinned loop. `page`: brings its own loop video. */
@@ -54,7 +55,15 @@ export function Closing({ variant, asPage = false }: ClosingProps) {
     return () => io.disconnect()
   }, [])
 
-  const backToSurface = () => {
+  // The line up to the light disturbs the water where it meets the surface.
+  const touchSurface = (el: Element, strength: number) => {
+    const line = el.querySelector('.surface__line')
+    const b = (line ?? el).getBoundingClientRect()
+    rippleAt(el, b.left + b.width / 2, b.top + 4, strength)
+  }
+
+  const backToSurface = (e: React.MouseEvent<HTMLButtonElement>) => {
+    touchSurface(e.currentTarget, 1.6)
     const onDone = () => {
       const target = document.getElementById('main')
       target?.focus({ preventScroll: true })
@@ -69,11 +78,16 @@ export function Closing({ variant, asPage = false }: ClosingProps) {
       className={`closing closing--${variant} on-blue`}
       aria-labelledby="contact-title"
     >
-      {variant === 'page' && <LoopVideo />}
+      {variant === 'page' && <LoopVideo root={root} />}
       <div className="closing__inner wrap">
         <div ref={surface} className="closing__surface">
           {!asPage && (
-            <button type="button" className="surface" onClick={backToSurface}>
+            <button
+              type="button"
+              className="surface"
+              onClick={backToSurface}
+              onPointerEnter={e => touchSurface(e.currentTarget, 0.7)}
+            >
               <svg
                 className="surface__line"
                 viewBox="0 0 40 160"
@@ -249,9 +263,19 @@ function DublinTime() {
 }
 
 /** The closing loop for ordinary pages: plays only while on screen, never with reduced motion. */
-function LoopVideo() {
+function LoopVideo({ root }: { root: RefObject<HTMLElement> }) {
   const ref = useRef<HTMLVideoElement>(null)
+  const poster = useRef<HTMLImageElement>(null)
+  const water = useRef<HTMLCanvasElement>(null)
   const [portrait, setPortrait] = useState<boolean | null>(null)
+
+  // The loop is water you can touch: the playing video, or its poster until the video has a frame.
+  useWater(water, root, () => {
+    const v = ref.current
+    if (v && v.readyState >= 2 && !v.paused) return v
+    const img = poster.current
+    return img && img.complete && img.naturalWidth ? img : null
+  })
 
   useEffect(() => {
     const mq = window.matchMedia('(max-aspect-ratio: 14/25)')
@@ -288,6 +312,7 @@ function LoopVideo() {
         />
         <source srcSet={LOOP.wide.posterAvif} type="image/avif" />
         <img
+          ref={poster}
           className="closing__poster"
           src={LOOP.wide.posterJpg}
           alt=""
@@ -313,6 +338,7 @@ function LoopVideo() {
           </>
         )}
       </video>
+      <canvas ref={water} className="closing__water" aria-hidden="true" />
     </div>
   )
 }

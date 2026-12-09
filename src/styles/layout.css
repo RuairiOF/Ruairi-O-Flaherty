@@ -300,6 +300,15 @@ html.menu-open {
   object-position: 50% 0;
 }
 
+/* The water drawn over the loop: transparent wherever the water is calm. */
+.closing__water {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
 .closing__inner {
   position: relative;
   display: flex;

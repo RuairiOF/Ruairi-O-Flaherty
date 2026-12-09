@@ -26,6 +26,7 @@ import { person } from '../content/site'
 import { Closing } from '../components/Closing'
 import { addToneRegion, scheduleTone } from '../lib/tone'
 import { reducedMotion, scrollToY } from '../lib/scroll'
+import { useWater } from '../gl/useWater'
 
 const clamp = (v: number, a = 0, b = 1) => Math.max(a, Math.min(b, v))
 
@@ -71,6 +72,7 @@ export default function Home() {
   const stage = useRef<HTMLDivElement>(null)
   const canvas = useRef<HTMLCanvasElement>(null)
   const video = useRef<HTMLVideoElement>(null)
+  const water = useRef<HTMLCanvasElement>(null)
   const ui = useRef<HTMLDivElement>(null)
   const player = useRef<FilmPlayer | null>(null)
   const [artOn, setArtOn] = useState(false)
@@ -104,6 +106,15 @@ export default function Home() {
     mq.addEventListener('change', onChange)
     return () => mq.removeEventListener('change', onChange)
   }, [])
+
+  // At the end of the film the loop under the closing section becomes water you can touch.
+  useWater(
+    water,
+    section,
+    () =>
+      stage.current?.classList.contains('is-looping') ? video.current : null,
+    { enabled: !still }
+  )
 
   // Everything that follows the film is written straight to the DOM, once per animation frame at most.
   const last = useRef({
@@ -446,6 +457,11 @@ export default function Home() {
             aria-hidden="true"
             tabIndex={-1}
             disablePictureInPicture
+          />
+          <canvas
+            ref={water}
+            className="film__water"
+            aria-hidden="true"
           />
           <div className="film__shade" aria-hidden="true" />
 

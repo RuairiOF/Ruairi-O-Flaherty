@@ -1,8 +1,10 @@
 // A deliberate, eased scroll that the reader can interrupt at any time (wheel, touch, keys).
 
+import { smooth } from './smooth'
+
 let active: (() => void) | null = null
 
-const easeInOut = (t: number) =>
+export const easeInOut = (t: number) =>
   t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2
 
 export function reducedMotion(): boolean {
@@ -21,11 +23,25 @@ export function scrollToY(
   const distance = target - start
   if (Math.abs(distance) < 2 || reducedMotion()) {
     window.scrollTo(0, target)
+    smooth()?.reset()
     opts.onDone?.()
     return
   }
   const duration =
     opts.duration ?? Math.min(2600, Math.max(700, Math.abs(distance) * 0.12))
+
+  // With smooth scrolling on, Lenis runs the glide, so a wheel turn takes over from it without a fight.
+  const lenis = smooth()
+  if (lenis) {
+    lenis.scrollTo(target, {
+      duration: duration / 1000,
+      easing: easeInOut,
+      force: true,
+      onComplete: () => opts.onDone?.(),
+    })
+    return
+  }
+
   const t0 = performance.now()
   let raf = 0
   const html = document.documentElement

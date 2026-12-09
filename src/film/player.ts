@@ -6,6 +6,8 @@
 import { LAST, UNITS, frame48, masterAt } from './timeline'
 import { FILM_BASE, LOOP, type Profile } from './assets'
 import type { FromWorker, ToWorker } from './loader.worker'
+import { ORDER, onTick } from '../lib/ticker'
+import { scrollTarget } from '../lib/smooth'
 
 export interface FilmData {
   frames: number
@@ -103,7 +105,7 @@ export class FilmPlayer {
   private dpr = 1
   private unitPx = 1
   private top = 0
-  private raf = 0
+  private offTick: (() => void) | null = null
   private running = false
   private wanted = -1
   private drawn = -1
@@ -270,12 +272,13 @@ export class FilmPlayer {
   start(): void {
     if (this.running || this.destroyed) return
     this.running = true
-    this.raf = requestAnimationFrame(this.tick)
+    this.offTick = onTick(this.tick, ORDER.film)
   }
 
   stop(): void {
     this.running = false
-    cancelAnimationFrame(this.raf)
+    this.offTick?.()
+    this.offTick = null
   }
 
   destroy(): void {
@@ -430,7 +433,6 @@ export class FilmPlayer {
 
   private tick = () => {
     if (!this.running) return
-    this.raf = requestAnimationFrame(this.tick)
     const y = window.scrollY
     const u = (y - this.top) / this.unitPx
     this.lastU = u
@@ -506,9 +508,17 @@ export class FilmPlayer {
       push(Math.round(index / 16) * 16)
       push(Math.round(index / 32) * 32)
     }
-    // A mouse wheel moves in even notches of scroll, so the frames one, two and three notches on come first
-    // (worked out through the pacing, which gives each notch a different number of frames).
-    if (this.jump > 2)
+    // With smooth scrolling the glide's destination is known: the landing frame and two on the way come first.
+    const target = scrollTarget()
+    if (Math.abs(target - y) > 4) {
+      for (const f of [1, 0.66, 0.33]) {
+        const u = (y + (target - y) * f - this.top) / this.unitPx
+        push(frame48(masterAt(Math.max(0, Math.min(u, UNITS)))))
+      }
+    }
+    // Without it a mouse wheel moves in even notches of scroll, so the frames one, two and three notches on come
+    // first (worked out through the pacing, which gives each notch a different number of frames).
+    else if (this.jump > 2)
       for (let n = 1; n <= 3; n++) {
         const u = (y + this.jumpPx * n - this.top) / this.unitPx
         push(frame48(masterAt(Math.max(0, Math.min(u, UNITS)))))

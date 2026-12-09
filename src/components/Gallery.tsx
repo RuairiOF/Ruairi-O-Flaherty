@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import type { Photo } from '../content/types'
 import { imgInfo } from '../lib/images'
 import { Img } from './Img'
+import { holdScroll } from '../lib/smooth'
 
 interface GalleryProps {
   photos: Photo[]
@@ -94,8 +95,10 @@ function Lightbox({ photos, index, onIndex, onClose }: LightboxProps) {
     const opener = document.activeElement as HTMLElement | null
     d.showModal()
     document.documentElement.classList.add('lightbox-open')
+    const release = holdScroll()
     return () => {
       document.documentElement.classList.remove('lightbox-open')
+      release()
       opener?.focus({ preventScroll: true })
     }
   }, [])

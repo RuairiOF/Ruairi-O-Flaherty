@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { Link, NavLink, useLocation } from 'react-router-dom'
 import { nav, person } from '../content/site'
 import { useNavState } from '../lib/tone'
+import { holdScroll } from '../lib/smooth'
 
 /** The one navbar, identical on every page. Its colour follows what is underneath it. */
 export function Navbar() {
@@ -16,6 +17,7 @@ export function Navbar() {
     const html = document.documentElement
     html.classList.toggle('menu-open', open)
     if (!open) return
+    const release = holdScroll()
     const onKey = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
         setOpen(false)
@@ -26,6 +28,7 @@ export function Navbar() {
     return () => {
       window.removeEventListener('keydown', onKey)
       html.classList.remove('menu-open')
+      release()
     }
   }, [open])
 
