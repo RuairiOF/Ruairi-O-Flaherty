@@ -2,7 +2,8 @@
 
 The whole site rebuilt around the v12 homepage film. Brief: `~/Projects/homepage-film/v12/site-brief/BUILD-BRIEF.md`.
 ROF's own words and rejections: `~/Projects/homepage-film/v12/site-brief/rof-requirements.md` (the checklist).
-Never push to `main`, never deploy live. Push `site-v2` for a Vercel preview only.
+Live since 2026-12-09 01:07 (ROF: "push it live", `main` fast-forwarded to a3842549). Work continues on `site-v2`;
+`main` is fast-forwarded only to a verified build.
 
 If this turn is cut off: read this file top to bottom, then carry on from "Next" at the end.
 
@@ -24,6 +25,36 @@ If this turn is cut off: read this file top to bottom, then carry on from "Next"
 - [x] SEO, Open Graph images, redirects, cache headers.
 - [x] QA matrix (`tools/qa/matrix.mjs`), film probe (`tools/qa/probe.mjs`), recording (`tools/qa/record.mjs`).
 - [x] Push, preview, QA on the preview, email ROF (sent 2026-12-09 01:05).
+
+
+## v3: the "10x" pass (started 2026-12-09 01:10)
+
+ROF, after the site went live: "right now it looks okay, but its not good enough still. I want it to be completely and
+utterly WOWING end to end, so that a web designer is in utter shock and awe when they see it, not just a website ...
+make it 10x better at MINIMUM".
+
+Diagnosis (by eye on the live site at 1440x900): the film is the only remarkable thing. Everything on top of it is a
+standard website: white cards over the video, rows of text with a picture beside them, static art, plain lists. Nothing
+reacts to the visitor, nothing belongs to the film's world except colour.
+
+The idea: the site behaves like the materials in the film. Images develop like sun prints, water moves when you touch
+it, drawings plot themselves, the cursor is a drafting crosshair, and the homepage interface locks onto the footage.
+
+- [ ] Foundation: one animation ticker; smooth wheel scrolling (Lenis) driven by it, so the film plays every frame
+      between wheel notches; the film prefetches towards Lenis's target.
+- [ ] Living water: the closing loop on every page refracts and ripples under the cursor or finger (WebGL wave
+      simulation drawn over the video only where the water moves).
+- [ ] Sun-print art: every cyanotype develops from blank paper, shadows first, the first time it is seen, and ripples
+      like a print in the rinse tray under the cursor (one shared WebGL context, copied to each image's canvas).
+- [ ] Shared-element transitions: a project's art morphs from the list into the project page.
+- [ ] Homepage: the seven printed columns in the last shot are the seven projects (hover a project, a leader line
+      locks onto its column, tracked through the shot); instruments for depth and camera pitch; the printing chapter
+      prints its text; the hero name is plotted.
+- [ ] Experience: SRLK gets a toolpath viewer, a paste-extruded vase plotted layer by layer as you scroll.
+- [ ] Skills: a connection drawing between disciplines, tools and the work they were used in.
+- [ ] Projects index: a large list with the art following the cursor; Photos: loupe and a morphing lightbox.
+- [ ] Drafting cursor with object snaps on fine pointers; menu, buttons and links redrawn; paper grain.
+- [ ] QA: matrix, interaction checks, film probe, recordings, phone; then fast-forward `main`.
 
 ## Facts gathered (sources)
 
