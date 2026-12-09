@@ -302,28 +302,39 @@ a {
   transform-origin: 0 50%;
 }
 
-/* Text links: a hairline underline that thickens on hover, never moves anything. */
+/* Text links: a faint hairline under the words. On hover a line in the text colour plots along it from the left,
+   and retracts to the right on the way out. Nothing moves. */
 .link {
+  --link-rule: var(--rule-2);
   color: inherit;
-  text-decoration: underline;
-  text-decoration-thickness: 1px;
-  text-underline-offset: 0.24em;
-  text-decoration-color: var(--rule-2);
+  text-decoration: none;
+  background-image:
+    linear-gradient(currentColor, currentColor),
+    linear-gradient(var(--link-rule), var(--link-rule));
+  background-repeat: no-repeat;
+  background-size:
+    0 1px,
+    100% 1px;
+  background-position:
+    100% 100%,
+    0 100%;
   transition:
-    text-decoration-color var(--t-fast) linear,
+    background-size 420ms var(--ease-io),
     color var(--t-fast) linear;
 }
 
-.link:hover {
-  text-decoration-color: currentColor;
+.link:hover,
+.link:focus-visible {
+  background-size:
+    100% 1px,
+    100% 1px;
+  background-position:
+    0 100%,
+    0 100%;
 }
 
 .on-blue .link {
-  text-decoration-color: var(--rule-blue-2);
-}
-
-.on-blue .link:hover {
-  text-decoration-color: #fff;
+  --link-rule: var(--rule-blue-2);
 }
 
 /* Buttons: sharp, flat, 48px. The fill wipes in from the left on hover; the box never moves. */
