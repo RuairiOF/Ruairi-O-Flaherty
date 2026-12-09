@@ -11,6 +11,7 @@ import {
   getGL,
   loseContext,
   program,
+  ready,
   texture,
 } from './gl'
 import { Wake, Waves } from './waves'
@@ -78,6 +79,8 @@ export class Water {
   private lastInput = -1e9
   private lastFrame: unknown = null
   private lastVideoTime = -1
+  private pos = ''
+  private posFor: HTMLElement | null = null
   private cover = { x: 0, y: 0, w: 1, h: 1 }
   private off: (() => void) | null = null
   private visible = false
@@ -246,7 +249,13 @@ export class Water {
   }
 
   private place(el: HTMLElement, w: number, h: number) {
-    const pos = getComputedStyle(el).objectPosition || '50% 50%'
+    // The film sets the loop's crop inline; reading the computed style every frame would force a style pass.
+    const pos =
+      el.style.objectPosition ||
+      (this.posFor === el ? this.pos : getComputedStyle(el).objectPosition) ||
+      '50% 50%'
+    this.posFor = el
+    this.pos = pos
     const c = coverRect(this.cssW, this.cssH, w, h, pos)
     this.cover = {
       x: c.x / this.cssW,
@@ -272,6 +281,8 @@ export class Water {
       this.off = null
       return
     }
+    // Still compiling (the browser does it off the page's thread): try again next frame.
+    if (!ready(gl, this.draw)) return
     // Two simulation steps a frame: waves cross the screen in about four seconds.
     this.waves.step(this.drops, this.cssW / this.cssH)
 

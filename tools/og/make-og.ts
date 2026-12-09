@@ -7,6 +7,7 @@ import { join, resolve } from 'node:path'
 import { projects } from '../../src/content/projects'
 import { ai } from '../../src/content/ai'
 import { artGround } from '../../src/content/art'
+import { FILM_BASE } from '../../src/film/assets'
 
 const root = resolve(import.meta.dirname, '../..')
 const pub = join(root, 'public')
@@ -127,7 +128,7 @@ const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;')
 function html(c: Card) {
   const bg =
     c.kind === 'film'
-      ? `<img class="still" src="${file(`film/v12/stills/${c.still}-w1920.jpg`)}" style="width:${1200 * (c.zoom ?? 1)}px;top:${-(675 * (c.zoom ?? 1) - 630) * (c.y ?? 0.5)}px"><div class="shade${c.top ? ' shade--top' : ''}"></div>`
+      ? `<img class="still" src="${file(`${FILM_BASE.slice(1)}/stills/${c.still}-w1920.jpg`)}" style="width:${1200 * (c.zoom ?? 1)}px;top:${-(675 * (c.zoom ?? 1) - 630) * (c.y ?? 0.5)}px"><div class="shade${c.top ? ' shade--top' : ''}"></div>`
       : `<div class="ground" style="background:${artGround[c.art] ?? '#0b3377'}"></div><img class="art" src="${file(c.art.slice(1))}" style="right:${-40 - (c.shift ?? 0)}px">`
   const top =
     c.kind === 'film' && c.home ? '' : `<div class="name">${NAME}</div>`

@@ -22,6 +22,12 @@ const unitsAt = (frame, end = 'first') => {
   return u
 }
 const mid = f => (unitsAt(f, 'first') + unitsAt(f, 'last')) / 2
+// A share of a clip, keyframe to keyframe (src/film/timeline.ts: at), so the shots follow a new cut.
+const K = timeline.keys
+const at = (clip, s) => {
+  const [a, b] = timeline.spans[clip]
+  return Math.round(a + s * (b - a))
+}
 
 const viewports = (sizes.length ? sizes : ['1440x900@2', '393x793@3']).map(
   s => {
@@ -99,15 +105,15 @@ if (mode === 'home' || mode === 'all') {
     await page.waitForTimeout(1200)
     const shots = [
       ['hero', 0],
-      ['crane', unitsAt(100)],
-      ['about-draw', unitsAt(210)],
-      ['about', mid(234)],
-      ['flood', unitsAt(300)],
-      ['dive', unitsAt(453)],
-      ['printing-in', unitsAt(590)],
-      ['printing', mid(679)],
-      ['projects', mid(801)],
-      ['tilt', unitsAt(880)],
+      ['crane', unitsAt(at('A', 0.72))],
+      ['about-draw', unitsAt(at('T1', 0.75))],
+      ['about', mid(K.K3)],
+      ['flood', unitsAt(at('T2', 0.7))],
+      ['dive', unitsAt(K.K4B)],
+      ['printing-in', unitsAt(at('C', 0.25))],
+      ['printing', mid(K.K6)],
+      ['projects', mid(K.K7)],
+      ['tilt', unitsAt(at('E', 0.69))],
       ['end', timeline.units],
     ]
     const only = process.env.SHOTS ? process.env.SHOTS.split(',') : null

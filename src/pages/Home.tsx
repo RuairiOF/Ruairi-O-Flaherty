@@ -78,6 +78,15 @@ export default function Home() {
   const ui = useRef<HTMLDivElement>(null)
   const player = useRef<FilmPlayer | null>(null)
   const callouts = useRef<Callouts | null>(null)
+  // The elements that use the film's custom properties. Each property is written on the element that reads it,
+  // not on the shared root, so a change restyles that element alone and not the whole overlay.
+  const els = useRef<{
+    hero: HTMLElement | null
+    about: HTMLElement | null
+    fill: HTMLElement | null
+    readL: HTMLElement | null
+    readR: HTMLElement | null
+  } | null>(null)
   const printingCallout = useRef<Callouts | null>(null)
   const tones = useRef<Record<ToneKey, Tone>>({
     navL: 'light',
@@ -138,6 +147,13 @@ export default function Home() {
     if (!root) return
     const L = last.current
     const t = s.t
+    const E = (els.current ??= {
+      hero: root.querySelector<HTMLElement>('.hero__wrap'),
+      about: root.querySelector<HTMLElement>('.about__block'),
+      fill: root.querySelector<HTMLElement>('.scale__fill'),
+      readL: root.querySelector<HTMLElement>('.readout--depth'),
+      readR: root.querySelector<HTMLElement>('.readout--scale'),
+    })
 
     const heroOut =
       Math.round(
@@ -145,7 +161,7 @@ export default function Home() {
       ) / 1000
     if (heroOut !== L.hero) {
       L.hero = heroOut
-      root.style.setProperty('--hero-out', String(heroOut))
+      E.hero?.style.setProperty('--hero-out', String(heroOut))
       root.dataset.hero = heroOut >= 1 ? 'gone' : 'here'
     }
 
@@ -171,7 +187,7 @@ export default function Home() {
       ) / 1000
     if (drawP !== L.drawP) {
       L.drawP = drawP
-      root.style.setProperty('--draw', String(drawP))
+      E.about?.style.setProperty('--draw', String(drawP))
     }
 
     const cam = cameraAt(t)
@@ -214,7 +230,7 @@ export default function Home() {
     const fill = Math.round(progressAt(s.u) * 1000) / 1000
     if (fill !== L.fill) {
       L.fill = fill
-      root.style.setProperty('--progress', String(fill))
+      E.fill?.style.setProperty('--progress', String(fill))
     }
     let current = ''
     for (const c of chapters)
@@ -576,11 +592,9 @@ function PrintingChapter({
   const svg = useRef<SVGSVGElement>(null)
   const sheet = useRef<HTMLDivElement>(null)
   const tag = useRef<HTMLSpanElement>(null)
-  const layer = useRef<HTMLElement>(null)
   // The sheet's right edge and the height of each anchor (title, then each entry's title), in drawing coordinates.
   const anchors = useRef<{ x: number; ys: number[] } | null>(null)
   const shown = useRef(false)
-  const lastLayer = useRef(-1)
 
   const measure = useCallback(() => {
     const drawing = svg.current?.getBoundingClientRect()
@@ -610,7 +624,7 @@ function PrintingChapter({
   }, [measure])
 
   useEffect(() => {
-    const { in: on, out, firstLayer } = printing.callout
+    const { in: on, out } = printing.callout
     bind.current = (s, p) => {
       const drawing = svg.current
       if (!drawing) return
@@ -667,11 +681,6 @@ function PrintingChapter({
         t.style.transform = `translate(${(tip.x + 16).toFixed(1)}px, ${(tip.y - 16).toFixed(1)}px) translateY(-100%)`
         t.toggleAttribute('data-on', draw >= 1)
       }
-      const n = firstLayer + Math.max(0, Math.floor((f - nozzle.from) / 3))
-      if (n !== lastLayer.current && layer.current) {
-        lastLayer.current = n
-        layer.current.textContent = String(n)
-      }
     }
     return () => {
       bind.current = null
@@ -704,10 +713,7 @@ function PrintingChapter({
         className="callout__tag callout__tag--layer"
         aria-hidden="true"
       >
-        Layer{' '}
-        <b ref={layer} className="tnum">
-          {printing.callout.firstLayer}
-        </b>
+        Layer <b className="tnum">{printing.callout.layer}</b>
       </span>
       <div className="wrap chapter__wrap">
         <div ref={sheet} className="sheet">
@@ -740,8 +746,8 @@ function PrintingChapter({
   )
 }
 
-/** The projects as the drawing's parts list: each row's balloon has a leader to the top of one of the seven printed
- *  columns, tracked through the shot (content/columns.json). Hover a row or a column and the pair lights up. */
+/** The projects as the drawing's parts list: each row's balloon has a leader to the top of one of the seven columns,
+ *  tracked through the shot (content/columns.json). Hover a row or a column and the pair lights up. */
 function ProjectsChapter({
   bind,
 }: {
@@ -804,14 +810,21 @@ function ProjectsChapter({
         p.toScreen(tops[2 * k], tops[2 * k + 1], f)
       )
       // Every leader turns at the same x, just short of the farthest column, and runs level into its column's
-      // top: the rows and the tops are in the same order, so no two leaders can cross.
+      // top: the rows and the tops are in the same order, so no two leaders can cross. A top lower than a column
+      // to its left (the half-built column in front of the tall one) would take its leader through that column,
+      // so its leader runs level above every top and drops onto it.
       const turn = Math.min(...points.map(t => t.x)) - 18
+      const over = Math.min(...points.map(t => t.y)) - 30
       const groups = drawing.querySelectorAll<SVGGElement>('.callout')
       groups.forEach((g, k) => {
         const start = starts.current[k]
         const top = points[k]
         const x = top.x.toFixed(1)
         const y = top.y.toFixed(1)
+        const drop = points.some(
+          (o, j) => j !== k && o.x < top.x && o.y < top.y
+        )
+        const run = drop ? over.toFixed(1) : y
         const [leader, dot, ring] = g.children as unknown as [
           SVGPathElement,
           SVGCircleElement,
@@ -822,7 +835,7 @@ function ProjectsChapter({
           const xt = Math.max(x0 + 26, turn)
           leader.setAttribute(
             'd',
-            `M${x0.toFixed(1)} ${start.y.toFixed(1)} h10 L${xt.toFixed(1)} ${y} H${x}`
+            `M${x0.toFixed(1)} ${start.y.toFixed(1)} h10 L${xt.toFixed(1)} ${run} H${x}${drop ? ` V${y}` : ''}`
           )
         }
         dot.setAttribute('cx', x)
@@ -831,7 +844,7 @@ function ProjectsChapter({
         ring.setAttribute('cy', y)
         const tag = tags.current[k]
         if (tag)
-          tag.style.transform = `translate(${(top.x + 14).toFixed(1)}px, ${(top.y - 14).toFixed(1)}px) translateY(-100%)`
+          tag.style.transform = `translate(${(top.x + 14).toFixed(1)}px, ${((drop ? over : top.y) - 14).toFixed(1)}px) translateY(-100%)`
         // The column's own link: as big as the gap to its neighbours allows.
         const hit = hits.current[k]
         if (hit) {

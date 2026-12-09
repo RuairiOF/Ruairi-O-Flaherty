@@ -36,7 +36,7 @@
       ]
     },
     {
-      "source": "/film/v12/(data\\.json|luma\\.bin)",
+      "source": "/film/:cut/(data\\.json|luma\\.bin)",
       "headers": [
         {
           "key": "Cache-Control",

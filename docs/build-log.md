@@ -63,6 +63,20 @@ it, drawings plot themselves, the cursor is a drafting crosshair, and the homepa
       built (see decisions).
 - [x] QA: matrix, interaction checks, film probe, shots at 1440, 1745@1.1 and phone; then fast-forward `main`.
 
+## v4: smooth and crisp (started 2026-12-09 11:13)
+
+ROF: "the website is really laggy, so fix that as well" and "it doesnt look crisp as it shjold? like it says 1080p
+but looks like 480p when the camera moves down". The film session's bar: at about 50 Mbit/s from cold, the exact
+frame at least 95% of the time on a steady wheel, a trackpad and touch, never more than two frames off in steady
+scrolling; at about 20 Mbit/s it stays close and settles exact; detail at least at CRF 16 level, phones included;
+no lower resolution or smaller frames first to buy speed; nothing hard-coded to the cut.
+
+- [x] Smoothness, measured with Chrome traces at 1745x859@1.1 and 393x793@3 (`tools/qa/trace.mjs`).
+- [x] Film delivery rebuilt on H.264 and WebCodecs, AVIF only as the fallback ("Film delivery" above).
+- [x] Ready for a new cut: every point in the film is a keyframe or a share of a clip ("A new cut of the film").
+- [x] The final masters (`out_v12j`, 906 frames) shipped as `public/film/v12j`, with everything keyed to frames re-run.
+- [x] QA, ship, email ROF.
+
 ## Facts gathered (sources)
 
 - Content on `main` (`src/content/cv.ts`, `components/homefilm/work.ts`, `copy.ts`) is the base. LaserLane stays out.
@@ -145,8 +159,8 @@ in the calm left side the film leaves for it.
 | K2 overhead, T1 dye blooms, lines draw (K3) | "Who I am": short paragraph and a title-block of plain facts. Its drafting frame, crosshairs, dimension ticks and a scale bar in the readout draw on with the film's white lines (frames ~195-232). Clears before the flood reaches the left. |
 | T2 the sea rinses the print | Film only. Readout switches to water depth as the sea floods in. |
 | K4 seabed from above, B1 dive, K4B, B2 glide to the nozzle | Readout: camera depth. |
-| K5 nozzle, C column prints layer by layer | "Printing": SRLK (summer 2026, paste extrusion, Aberdeen), ROF's 3D and Printbot, lines arriving with the layers. |
-| K6 finished column, D arc along the row, K7 | "Projects": the index of work, one line each, art preview on hover. |
+| K5 nozzle, C the arm prints the half-built column in real time, the nozzle running along the top of its wall | "Printing": SRLK (summer 2026, paste extrusion, Aberdeen), ROF's 3D and Printbot, arriving as the nozzle runs along the wall, with a leader to the nozzle flagged with its layer (one layer: the column stays half built to the end). |
+| K6, D pull back along the row: six finished columns and the half-built one the arm is still printing (K7) | "Projects": the index of work, one line each, a leader from each row to one of the seven columns (the half-built one's drops onto its rim from above, so no leader crosses a column). |
 | E tilt up, K8 the surface | Closing rises: contact on the calm blue; the scrubbed last frame hands over to the playing loop with no flicker. "Back to the surface" rewinds to the top. |
 Bottom-right: a scale-bar style progress line with chapter ticks (click to jump). Navbar and readouts switch between
 white and ink from per-frame brightness data, with hysteresis, so they never flicker.
@@ -168,12 +182,20 @@ white and ink from per-frame brightness data, with hysteresis, so they never fli
 - 404: plain, on paper, with a way back.
 
 ### Film delivery
-- Frames: 1831 at 48 fps (even = master, odd = RIFE, sharpness matched). AVIF: `w1920` (q52), `w1280` (q52), phone
-  crop `p544` (544 x 1080, q56, panned by `tools/film/track.py`). Tablets in portrait use `w1920` with the same track
-  applied at draw time.
-- Loader: a worker fetches and decodes (`createImageBitmap`) and hands bitmaps over; an LRU window of decoded frames
-  around the reader; priority to a sparse layer across the film, then every other frame near and ahead of the reader,
-  then the in-betweens. No loader screen: the first frame is an `<img>` poster preloaded in the HTML.
+- Frames: one cut at a time in `public/film/<cut>` (`FILM_BASE` in `src/film/assets.ts`), now `v12j`: 906 masters,
+  1811 frames at 48 fps (even = master, odd = RIFE in-between as RIFE makes it, no sharpening). Profiles `w1920`,
+  `w1280` and the phone crop `p544` (544 x 1080, panned by `tools/film/track.py`). Tablets in portrait use `w1920`
+  with the same track applied at draw time.
+- Main delivery, H.264 (`tools/film/encode_film.py`): x264 veryslow, CRF 21 (`w1920`) and 20 (`w1280`, `p544`), the
+  same settings across the whole film; closed groups of 32 frames, one file per group
+  (`public/film/<cut>/h264-<hash>/<profile>/NNN.bin`, listed in `src/content/film-h264.json`). A chroma QP offset of
+  -3 and a lower CRF over the blueprint drawing were tried and left out (see the log, 14:05). A worker (`src/film/h264.worker.ts`) fetches the groups in the order the reader will
+  reach them (timed through the pacing table), fetches key frames alone (range requests) for groups the reader will
+  only pass, decodes with WebCodecs (hardware where there is one) and hands bitmaps over; above 480 frames a second it
+  decodes every second (fourth...) frame, never in the group the reader lands in. The player keeps a window of decoded
+  frames around the reader and draws only in the shared tick.
+- Fallback: AVIF per frame (`tools/film/export_film.py`, q52/q52/q56) where WebCodecs H.264 is missing or fails. No
+  loader screen either way: the first frame is an `<img>` poster preloaded in the HTML.
 - Pacing from `film_v12.json` (`motion_px_per_frame`, `change_per_frame`): scroll per frame proportional to visual
   speed, smoothed, with a floor for locked-off stretches, plus holds where chapters need reading time.
 - Proof: a frame-accuracy probe (wanted vs drawn frame every animation frame, long tasks), under wheel, trackpad and
@@ -185,8 +207,8 @@ white and ink from per-frame brightness data, with hysteresis, so they never fli
    components go: one hand-written CSS system is easier to keep consistent, and the JS stays small.
 2. Every route is prerendered to full HTML at build time and hydrated, so the first paint has the real page with no
    loader, and search engines read the content.
-3. Frames stay in the repo under `public/film/v12` with year-long immutable cache headers; Vercel has no output size
-   or file-count limit for git deploys (64 GB build disk, 45 min build).
+3. Frames stay in the repo under `public/film/<cut>` with year-long immutable cache headers (a new cut gets a new
+   folder); Vercel has no output size or file-count limit for git deploys (64 GB build disk, 45 min build).
 4. The closing section (K8 loop + contact + footer) ends every page, so the footer is identical everywhere.
 5. v3 left out, on purpose: the plotted hero name (the brief bans long entrance animations and the name must always
    render in full); a drafting cursor (cursor gimmicks are on the banned list with Magnet-style effects); paper grain
@@ -285,6 +307,57 @@ white and ink from per-frame brightness data, with hysteresis, so they never fli
   step). Six instrumented runs of the same steps logged every transition: DOM update 35-141 ms, finished in 0.7-0.8 s,
   and the same step alone, with or without screenshots, never showed it. It comes from capturing frames during the
   transition, not from the site.
+- 11:13 v4 (section above). Before, on the live build (f2f27b02), with the film probe from a cold cache and Chrome
+  throttled (`QA_THROTTLE_MBPS`): at 50 Mbit/s the AVIF loader pulled only 18 Mbit/s, and a steady wheel drew the
+  exact frame 55.6% of the time (worst 6 frames off), a fast spin 50.7%, a trackpad 99.7%, phone touch flicks 20.4%
+  (worst 43); at 20 Mbit/s 14.3% steady (worst 17), 20.0% spun, 95.9% trackpad, 16.1% phone flicks (worst 63). The
+  film session saw 4.9% steady on the live site over its own line. Detail kept by the AVIF frames against the
+  masters (`tools/film/retention.py`): 88.9% luma and 62.0% colour, 88.1% and 53.7% in the blueprint drawing.
+- 11:58 Traces before (`tools/qa/trace.mjs`): a 21 s homepage scroll at 1745x859@1.1 forced about 3,000 style and
+  layout passes (1.1 s) from reads inside animation frames, the renderer ran at 88% CPU decoding AVIF, and opening a
+  project or a photo held one frame for 200 ms while its shaders compiled.
+- 11:40 to 13:25 Fixes: the film on H.264 in a worker ("Film delivery" above); no style reads inside animation
+  frames (the sun prints and the closing water read `object-position` once, not every frame, and the navbar colour is
+  measured in a new read slot of the ticker, before anything on the frame writes); shaders compile off the page's
+  thread (`KHR_parallel_shader_compile`, each effect starts once its program is ready); the overlays follow the frame
+  actually drawn, also when it lands after the scroll stops (the leaders and the nozzle dot could sit a frame behind).
+- 13:24 Final masters from the film session (`out_v12j`, 906 frames; clips A 0-137, T1 138-232, T2 233-327,
+  B1 328-451, B2 452-558, C 559-661, D 662-791, E 792-905; K6P and K7P read as K6 and K7). The column now stays half
+  built to the end, with the arm still printing on it. Re-run on them: RIFE (all 905 pairs), pacing, the phone crop
+  track (sheet checked), the H.264 and AVIF encodes, stills, luma bands, column and nozzle tracks; `public/film/v12`
+  removed, `public/film/v12j` added (the loop is unchanged and copied over). Overlays: the parts-list leaders land on
+  the rims of the seven columns, nearest first; a leader whose path would cut through the half-built column runs
+  above it and drops onto its own; the nozzle callout holds layer 96 (it no longer counts up) and stays through the
+  K6 hold, retracting as the camera pulls back. No visible copy said the column was finished; two code comments did
+  and were reworded.
+- 13:55 Shots of every chapter at 1745x859@1.1, 1440x900@2 and 393x793@3, checked by eye: overlays on their marks,
+  no console errors.
+- 14:05 The blueprint (ROF asked: 48 fps 276-654). The H.264 keeps 100.7% of the masters' luma detail there against
+  95.8% elsewhere, and 63.8% of the colour detail against 67.7%; 4:2:0 itself holds only about 69% of the colour
+  detail there (82-85% elsewhere), so the blueprint does not trail. A chroma QP offset of -3 added 5 points of colour
+  detail for 8% more bytes, and one CRF step lower over the blueprint (an x264 zone) one more point for 14% more
+  bytes there; both cost frame accuracy at 20 Mbit/s (mean miss 4.0-4.1 frames against 2.8-3.7), so both are left
+  out. No sharpening (ROF: "just leave it"). Detail kept across the film: 96.8% luma and 66.9% colour on desktop
+  (`w1920`), 97.4% and 70.4% on phones (`p544`), against 88.9% and 62.0% for the AVIF frames.
+- 14:13 Film probe on the final build, cold cache. 50 Mbit/s: steady wheel 100% exact at 1440x900@2, 1745x859@1.1
+  and 1920x1080 (worst 0), trackpad and upwards 100%, fast spin 93.9-100% (always within one frame), phone touch
+  flicks 99.5% (worst 1), slow drag 100%; a jump to the end or back to the top is exact within 28-64 ms; the film
+  takes 67-69 MB in 37 s on desktop, 12.9 MB on a phone. 20 Mbit/s: phone flicks 99.5% (worst 1), drag 100%; desktop
+  trackpad and upwards 100%; steady wheel 61% exact (mean 2.8-3.7 frames off, 95th percentile 13-16, worst 23-43 over
+  runs); a fast spin outruns the line (12% exact, up to 125 frames behind mid-spin: at that speed even the key frames
+  alone need more than 20 Mbit/s); every test is exact the moment the scroll stops. The AVIF fallback
+  (`QA_FILM=avif`) at 50 Mbit/s: steady 36.5% (worst 8), trackpad 99.4%, phone flicks 26.2% (worst 16); it is only
+  for browsers without WebCodecs H.264. WebKit (Playwright, Safari's engine): H.264 in hardware, 203 of 205 frames
+  exact on a desktop wheel, 33 of 33 on a phone.
+- 14:25 Traces of the live build and this one back to back, twice each (timings on this Mac swing up to 2x between
+  sessions, so only back-to-back runs are compared). Homepage scroll at 1745x859@1.1: style 1,050 to 370 ms, forced
+  style and layout 3,045 passes (1.1 s) to 1,325 (0.21 s), script 1,620 to 1,100 ms, renderer CPU 88% to 24% (GPU
+  15% to 30%, where the decode now runs), worst frame 19 ms in both. At 393x793@3: style 780 to 350 ms, forced 2,520
+  passes (0.81 s) to 1,535 (0.28 s), script 1,460 to 1,220 ms, renderer CPU 54% to 19%, worst frame 33-35 ms in both.
+  Opening a project and a photo: style 207 to 120 ms, forced 720 passes (220 ms) to 523 (98 ms); the 200 ms shader
+  stall shows only on a first visit (later runs of the old build had the shaders cached) and is gone.
+- 14:35 QA matrix: 135 page loads (9 viewports, 15 routes), no problems, max CLS 0.0003, median LCP 20 ms, max LCP
+  996 ms. Interaction checks 17 of 17 with a clean console. ESLint, Prettier and tsc clean.
 
 ## How to check the build
 
@@ -296,9 +369,24 @@ white and ink from per-frame brightness data, with hysteresis, so they never fli
   networkidle (frames keep streaming), so wait for `load`.
 - `window.__film.probe` holds the frame-accuracy probe (wanted vs drawn frame per tick, long tasks).
 
+## A new cut of the film
+
+Everything tied to a point in the film is a keyframe or a share of a clip (`tools/film/cut.py`, `src/film/timeline.ts`
+`at`), so a new cut moves the overlays, pacing, crop track and camera readout with its clips. Steps, with the
+homepage-film venv (`~/Projects/homepage-film/.venv/bin/python`):
+1. Point `FILM_MASTERS` / `FILM_JSON` (defaults in `tools/film/seq48.py` and `cut.py`) at the new masters; rename
+   keyframes in `cut.ALIASES` if the film session renamed any.
+2. New folder: `FILM_BASE` in `src/film/assets.ts` and the stills URLs in `src/styles/home.css` (the build fails if
+   they disagree). Copy `loop/` from the old folder if the loop is unchanged; delete the old folder.
+3. `tools/film/rife.sh <masters> <rife-out>`, then `pacing.py`, `track.py --sheet` (look at it), `encode_film.py`,
+   `export_film.py`, `encode_loop.py [--stills]`, `luma_bands.py`, `track_columns.py`, `track_nozzle.py --start
+   --tip --box` (read off the printing shot by eye), and `retention.py` on `w1920.mp4` and `p544.mp4` for the
+   detail kept.
+4. Check every chapter by eye (`tools/qa/shoot.mjs`), and the probe at 50 and 20 Mbit/s, before shipping.
+
 ## Next
 - Wait for ROF's answers to the ten questions in the email (font, AI page, October video, degree wording, SRLK
   wording, film feel, EirPost wording, closing, adding projects, photos incl. Cashew source and SRLK photos).
 - `main` follows `site-v2` by fast-forward only, after the checks in "How to check the build" pass.
-- Possible follow-up: on slow connections, load a lighter frame size first across the film and upgrade near the
-  reader (the cold first scroll at 10-20 Mbit/s is bandwidth-bound at 125 KB per 1080p frame).
+- Slow lines: a fast spin at about 20 Mbit/s outruns the download (see 14:13). Smaller frames first are ruled out
+  (ROF); what is left is spending idle time on key frames further ahead.

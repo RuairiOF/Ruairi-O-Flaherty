@@ -494,7 +494,7 @@
 }
 
 /* Projects: the drawing's parts list over the open water. Each row's balloon has a leader to the top of one of the
-   seven printed columns, tracked through the shot (Home.tsx, ProjectsChapter). */
+   seven columns, tracked through the shot (Home.tsx, ProjectsChapter). */
 .parts {
   width: clamp(300px, 31vw, 440px);
   color: #fff;
@@ -1331,44 +1331,44 @@
 }
 
 .still-film .chapter[data-still='K1'] {
-  background-image: url('/film/v12/stills/K1-w1920.jpg');
+  background-image: url('/film/v12j/stills/K1-w1920.jpg');
   background-image: image-set(
-    url('/film/v12/stills/K1-w1920.avif') type('image/avif'),
-    url('/film/v12/stills/K1-w1920.jpg') type('image/jpeg')
+    url('/film/v12j/stills/K1-w1920.avif') type('image/avif'),
+    url('/film/v12j/stills/K1-w1920.jpg') type('image/jpeg')
   );
   background-position: 40% 50%;
 }
 
 .still-film .chapter[data-still='K3'] {
-  background-image: url('/film/v12/stills/K3-w1920.jpg');
+  background-image: url('/film/v12j/stills/K3-w1920.jpg');
   background-image: image-set(
-    url('/film/v12/stills/K3-w1920.avif') type('image/avif'),
-    url('/film/v12/stills/K3-w1920.jpg') type('image/jpeg')
+    url('/film/v12j/stills/K3-w1920.avif') type('image/avif'),
+    url('/film/v12j/stills/K3-w1920.jpg') type('image/jpeg')
   );
 }
 
 .still-film .chapter[data-still='K5'] {
-  background-image: url('/film/v12/stills/K5-w1920.jpg');
+  background-image: url('/film/v12j/stills/K5-w1920.jpg');
   background-image: image-set(
-    url('/film/v12/stills/K5-w1920.avif') type('image/avif'),
-    url('/film/v12/stills/K5-w1920.jpg') type('image/jpeg')
+    url('/film/v12j/stills/K5-w1920.avif') type('image/avif'),
+    url('/film/v12j/stills/K5-w1920.jpg') type('image/jpeg')
   );
 }
 
 .still-film .chapter[data-still='K7'] {
-  background-image: url('/film/v12/stills/K7-w1920.jpg');
+  background-image: url('/film/v12j/stills/K7-w1920.jpg');
   background-image: image-set(
-    url('/film/v12/stills/K7-w1920.avif') type('image/avif'),
-    url('/film/v12/stills/K7-w1920.jpg') type('image/jpeg')
+    url('/film/v12j/stills/K7-w1920.avif') type('image/avif'),
+    url('/film/v12j/stills/K7-w1920.jpg') type('image/jpeg')
   );
 }
 
 .still-film .closing--home {
   background-color: var(--cy-cobalt);
-  background-image: url('/film/v12/loop/poster-w1920.jpg');
+  background-image: url('/film/v12j/loop/poster-w1920.jpg');
   background-image: image-set(
-    url('/film/v12/loop/poster-w1920.avif') type('image/avif'),
-    url('/film/v12/loop/poster-w1920.jpg') type('image/jpeg')
+    url('/film/v12j/loop/poster-w1920.avif') type('image/avif'),
+    url('/film/v12j/loop/poster-w1920.jpg') type('image/jpeg')
   );
   background-size: cover;
   background-position: 50% 0;
@@ -1376,42 +1376,42 @@
 
 @media (max-width: 960px) {
   .still-film .chapter[data-still='K1'] {
-    background-image: url('/film/v12/stills/K1-w960.jpg');
+    background-image: url('/film/v12j/stills/K1-w960.jpg');
     background-image: image-set(
-      url('/film/v12/stills/K1-w960.avif') type('image/avif'),
-      url('/film/v12/stills/K1-w960.jpg') type('image/jpeg')
+      url('/film/v12j/stills/K1-w960.avif') type('image/avif'),
+      url('/film/v12j/stills/K1-w960.jpg') type('image/jpeg')
     );
   }
 
   .still-film .chapter[data-still='K3'] {
-    background-image: url('/film/v12/stills/K3-w960.jpg');
+    background-image: url('/film/v12j/stills/K3-w960.jpg');
     background-image: image-set(
-      url('/film/v12/stills/K3-w960.avif') type('image/avif'),
-      url('/film/v12/stills/K3-w960.jpg') type('image/jpeg')
+      url('/film/v12j/stills/K3-w960.avif') type('image/avif'),
+      url('/film/v12j/stills/K3-w960.jpg') type('image/jpeg')
     );
   }
 
   .still-film .chapter[data-still='K5'] {
-    background-image: url('/film/v12/stills/K5-w960.jpg');
+    background-image: url('/film/v12j/stills/K5-w960.jpg');
     background-image: image-set(
-      url('/film/v12/stills/K5-w960.avif') type('image/avif'),
-      url('/film/v12/stills/K5-w960.jpg') type('image/jpeg')
+      url('/film/v12j/stills/K5-w960.avif') type('image/avif'),
+      url('/film/v12j/stills/K5-w960.jpg') type('image/jpeg')
     );
   }
 
   .still-film .chapter[data-still='K7'] {
-    background-image: url('/film/v12/stills/K7-w960.jpg');
+    background-image: url('/film/v12j/stills/K7-w960.jpg');
     background-image: image-set(
-      url('/film/v12/stills/K7-w960.avif') type('image/avif'),
-      url('/film/v12/stills/K7-w960.jpg') type('image/jpeg')
+      url('/film/v12j/stills/K7-w960.avif') type('image/avif'),
+      url('/film/v12j/stills/K7-w960.jpg') type('image/jpeg')
     );
   }
 
   .still-film .closing--home {
-    background-image: url('/film/v12/loop/poster-p544.jpg');
+    background-image: url('/film/v12j/loop/poster-p544.jpg');
     background-image: image-set(
-      url('/film/v12/loop/poster-p544.avif') type('image/avif'),
-      url('/film/v12/loop/poster-p544.jpg') type('image/jpeg')
+      url('/film/v12j/loop/poster-p544.avif') type('image/avif'),
+      url('/film/v12j/loop/poster-p544.jpg') type('image/jpeg')
     );
   }
 }

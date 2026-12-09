@@ -100,6 +100,8 @@ export function Print({
     const duration = (hero ? 1500 : 2000) * slow
     let t0 = 0
     let current: State = 'idle'
+    // Read once per develop (it only changes with the layout): a computed-style read every frame forces a style pass.
+    let pos = ''
     const set = (s: State) => {
       if (s === current) return
       current = s
@@ -135,14 +137,16 @@ export function Print({
         mode,
         start,
         seed,
-        objectPosition: getComputedStyle(img).objectPosition,
+        objectPosition: (pos ||= getComputedStyle(img).objectPosition),
         waves,
         drops,
         wave: wave * wave * (3 - 2 * wave),
       })
       if (!ok && !developed) {
-        // The image is not ready (or the context went): show the plain image.
+        // The image or the shader is not ready (or the context went): show the plain image, and start the develop's
+        // clock only once it can be drawn.
         if (printer.lost) finish()
+        else t0 = 0
         return
       }
       if (developed && wave === 0) finish()
@@ -202,6 +206,7 @@ export function Print({
       if (!waves) waves = printer.createWaves()
       if (!waves) return
       lastInput = performance.now()
+      if (e.type === 'pointerenter') pos = ''
       trail.move(
         (e.clientX - b.left) / b.width,
         (e.clientY - b.top) / b.height,

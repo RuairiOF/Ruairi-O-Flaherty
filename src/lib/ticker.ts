@@ -1,5 +1,6 @@
-// One animation clock for the whole site. Smooth scrolling runs first, then the film, then everything drawn
-// from the scroll position, so each frame reads the same, final scroll value.
+// One animation clock for the whole site. Smooth scrolling runs first, then the reads of the page's layout, then
+// the film, then everything drawn from the scroll position, so each frame reads the same, final scroll value and
+// every read comes before the frame's first write (a read after a write makes the browser lay the page out twice).
 
 type Tick = (time: number, dt: number) => void
 
@@ -43,6 +44,7 @@ export function onTick(fn: Tick, order = 10): () => void {
 /** Ticker orders, so the sequence inside a frame is explicit. */
 export const ORDER = {
   scroll: 0,
+  read: 5,
   film: 10,
   scene: 20,
   gl: 30,

@@ -4,7 +4,10 @@ export type GL = WebGL2RenderingContext
 
 export interface Program {
   prog: WebGLProgram
+  /** Uniform locations, filled in by ready() once the program has linked. */
   u: Record<string, WebGLUniformLocation | null>
+  names: string[]
+  ok: boolean
 }
 
 export const VERT = `#version 300 es
@@ -40,20 +43,20 @@ function shader(gl: GL, type: number, src: string): WebGLShader {
   const s = gl.createShader(type)!
   gl.shaderSource(s, src)
   gl.compileShader(s)
-  if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) {
-    const log = gl.getShaderInfoLog(s)
-    gl.deleteShader(s)
-    throw new Error(`shader: ${log}`)
-  }
   return s
 }
 
+/** Start compiling and linking a program. Nothing here waits for the GPU: call ready() before drawing with it.
+ *  (Asking for a compile or link status straight away makes the page wait while the GPU process compiles, tens
+ *  of milliseconds on a phone, in the middle of a page transition.) */
 export function program(
   gl: GL,
   frag: string,
   uniforms: string[],
   vert = VERT
 ): Program {
+  // Lets the browser compile on its own threads and answer COMPLETION_STATUS without waiting.
+  gl.getExtension('KHR_parallel_shader_compile')
   const prog = gl.createProgram()!
   const vs = shader(gl, gl.VERTEX_SHADER, vert)
   const fs = shader(gl, gl.FRAGMENT_SHADER, frag)
@@ -63,11 +66,25 @@ export function program(
   gl.linkProgram(prog)
   gl.deleteShader(vs)
   gl.deleteShader(fs)
-  if (!gl.getProgramParameter(prog, gl.LINK_STATUS))
-    throw new Error(`link: ${gl.getProgramInfoLog(prog)}`)
-  const u: Program['u'] = {}
-  for (const name of uniforms) u[name] = gl.getUniformLocation(prog, name)
-  return { prog, u }
+  return { prog, u: {}, names: uniforms, ok: false }
+}
+
+const COMPLETION_STATUS_KHR = 0x91b1
+
+/** Whether the program has compiled and linked, without waiting where the browser compiles in parallel.
+ *  Throws if it failed. */
+export function ready(gl: GL, p: Program): boolean {
+  if (p.ok) return true
+  if (
+    gl.getExtension('KHR_parallel_shader_compile') &&
+    !gl.getProgramParameter(p.prog, COMPLETION_STATUS_KHR)
+  )
+    return false
+  if (!gl.getProgramParameter(p.prog, gl.LINK_STATUS))
+    throw new Error(`link: ${gl.getProgramInfoLog(p.prog)}`)
+  for (const name of p.names) p.u[name] = gl.getUniformLocation(p.prog, name)
+  p.ok = true
+  return true
 }
 
 /** One triangle that covers the whole viewport. */

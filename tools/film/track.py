@@ -1,16 +1,29 @@
 """Phone crop for the homepage film: a 544 x 1080 window (1:2) of each 1920 x 1080 frame that pans to follow the
-subject. KEYS are (frame at 24 fps, window centre as a fraction of frame width), joined by a monotone cubic so the
-pan never overshoots. Check changes with `python tools/film/track.py --sheet out.jpg` before re-exporting."""
+subject. TRACK places the window centre (a fraction of frame width) at points named by clip and share of the clip
+(cut.at), so a new cut moves the pan with its clips; KEYS are those points in master frames, joined by a monotone
+cubic so the pan never overshoots. Check changes with `python tools/film/track.py --sheet out.jpg` before
+re-exporting. The last point must stay where the closing loop's phone crop was cut (0.520)."""
+import os
+import sys
+
 import numpy as np
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from cut import at, masters  # noqa: E402
 
 W, H = 1920, 1080
 CW = 544  # crop width in source pixels (1:2, a little wider than a 9:19.5 phone so older 9:16 phones still fill)
-KEYS = [
-    (0, 0.540), (40, 0.520), (72, 0.500), (100, 0.530), (139, 0.560), (200, 0.580), (234, 0.615),
-    (262, 0.590), (292, 0.565), (329, 0.555), (380, 0.580), (420, 0.625), (453, 0.655), (490, 0.610), (525, 0.560),
-    (560, 0.550), (620, 0.530), (679, 0.550), (740, 0.585), (801, 0.615), (850, 0.590), (890, 0.540),
-    (915, 0.520),
+TRACK = [
+    ('A', 0, 0.540), ('A', 0.29, 0.520), ('A', 0.52, 0.500), ('A', 0.72, 0.530),
+    ('T1', 0, 0.560), ('T1', 0.6421, 0.580),
+    ('T2', 0, 0.615), ('T2', 0.2947, 0.590), ('T2', 0.6105, 0.565),
+    ('B1', 0, 0.555), ('B1', 0.4113, 0.580), ('B1', 0.7339, 0.625),
+    ('B2', 0, 0.655), ('B2', 0.3458, 0.610), ('B2', 0.6729, 0.560),
+    ('C', 0, 0.550), ('C', 0.5, 0.530),
+    ('D', 0, 0.550), ('D', 0.5, 0.585),
+    ('E', 0, 0.615), ('E', 0.43, 0.590), ('E', 0.78, 0.540), ('E', 1, 0.520),
 ]
+KEYS = [(at(c, s), x) for c, s, x in TRACK]
 
 
 def pchip(xs, ys, x):
@@ -41,9 +54,11 @@ if __name__ == '__main__':
     import argparse
     from PIL import Image, ImageDraw
     ap = argparse.ArgumentParser(); ap.add_argument('--sheet'); ap.add_argument('--frames', default='')
-    ap.add_argument('--src', default='/Users/sneezebot/Projects/homepage-film/v12/out/frames')
+    import seq48
+    ap.add_argument('--src', default=seq48.SRC)
     a = ap.parse_args()
-    fr = [int(x) for x in a.frames.split(',')] if a.frames else list(range(0, 916, 26)) + [915]
+    n = masters()
+    fr = [int(x) for x in a.frames.split(',')] if a.frames else list(range(0, n, 26)) + [n - 1]
     tw, th = 384, 216; cols = 6; rows = (len(fr) + cols - 1) // cols
     sheet = Image.new('RGB', (cols * tw, rows * th)); d = ImageDraw.Draw(sheet)
     for k, f in enumerate(fr):

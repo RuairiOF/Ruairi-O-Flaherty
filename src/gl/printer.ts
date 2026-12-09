@@ -11,6 +11,7 @@ import {
   getGL,
   loseContext,
   program,
+  ready,
 } from './gl'
 import { Waves } from './waves'
 import { imgInfo } from '../lib/images'
@@ -260,9 +261,11 @@ class Printer {
   /** Draw one frame of a print into its own canvas. False when it could not (image not ready, context lost). */
   draw(f: PrintFrame): boolean {
     if (this.lost) return false
+    const gl = this.gl
+    // Still compiling (off the page's thread): the print waits a frame or two before it starts to develop.
+    if (!ready(gl, this.prog)) return false
     const tex = this.texture(f.img)
     if (!tex) return false
-    const gl = this.gl
     const target = f.target
     const box = target.getBoundingClientRect()
     if (!box.width || !box.height) return false

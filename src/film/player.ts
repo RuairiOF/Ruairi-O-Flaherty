@@ -2,10 +2,13 @@
 // 48 fps frame for it (no easing, no blending) and draws that frame on a canvas. Frames are fetched and
 // decoded in a worker; the page keeps a window of decoded frames around the reader. At the last frame the
 // closing loop video takes over from the canvas, showing the identical picture, and starts playing.
+// The film is H.264 decoded with WebCodecs (h264.worker.ts); browsers without it get the AVIF frames
+// (loader.worker.ts).
 
 import { LAST, UNITS, frame48, masterAt } from './timeline'
 import { FILM_BASE, LOOP, type Profile } from './assets'
 import type { FromWorker, ToWorker } from './loader.worker'
+import type { FromH264, ToH264 } from './h264.worker'
 import { ORDER, onTick } from '../lib/ticker'
 import { scrollTarget } from '../lib/smooth'
 
@@ -58,6 +61,16 @@ interface Probe {
 }
 
 const CAP: Record<Profile, number> = { w1920: 40, w1280: 64, p544: 64 }
+// With H.264 the page holds a window of frames around the reader. The window ahead is a whole group of pictures
+// and a margin, so each group is decoded once as the reader moves through it (a 1920 frame is 8.3 MB).
+const HOLD: Record<Profile, { ahead: number; behind: number }> = {
+  w1920: { ahead: 56, behind: 8 },
+  w1280: { ahead: 60, behind: 12 },
+  p544: { ahead: 90, behind: 20 },
+}
+const forceAvif = () =>
+  typeof location !== 'undefined' &&
+  new URLSearchParams(location.search).get('film') === 'avif'
 const SRC_W: Record<Profile, number> = { w1920: 1920, w1280: 1280, p544: 544 }
 const SRC_H: Record<Profile, number> = { w1920: 1080, w1280: 720, p544: 1080 }
 
@@ -69,18 +82,10 @@ export function chooseProfile(
   if (aspect <= 0.62) return { profile: 'p544', tracked: false }
   const dpr = Math.min(window.devicePixelRatio || 1, 2)
   const coverW = Math.max(w, (h * 16) / 9) * dpr
-  const c = (
-    navigator as Navigator & {
-      connection?: { effectiveType?: string; downlink?: number }
-    }
-  ).connection
-  const slow =
-    !!c &&
-    (c.effectiveType === '2g' ||
-      c.effectiveType === '3g' ||
-      (c.downlink !== undefined && c.downlink < 2.5))
+  // The picture follows the screen alone. (Chrome's own guess at the connection speed is often far below the real
+  // speed, 1.6 Mbit/s on a fast line, and choosing on it put 720p frames on 1080p screens.)
   return {
-    profile: coverW > 1400 && !slow ? 'w1920' : 'w1280',
+    profile: coverW > 1400 ? 'w1920' : 'w1280',
     tracked: aspect < 1.25,
   }
 }
@@ -97,6 +102,28 @@ export class FilmPlayer {
   private errors = 0
   private data: FilmData | null = null
   private worker: Worker | null = null
+  /** How the frames arrive: H.264 through WebCodecs, or AVIF stills where WebCodecs or H.264 is missing. */
+  mode: 'h264' | 'avif' = 'h264'
+  /** WebCodecs reports a hardware decoder. */
+  hardware = false
+  private gop = 32
+  /** Key frames within this many groups of the reader are kept (the worker's COVER). */
+  private cover = 2
+  private lo = 0
+  private hi = -1
+  /** Animation frames since the page last scrolled. (The film frame alone can stand still while the page scrolls on,
+   *  where the pacing holds a frame.) */
+  private still = 0
+  /** Scroll speed in screen heights a second, smoothed, and the scroll position and time of the last frame. */
+  private scrollSpeed = 0
+  private prevY = NaN
+  private prevAt = 0
+  /** The glide's end, and when it last moved (a wheel still turning moves it on every notch). */
+  private targetRef = -1
+  private targetAt = 0
+  private sentSettled = false
+  private sentRest = false
+  private sentY = NaN
   private bitmaps = new Map<number, ImageBitmap>()
   private profile: Profile = 'w1280'
   private tracked = false
@@ -110,6 +137,8 @@ export class FilmPlayer {
   private wanted = -1
   private drawn = -1
   private lastScroll = -1
+  /** The frame the page last heard about: a frame that lands after the scroll stops still moves the overlays. */
+  private sentDrawn = -1
   private lastFocus = -1
   private lastStride = 1
   private dir = 1
@@ -179,12 +208,15 @@ export class FilmPlayer {
     }
     this.video.addEventListener('loadeddata', this.onVideoData)
     ;(window as unknown as { __film?: FilmPlayer }).__film = this
+    if (forceAvif() || typeof VideoDecoder === 'undefined') this.mode = 'avif'
+    // The frames start downloading at once; the crop and brightness data arrive alongside.
+    this.startWorker()
     fetch(`${FILM_BASE}/data.json`)
       .then(r => r.json())
       .then((d: FilmData) => {
         if (this.destroyed) return
         this.data = d
-        this.startWorker()
+        this.placeVideo()
         this.start()
       })
       .catch(() => {
@@ -351,7 +383,7 @@ export class FilmPlayer {
       window.scrollTo(0, Math.round(this.top + u * this.unitPx))
     const next = chooseProfile(this.cssW, this.cssH)
     this.tracked = next.tracked
-    if (this.data && next.profile !== before) {
+    if (this.worker && next.profile !== before) {
       this.profile = next.profile
       this.bitmaps.forEach(b => b.close())
       this.bitmaps.clear()
@@ -362,6 +394,7 @@ export class FilmPlayer {
     this.placeVideo()
     this.drawn = -1
     this.lastScroll = -1
+    this.sentDrawn = -1
     // Ask again for the frames around the reader: a new worker (or the same position) needs a fresh request.
     this.wanted = -1
   }
@@ -371,11 +404,27 @@ export class FilmPlayer {
     this.profile = pick.profile
     this.tracked = pick.tracked
     this.placeVideo()
+    const focus = frame48(masterAt(Math.max(0, this.scrollUnits())))
+    this.lo = 0
+    this.hi = -1
+    if (this.mode === 'h264') {
+      const worker = new Worker(new URL('./h264.worker.ts', import.meta.url), {
+        type: 'module',
+      })
+      worker.onmessage = (e: MessageEvent<FromH264>) => this.onH264(e.data)
+      worker.postMessage({
+        type: 'init',
+        profile: this.profile,
+        focus,
+      } satisfies ToH264)
+      this.worker = worker
+      this.lastFocus = -1
+      return
+    }
     const worker = new Worker(new URL('./loader.worker.ts', import.meta.url), {
       type: 'module',
     })
     worker.onmessage = (e: MessageEvent<FromWorker>) => this.onWorker(e.data)
-    const focus = frame48(masterAt(this.scrollUnits()))
     const msg: ToWorker = {
       type: 'init',
       base: `${FILM_BASE}/${this.profile}`,
@@ -389,7 +438,27 @@ export class FilmPlayer {
     this.lastFocus = -1
   }
 
-  private onWorker(m: FromWorker) {
+  private onH264(m: FromH264) {
+    if (m.type === 'unsupported') {
+      // No H.264 decoder here after all: the AVIF frames instead.
+      this.worker?.terminate()
+      this.worker = null
+      this.mode = 'avif'
+      if (!this.destroyed) this.startWorker()
+      this.wanted = -1
+      return
+    }
+    if (m.type === 'ready') {
+      this.hardware = m.hardware
+      this.gop = m.gop
+      this.cover = m.cover
+      this.wanted = -1
+      return
+    }
+    this.onWorker(m)
+  }
+
+  private onWorker(m: FromWorker | FromH264) {
     if (m.type === 'error') {
       this.errors++
       if (this.decoded === 0 && this.errors >= 4 && !this.destroyed) {
@@ -408,32 +477,49 @@ export class FilmPlayer {
     if (old) old.close()
     this.bitmaps.set(m.index, m.bitmap)
     this.evict()
+    // Drawn on the next animation frame, never here: drawing between frames makes the canvas flush on its own
+    // and wait for the GPU, once for every frame that arrives.
     if (
-      m.index === this.wanted ||
-      (this.drawn !== this.wanted &&
-        Math.abs(m.index - this.wanted) < Math.abs(this.drawn - this.wanted))
-    ) {
+      this.mode === 'avif' &&
+      m.index === this.wanted &&
+      this.drawn !== m.index
+    )
       this.draw(m.index)
-    }
+  }
+
+  private cap(): number {
+    if (this.mode === 'avif') return CAP[this.profile]
+    const h = HOLD[this.profile]
+    return Math.max(h.ahead, this.gop + 8) + h.behind + 2 + 2 * this.cover + 1
   }
 
   private evict() {
-    const cap = CAP[this.profile]
+    const cap = this.cap()
     if (this.bitmaps.size <= cap) return
     const centre = this.wanted < 0 ? 0 : this.wanted
-    const ranked = [...this.bitmaps.keys()].sort((a, b) => {
-      const da =
-        Math.abs(a - centre) * (Math.sign(a - centre) === this.dir ? 1 : 2.5)
-      const db =
-        Math.abs(b - centre) * (Math.sign(b - centre) === this.dir ? 1 : 2.5)
-      return db - da
-    })
+    const h264 = this.mode === 'h264'
+    const reach = this.cover * this.gop
+    const score = (i: number) =>
+      // The key frames near the reader stand in while a slow connection catches up, so they go last.
+      h264 && i % this.gop === 0 && Math.abs(i - centre) <= reach
+        ? -1
+        : Math.abs(i - centre) *
+            (Math.sign(i - centre) === this.dir ? 1 : 2.5) +
+          (h264 && (i < this.lo || i > this.hi) ? 1e6 : 0)
+    const ranked = [...this.bitmaps.keys()].sort((a, b) => score(b) - score(a))
+    const dropped: number[] = []
     for (const i of ranked) {
       if (this.bitmaps.size <= cap) break
       if (i === this.drawn) continue
       this.bitmaps.get(i)?.close()
       this.bitmaps.delete(i)
+      dropped.push(i)
     }
+    if (h264 && dropped.length && this.worker)
+      this.worker.postMessage({
+        type: 'drop',
+        frames: dropped,
+      } satisfies ToH264)
   }
 
   private scrollUnits(): number {
@@ -452,24 +538,42 @@ export class FilmPlayer {
       if (this.wanted >= 0) {
         const d = index - this.wanted
         this.dir = d >= 0 ? 1 : -1
-        this.velocity = this.velocity * 0.6 + Math.abs(d) * 0.4
+        // More than two groups in one frame is a cut (a jump, or the first step of a long glide), not a speed.
+        this.velocity =
+          Math.abs(d) > 2 * this.gop
+            ? 0
+            : this.velocity * 0.6 + Math.abs(d) * 0.4
         this.jump = Math.abs(d)
         this.jumpPx = y - this.movedY
       }
       this.wanted = index
       this.movedY = y
-      this.request(index, y)
+      if (this.mode === 'avif') this.request(index, y)
     } else {
       this.velocity *= 0.85
     }
+    this.still = y === this.lastScroll ? this.still + 1 : 0
+    const now = performance.now()
+    if (Number.isFinite(this.prevY) && now > this.prevAt) {
+      const du = Math.abs(y - this.prevY) / this.unitPx
+      // More than two screens in one frame is a jump, not a speed.
+      this.scrollSpeed =
+        du > 2
+          ? 0
+          : this.scrollSpeed * 0.7 + (du / ((now - this.prevAt) / 1000)) * 0.3
+    }
+    this.prevY = y
+    this.prevAt = now
+    if (this.mode === 'h264') this.focus(index, u, y)
     if (index !== this.drawn) {
       const best = this.bestAvailable(index)
       if (best >= 0 && best !== this.drawn) this.draw(best)
     }
     this.handover(index)
     this.updateTones(t)
-    if (y !== this.lastScroll || moved) {
+    if (y !== this.lastScroll || moved || this.drawn !== this.sentDrawn) {
       this.lastScroll = y
+      this.sentDrawn = this.drawn
       this.onFrame({ u, t, index, drawn: this.drawn })
     }
     // probe
@@ -486,6 +590,54 @@ export class FilmPlayer {
     }
     if (!p.firstExactAt && this.drawn === index && this.drawn >= 0)
       p.firstExactAt = performance.now()
+  }
+
+  /** Tell the H.264 worker where the reader is, where it is heading, and which frames to hold. */
+  private focus(index: number, u: number, y: number) {
+    if (!this.worker) return
+    // The window of frames to hold: a group of pictures and a margin ahead, a few behind.
+    const h = HOLD[this.profile]
+    const ahead = Math.max(h.ahead, this.gop + 8)
+    const lo = Math.max(0, this.dir >= 0 ? index - h.behind : index - ahead)
+    const hi = Math.min(LAST, this.dir >= 0 ? index + ahead : index + h.behind)
+    // Where the glide ends, and whether new input is still moving that end on.
+    const tu = (scrollTarget() - this.top) / this.unitPx
+    const target = frame48(masterAt(Math.max(0, Math.min(tu, UNITS))))
+    const now = performance.now()
+    if (Math.abs(target - this.targetRef) > 1) {
+      this.targetRef = target
+      this.targetAt = now
+    }
+    const settled = now - this.targetAt > 150
+    const rest = this.still >= 6 || this.scrollSpeed === 0
+    // Sent whenever the page scrolls, even where the pacing holds the frame: the worker times its downloads by
+    // where the reader is.
+    if (
+      index === this.lastFocus &&
+      y === this.sentY &&
+      lo === this.lo &&
+      hi === this.hi &&
+      settled === this.sentSettled &&
+      rest === this.sentRest
+    )
+      return
+    this.sentY = y
+    this.lo = lo
+    this.hi = hi
+    this.lastFocus = index
+    this.sentSettled = settled
+    this.sentRest = rest
+    this.worker.postMessage({
+      type: 'focus',
+      frame: index,
+      dir: this.dir,
+      u,
+      speed: rest ? 0 : this.scrollSpeed,
+      target,
+      settled,
+      lo,
+      hi,
+    } satisfies ToH264)
   }
 
   private request(index: number, y: number) {
@@ -547,7 +699,7 @@ export class FilmPlayer {
 
   private bestAvailable(index: number): number {
     if (this.bitmaps.has(index)) return index
-    for (let k = 1; k <= 96; k++) {
+    for (let k = 1; k <= 160; k++) {
       const behind = index - this.dir * k
       const ahead = index + this.dir * k
       if (this.bitmaps.has(behind)) return behind
@@ -583,6 +735,11 @@ export class FilmPlayer {
   /** The frame on screen, for the probe and tests. */
   get drawnIndex(): number {
     return this.drawn
+  }
+
+  /** The frame the scroll position asks for, for the probe and tests. */
+  get wantedIndex(): number {
+    return this.wanted
   }
 
   /** Line the loop video up with the canvas: same crop, same size. */

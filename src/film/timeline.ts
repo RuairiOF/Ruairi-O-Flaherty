@@ -9,6 +9,17 @@ export const UNITS: number = data.units
 export const MASTERS: number = data.masterFrames
 export const LAST = (MASTERS - 1) * 2
 export const KEYS = data.keys as Record<string, number>
+/** Each clip's span in master frames, from its first keyframe to its last (neighbouring clips share a keyframe). */
+export const SPANS = data.spans as Record<string, number[]>
+
+/** The master frame at share s of a clip (0 at its first keyframe, 1 at its last), rounded to a whole frame.
+ *  Everything placed on the film is placed this way or on a keyframe, so a new cut moves it with its clips
+ *  (as tools/film/cut.py does for the trackers). */
+export function at(clip: string, s: number): number {
+  const span = SPANS[clip]
+  if (!span) throw new Error(`no clip ${clip} in the film's timeline`)
+  return Math.round(span[0] + s * (span[1] - span[0]))
+}
 
 /** Fractional master frame at a scroll position in units. Holds return the same frame for a stretch. */
 export function masterAt(u: number): number {
@@ -55,21 +66,21 @@ export { smooth as smoothstep }
 
 // The camera, for the readout in the bottom-left corner: [master frame, metres from sea level, pitch in degrees].
 const CAMERA: [number, number, number][] = [
-  [0, 38, 0],
-  [40, 41, -8],
-  [100, 78, -62],
-  [139, 96, -90],
-  [329, 96, -90],
-  [360, 84, -90],
-  [420, 22, -90],
-  [453, -2, -90],
-  [500, -6.5, -62],
-  [560, -11.5, -26],
-  [679, -9.0, -20],
-  [740, -11.0, -9],
-  [801, -12.6, 0],
-  [860, -12.6, 34],
-  [915, -12.6, 62],
+  [KEYS.K1, 38, 0],
+  [at('A', 0.29), 41, -8],
+  [at('A', 0.72), 78, -62],
+  [KEYS.K2, 96, -90],
+  [KEYS.K4, 96, -90],
+  [at('B1', 0.25), 84, -90],
+  [at('B1', 0.73), 22, -90],
+  [KEYS.K4B, -2, -90],
+  [at('B2', 0.44), -6.5, -62],
+  [KEYS.K5, -11.5, -26],
+  [KEYS.K6, -9.0, -20],
+  [at('D', 0.5), -11.0, -9],
+  [KEYS.K7, -12.6, 0],
+  [at('E', 0.52), -12.6, 34],
+  [KEYS.K8, -12.6, 62],
 ]
 
 export function cameraAt(t: number): { metres: number; pitch: number } {

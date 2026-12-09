@@ -1,7 +1,14 @@
 // A height-field wave simulation in two half-float textures (red: height, green: velocity), stepped on the GPU.
 // Used by the water over the closing loop and by the prints when they are rinsed under the cursor.
 
-import { type GL, type Program, framebuffer, program, texture } from './gl'
+import {
+  type GL,
+  type Program,
+  framebuffer,
+  program,
+  ready,
+  texture,
+} from './gl'
 
 const STEP = `#version 300 es
 precision highp float;
@@ -107,6 +114,8 @@ export class Waves {
     if (!this.w) return
     const gl = this.gl
     const p = stepProgram(gl)
+    // Still compiling: the drops wait for the next frame.
+    if (!ready(gl, p)) return
     gl.useProgram(p.prog)
     gl.bindVertexArray(this.vao)
     gl.disable(gl.BLEND)

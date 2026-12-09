@@ -4,9 +4,16 @@
  * engines read the content), then writes 404.html, sitemap.xml and robots.txt. Runs after `vite build` (client) and
  * `vite build --ssr src/entry-server.tsx` (server bundle in dist-ssr).
  */
-import { mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import {
+  mkdirSync,
+  readdirSync,
+  readFileSync,
+  rmSync,
+  writeFileSync,
+} from 'node:fs'
 import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
+import { FILM_BASE } from '../src/film/assets'
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..')
 const dist = join(root, 'dist')
@@ -31,10 +38,25 @@ if (
   )
 }
 
+// The stills in the CSS must come from the current cut (FILM_BASE in src/film/assets.ts), whose folder a new cut renames.
+for (const f of readdirSync(join(dist, 'assets')).filter(n =>
+  n.endsWith('.css')
+)) {
+  for (const m of readFileSync(join(dist, 'assets', f), 'utf8').matchAll(
+    /\/film\/([\w.-]+)\//g
+  )) {
+    if (`/film/${m[1]}` !== FILM_BASE) {
+      throw new Error(
+        `${f} points at /film/${m[1]} but the cut is ${FILM_BASE}: update the URLs in src/styles/home.css`
+      )
+    }
+  }
+}
+
 // The homepage's first frame, fetched with the HTML so the film is there at first paint.
 const homePreload = [
-  '<link rel="preload" as="image" type="image/avif" href="/film/v12/w1920/0000.avif" media="(min-aspect-ratio: 31/50)" fetchpriority="high" />',
-  '<link rel="preload" as="image" type="image/avif" href="/film/v12/p544/0000.avif" media="(max-aspect-ratio: 31/50)" fetchpriority="high" />',
+  `<link rel="preload" as="image" type="image/avif" href="${FILM_BASE}/w1920/0000.avif" media="(min-aspect-ratio: 31/50)" fetchpriority="high" />`,
+  `<link rel="preload" as="image" type="image/avif" href="${FILM_BASE}/p544/0000.avif" media="(max-aspect-ratio: 31/50)" fetchpriority="high" />`,
 ].join('\n    ')
 
 function page(head: string, html: string, path: string): string {

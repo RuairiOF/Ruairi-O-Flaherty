@@ -2,6 +2,7 @@
 // Page regions register themselves; the film sets its own tone each frame from measured brightness.
 
 import { useSyncExternalStore } from 'react'
+import { ORDER, onTick } from './ticker'
 
 export type Tone = 'ink' | 'light'
 export interface NavState {
@@ -58,7 +59,7 @@ type Tones = { left: Tone; right: Tone; links?: Tone[]; solid?: boolean }
 type RegionTone = Tone | Tones | (() => Tones | null)
 type Region = { el: Element; tone: RegionTone; priority: number }
 const regions = new Set<Region>()
-let raf = 0
+let pending: (() => void) | null = null
 
 /** Register an area that decides the navbar colour while it is under the navbar. Higher priority wins. */
 export function addToneRegion(
@@ -76,7 +77,8 @@ export function addToneRegion(
 }
 
 function update() {
-  raf = 0
+  pending?.()
+  pending = null
   const probe = 34
   let found: Tones | null = null
   let best = -Infinity
@@ -112,9 +114,11 @@ function update() {
     })
 }
 
+/** Work out the navbar colour on the next frame, in the ticker's read slot: before anything writes to the page,
+ *  so measuring the regions never forces a second layout. */
 export function scheduleTone(): void {
-  if (typeof window === 'undefined' || raf) return
-  raf = requestAnimationFrame(update)
+  if (typeof window === 'undefined' || pending) return
+  pending = onTick(update, ORDER.read)
 }
 
 if (typeof window !== 'undefined') {

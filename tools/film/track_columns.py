@@ -1,17 +1,20 @@
-"""Where the seven printed columns stand in the projects shot, frame by frame, for the homepage's callouts.
+"""Where the seven columns stand in the projects shot, frame by frame, for the homepage's callouts.
 
 In the projects chapter the seven columns on the sea floor are the seven projects: each gets a numbered balloon with a
 leader line to the top of its column. This finds the top of every column in each 48 fps frame of the shot.
 
-The columns are grey and the water is blue, so a green-to-blue ratio separates them. Scanning down from the water,
-the first column pixel in each image column traces a staircase (each column is shorter on screen than the one in
-front of it), and every step of the staircase is one column's top. Tracking starts on the held frame (K7) and walks
-out in both directions, matching each column to the step nearest where it was in the previous frame. Positions are
-smoothed over a few frames to take out the generated footage's shimmer.
+The columns are grey and the water is blue, so a green-to-blue ratio separates them (the sand passes too, so the
+search stops just above the sand line, found on each frame). Scanning down from the water, the first column pixel in
+each image column traces a staircase, and every step of the staircase is one column's top: the six finished columns
+step up from the farthest to the nearest finished one, and the half-built column in front of them, which the arm is
+printing, shows as a low step between the tall column and the print head. The seven steps from the left are the
+columns (the print head and arm come after them). Tracking starts on the held frame (K7) and walks out in both
+directions, matching each column to the step nearest where it was in the previous frame. Positions are smoothed
+over a few frames to take out the generated footage's shimmer.
 
 Output: src/content/columns.json, {from, to, tops: [[x1, y1, ..., x7, y7] per frame]} in 1920 x 1080 frame pixels,
-nearest column first. The anchor is the middle of the visible part of each column's top.
-Run with the homepage-film venv: ~/Projects/homepage-film/.venv/bin/python tools/film/track_columns.py
+nearest column first. The anchor is the middle of the visible part of each column's top (at most 45 px in from its
+left end). Run with the homepage-film venv: ~/Projects/homepage-film/.venv/bin/python tools/film/track_columns.py
 """
 import json
 import sys
@@ -19,22 +22,30 @@ from pathlib import Path
 
 import cv2
 import numpy as np
-from PIL import Image
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import seq48  # noqa: E402
+from cut import keys  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[2]
-FRAMES = ROOT / 'public/film/v12/w1920'
 OUT = ROOT / 'src/content/columns.json'
-HELD = 1602  # K7, master 801
-FIRST, LAST = 1566, 1662
-X0, X1, Y0, Y1 = 640, 1140, 250, 760
+HELD = 2 * keys()['K7']  # the held frame of the projects shot (48 fps)
+FIRST, LAST = HELD - 36, HELD + 60  # the shot's span around it
+X0, X1, Y0 = 0, 1920, 200  # the search: below the bright water under the surface, down to the sand line
 
 
 def staircase(index: int) -> list[tuple[int, int, int]]:
     """Steps of the columns' top outline: (left x, right x, top y), left to right."""
-    a = np.asarray(Image.open(FRAMES / f'{index:04d}.avif').convert('RGB'), dtype=np.float32)
+    a = np.asarray(seq48.frame(index)[0], dtype=np.float32)
     r, g, b = a[..., 0], a[..., 1], a[..., 2]
     mask = ((g / (b + 1) > 0.8) & (g + r > 70)).astype(np.uint8)
     mask = cv2.morphologyEx(mask, cv2.MORPH_OPEN, np.ones((3, 3), np.uint8))
+    # The sand line: from the bottom up, the last row where the open sea on the left is mostly sand.
+    rows = mask[:, :500].mean(axis=1)
+    sand = len(rows)
+    while sand > Y0 and rows[sand - 1] >= 0.5:
+        sand -= 1
+    Y1 = sand - 6
     sub = mask[Y0:Y1, X0:X1]
     # The first pixel of a run of six, so a speck of caustic light does not count as a top.
     solid = cv2.erode(sub, np.ones((6, 1), np.uint8), anchor=(0, 0))
@@ -47,8 +58,8 @@ def staircase(index: int) -> list[tuple[int, int, int]]:
         if x == len(top) or abs(top[x] - top[x - 1]) > 5:
             if x - start >= 5:
                 y = float(np.median(top[start:x]))
-                # Not the open sand (bottom), nor the print head running off the top of the search band.
-                if Y0 + 5 < y < Y1 - 30:
+                # Not the sand at the line (bottom), nor anything running off the top of the search band.
+                if Y0 + 5 < y < sand - 18:
                     steps.append((start + X0, x - 1 + X0, y))
             start = x
     # The print head's nozzle touches the nearest column and splits its top in two: join steps at the same height
@@ -64,22 +75,19 @@ def staircase(index: int) -> list[tuple[int, int, int]]:
     return merged
 
 
-def anchor(step: tuple[int, int, int], near: bool) -> tuple[float, float]:
+def anchor(step: tuple[int, int, int]) -> tuple[float, float]:
     left, right, y = step
-    # The nearest column's top is partly hidden by the print head above it: anchor on its left part.
-    width = min(right - left, 90 if near else 60)
-    return left + width / 2, y
+    return left + min(right - left, 90) / 2, y
 
 
 def main() -> None:
     held = staircase(HELD)
-    # The seven steps to the right of the open water, far to near; the nearest is the highest.
-    cols = sorted(held, key=lambda s: s[0])
-    cols = [s for s in cols if s[2] < 600][-7:]
+    # The first seven steps from the left, far to near; the print head and arm come after them.
+    cols = sorted(held, key=lambda s: s[0])[:7]
     if len(cols) != 7:
         sys.exit(f'expected 7 columns on the held frame, found {len(cols)}: {cols}')
     cols = cols[::-1]  # nearest first
-    track: dict[int, list[tuple[float, float]]] = {HELD: [anchor(s, i == 0) for i, s in enumerate(cols)]}
+    track: dict[int, list[tuple[float, float]]] = {HELD: [anchor(s) for s in cols]}
     for direction in (1, -1):
         last = cols
         i = HELD + direction
@@ -99,7 +107,7 @@ def main() -> None:
                     now.append((l0 + dx, r0 + dx, y0 + dy))
                 else:
                     now.append((l0, r0, y0))
-            track[i] = [anchor(s, k == 0) for k, s in enumerate(now)]
+            track[i] = [anchor(s) for s in now]
             last = now
             i += direction
     frames = sorted(track)

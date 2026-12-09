@@ -4,6 +4,11 @@ In the 3D printing chapter a leader runs from the newest entry on the sheet to t
 The head is a silver cylinder with a blue band and a cone, distinct from the water and the paste, so it is followed by
 matching the previous frame's patch around it in the next frame (a small search window: the camera moves smoothly).
 Tracking starts from the tip found by eye on one frame and walks out both ways; the path is smoothed over a few frames.
+The nozzle may travel along the wall as it prints, so the search window follows it frame to frame. Where the match
+fails (the head leaves the picture or is hidden) the track ends there, and the output covers the frames it found.
+
+On a new cut, read the start frame, the tip and the head's box off the printing shot by eye and pass them in:
+    --start 1180 --tip 940,495 --box 900,330,90,170 [--search 40]
 
 Output: src/content/nozzle.json, {from, to, tips: [x, y per frame]} in 1920 x 1080 frame pixels.
 Run with the homepage-film venv: ~/Projects/homepage-film/.venv/bin/python tools/film/track_nozzle.py
@@ -14,22 +19,37 @@ from pathlib import Path
 
 import cv2
 import numpy as np
-from PIL import Image
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import seq48  # noqa: E402
+from cut import keys  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[2]
-FRAMES = ROOT / 'public/film/v12/w1920'
 OUT = ROOT / 'src/content/nozzle.json'
-START, TIP = 1180, (940.0, 495.0)  # the tip of the cone, read off frame 1180
-BOX = (900, 330, 90, 170)  # x, y, w, h: the cylinder, its band and the cone on that frame
-FIRST, LAST = 1124, 1372
+# This cut's values, read by eye: the tip of the cone on frame 1180, and the cylinder, its band and the cone there.
+START, TIP = 1180, (940.0, 495.0)
+BOX = (900, 330, 90, 170)  # x, y, w, h
+# The printing shot (clip C) and a little of the next.
+FIRST, LAST = 2 * keys()['K5'] + 4, 2 * keys()['K6'] + 14
 SEARCH = 40
 
 
 def load(index: int) -> np.ndarray:
-    return cv2.cvtColor(np.asarray(Image.open(FRAMES / f'{index:04d}.avif').convert('RGB')), cv2.COLOR_RGB2BGR)
+    return cv2.cvtColor(np.asarray(seq48.frame(index)[0]), cv2.COLOR_RGB2BGR)
 
 
 def main() -> None:
+    global START, TIP, BOX, SEARCH
+    import argparse
+    ap = argparse.ArgumentParser()
+    ap.add_argument('--start', type=int, default=START)
+    ap.add_argument('--tip', default=f'{TIP[0]:.0f},{TIP[1]:.0f}')
+    ap.add_argument('--box', default=','.join(str(v) for v in BOX))
+    ap.add_argument('--search', type=int, default=SEARCH)
+    a = ap.parse_args()
+    START, SEARCH = a.start, a.search
+    TIP = tuple(float(v) for v in a.tip.split(','))
+    BOX = tuple(int(v) for v in a.box.split(','))
     tips = {START: np.array(TIP)}
     for direction in (1, -1):
         prev = load(START)
@@ -44,7 +64,8 @@ def main() -> None:
             score = cv2.matchTemplate(window, patch, cv2.TM_CCOEFF_NORMED)
             _, best, _, at = cv2.minMaxLoc(score)
             if best < 0.8:
-                sys.exit(f'lost the nozzle at frame {i} (match {best:.2f})')
+                print(f'lost the nozzle at frame {i} (match {best:.2f}): the track ends there', file=sys.stderr)
+                break
             nx, ny = sx + at[0], sy + at[1]
             tip = tip + (nx - x, ny - y)
             x, y = nx, ny

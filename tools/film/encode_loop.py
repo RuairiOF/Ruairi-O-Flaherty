@@ -5,20 +5,26 @@ Loop: the 97-frame K8 loop (its first frame is the film's last), encoded as AV1 
 decode it to the same colours as the AVIF frames. Posters are the loop's first frame.
 Stills: keyframes at 1920 and 960 wide, AVIF and JPEG.
 
-    ~/Projects/homepage-film/.venv/bin/python tools/film/encode_loop.py
+    ~/Projects/homepage-film/.venv/bin/python tools/film/encode_loop.py [--stills]
+
+--stills writes the stills alone: a new cut whose loop is unchanged copies loop/ from the previous cut's folder.
 """
 import json
 import subprocess
+import sys
 from pathlib import Path
 
 from PIL import Image
 
-ROOT = Path(__file__).resolve().parents[2]
-SRC = Path.home() / 'Projects/homepage-film/v12/out'
-OUT = ROOT / 'public/film/v12'
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import seq48  # noqa: E402
+from cut import keys  # noqa: E402
+
+SRC = Path(seq48.SRC).parent  # the film session's out/: frames/ and loop_frames/
+OUT = Path(seq48.web_dir())
 LOOP = OUT / 'loop'
 STILLS = OUT / 'stills'
-KEYS = {'K1': 0, 'K2': 139, 'K3': 234, 'K4': 329, 'K4B': 453, 'K5': 560, 'K6': 679, 'K7': 801, 'K8': 915}
+KEYS = keys()
 
 TAGS = ['-color_primaries', 'bt709', '-color_trc', 'bt709', '-colorspace', 'bt709', '-color_range', 'tv']
 SCALE = 'scale=out_color_matrix=bt709:out_range=tv:flags=lanczos+accurate_rnd+full_chroma_int'
@@ -45,23 +51,27 @@ def save(im, stem, avif_q=62, jpg_q=84):
 
 
 def main():
-    LOOP.mkdir(parents=True, exist_ok=True)
+    import argparse
+    ap = argparse.ArgumentParser()
+    ap.add_argument('--stills', action='store_true', help='write the stills alone')
+    a = ap.parse_args()
     STILLS.mkdir(parents=True, exist_ok=True)
-    data = json.loads((OUT / 'data.json').read_text())
-    cx = data['crop_x'][-1]
-    cw = data['crop_w']
-
-    first = Image.open(SRC / 'loop_frames/0000.png').convert('RGB')
-    save(first, LOOP / 'poster-w1920', avif_q=60)
-    save(first.crop((cx, 0, cx + cw, 1080)), LOOP / 'poster-p544', avif_q=60)
-    encode(None, 'loop-w1920')
-    encode((cw, 1080, cx), 'loop-p544')
+    if not a.stills:
+        LOOP.mkdir(parents=True, exist_ok=True)
+        data = json.loads((OUT / 'data.json').read_text())
+        cx = data['crop_x'][-1]
+        cw = data['crop_w']
+        first = Image.open(SRC / 'loop_frames/0000.png').convert('RGB')
+        save(first, LOOP / 'poster-w1920', avif_q=60)
+        save(first.crop((cx, 0, cx + cw, 1080)), LOOP / 'poster-p544', avif_q=60)
+        encode(None, 'loop-w1920')
+        encode((cw, 1080, cx), 'loop-p544')
 
     for key, f in KEYS.items():
         im = Image.open(SRC / f'frames/{f:04d}.png').convert('RGB')
         save(im, STILLS / f'{key}-w1920')
         save(im.resize((960, 540), Image.LANCZOS), STILLS / f'{key}-w960', avif_q=60, jpg_q=82)
-    for p in sorted(LOOP.iterdir()) + sorted(STILLS.iterdir()):
+    for p in (sorted(LOOP.iterdir()) if LOOP.is_dir() else []) + sorted(STILLS.iterdir()):
         print(p.name, p.stat().st_size // 1024, 'KB')
 
 
