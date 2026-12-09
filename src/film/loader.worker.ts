@@ -33,6 +33,7 @@ let stride = 1
 let blobs: (Blob | null)[] = []
 let state = new Uint8Array(0) // 0 pending, 1 fetching, 2 have, 3 failed
 let inflight = 0
+let coverInflight = 0
 let loaded = 0
 let wanted: number[] = []
 let wantedSet = new Set<number>()
@@ -80,12 +81,42 @@ function next(): number {
   return best
 }
 
+// Coverage: the nearest missing frame of the coarsest layer that still has gaps (every 32nd, 16th, then 8th
+// frame), ahead of the reader before behind. Some downloads always go to it, so while the reader keeps moving
+// the layer keeps filling in and a fast scroll lands near a frame anywhere in the film.
+function nextCover(): number {
+  for (const step of [32, 16, 8]) {
+    let best = -1
+    let bestD = Infinity
+    for (let j = 0; j < count; j += step) {
+      if (state[j] !== 0) continue
+      const d = j - focus
+      const cost = Math.abs(d) * (d * dir >= 0 ? 1 : 1.5)
+      if (cost < bestD) {
+        bestD = cost
+        best = j
+      }
+    }
+    if (best >= 0) return best
+  }
+  return -1
+}
+
 function pump() {
   while (inflight < fetchers) {
-    const j = next()
+    // One download in six goes to coverage, two when the scroll is fast.
+    const coverSlots = stride > 2 ? 2 : 1
+    let cover = false
+    let j = -1
+    if (coverInflight < coverSlots) {
+      j = nextCover()
+      cover = j >= 0
+    }
+    if (j < 0) j = next()
     if (j < 0) return
     state[j] = 1
     inflight++
+    if (cover) coverInflight++
     fetch(url(j))
       .then(r => {
         if (!r.ok) throw new Error(String(r.status))
@@ -105,6 +136,7 @@ function pump() {
       })
       .finally(() => {
         inflight--
+        if (cover) coverInflight--
         pump()
       })
   }
