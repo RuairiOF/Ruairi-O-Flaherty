@@ -180,21 +180,22 @@ white and ink from per-frame brightness data, with hysteresis, so they never fli
   first: exact on 94-100% of wheel steps, 97-98% of trackpad swipe frames, ~91% of touch-flick frames, exact at rest
   always, no long tasks.
 
-- 00:38 Interaction checks (`tools/qa/interact.mjs`): all pass. Rotation exposed a real fault, fixed (f6d018bc): turning a
+- 00:40 Interaction checks (`tools/qa/interact.mjs`): all pass. Rotation exposed a real fault, fixed (f6d018bc): turning a
   phone mid-film kept the pixel offset and so jumped chapters; the player now keeps the same point of the film and
   asks for frames again after the worker restarts. Frame-exact recording of the homepage scroll
   (`tools/qa/record.mjs`, virtual clock for CSS animations and the loop).
-- 00:45 Preview (Vercel ran the full build and prerender in 17 s). Temporary automation bypass created for QA, then
-  revoked (the project has no bypass entries again; the preview answers 302 to the Vercel sign-in). On the preview:
-  every page 200, /nope 404, /study, /study/ and /study.html 200 and untouched, the three old addresses 301, cache
-  headers as set; matrix at 1440, 1745, phone and reduced motion with no errors (the only console line is Chrome
-  reporting the 404 status of the 404 page itself); interaction checks all pass.
-- 00:50 Film over the real network: this Mac's Wi-Fi gave 10-22 Mbit/s, and a fast first scroll outran the download
+- 00:41 Preview (Vercel ran the full build and prerender in 17 s). Temporary automation bypass created for QA. On the
+  preview: every page 200, /nope 404, /study, /study/ and /study.html 200 and untouched, the three old addresses 301,
+  cache headers as set; matrix at 1440, 1745, phone and reduced motion with no errors (the only console line is
+  Chrome reporting the 404 status of the 404 page itself).
+- 00:59 Film over the real network: this Mac's Wi-Fi gave 10-22 Mbit/s, and a fast first scroll outran the download
   (worst miss up to 491 frames). The loader now fetches the frames right around the reader, then a coarse layer
   across the whole film with downloads reserved for it, then the window ahead at the scroll's stride, and coarse
   frames stand in until the exact one arrives (236de2d0, 1534472c). Worst miss on the preview now about 40-50
   frames on a cold fast scroll; exact at rest always; fast-connection results unchanged.
-- 01:05 Email to ROF with the preview link, the ten default questions, six images and a 36 s scroll recording.
+- 01:02 Interaction checks on the preview (1534472c): all pass. Bypass revoked: the project has no bypass entries
+  again and the preview answers 302 to the Vercel sign-in. Email to ROF with the preview link, the ten default
+  questions, six images and a 36 s scroll recording.
 
 ## How to check the build
 
