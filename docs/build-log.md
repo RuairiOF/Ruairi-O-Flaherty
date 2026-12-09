@@ -260,6 +260,20 @@ white and ink from per-frame brightness data, with hysteresis, so they never fli
   a rounded ring of two skins 16 mm apart tied by one continuous wave, 24 layers of 1.5 mm to 36 mm, matching
   the 24 layers and 35.7 mm his metrology viewer measured. The vase stays as the illustrative spiral. Second matrix
   run on the loupe fix: 135 loads across 9 viewports and 15 routes, max CLS 0.0003, max LCP 880 ms, no problems.
+- 03:00 Each toolpath piece now fills the sheet (the wall sat low under the vase's headroom) and the view eases
+  between them; the height dimension keeps its room on the right; the bed fade stays inside the canvas; phones get
+  a 5:4 sheet (99a9dc35). The photo flight cleans up on a skipped or timed-out transition too.
+- 03:05 Final QA. Interaction checks 17 of 17 with a clean console (twice). One earlier run logged a route
+  transition timing out in its DOM update, once (cause not found); it did not come back in two more
+  full runs or five rounds of the same navigations, and every check passed in that run.
+  Chrome also warns that the font preload went unused when a second full page load in the same tab gets the font
+  from its memory cache; first loads are clean and visitors move between pages client-side, so the preload stays.
+  Final matrix on this build: 135 loads, max CLS 0.0003, median LCP 20 ms, max LCP 900 ms, no problems.
+- 03:20 The full-page shots at 1745x859 caught two WebGL warnings on /projects once: the rinse and the closing
+  water sized their wave grids from the box's aspect, so a box squeezed to a sliver (as during a full-page capture)
+  asked for a texture taller than the GPU allows. Both grids are now bounded (prints at most 320 cells along the
+  long side, the closing water at most four times as tall as wide); squeezing either box to 1-2 px wide now logs
+  nothing, and normal boxes get exactly the grid they had.
 
 ## How to check the build
 

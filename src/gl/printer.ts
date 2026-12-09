@@ -279,13 +279,17 @@ class Printer {
       c.height = Math.max(c.height, h)
     }
 
-    // The rinse water: a grid of about one cell per three CSS pixels, stepped twice a frame.
+    // The rinse water: a grid of about one cell per three CSS pixels, at least 64 cells across the short side and
+    // never more than 320 along the long one (so an odd box can never ask for a texture the GPU refuses), stepped
+    // twice a frame.
     const waves = f.waves && (f.wave ?? 0) > 0 ? f.waves : null
     if (waves) {
-      const simW = Math.max(96, Math.min(320, Math.round(box.width / 3)))
+      const long = Math.max(box.width, box.height)
+      const short = Math.min(box.width, box.height)
+      const k = Math.min(Math.max(1 / 3, 64 / short), 320 / long)
       waves.size(
-        simW,
-        Math.max(64, Math.round((simW * box.height) / box.width))
+        Math.max(1, Math.round(box.width * k)),
+        Math.max(1, Math.round(box.height * k))
       )
       waves.step(f.drops ?? [], box.width / box.height, 2, 0.985)
     }

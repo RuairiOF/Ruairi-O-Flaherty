@@ -201,7 +201,9 @@ export class Water {
     this.cssW = w
     this.cssH = h
     const simW = Math.max(160, Math.min(400, Math.round(w / 4)))
-    this.waves.size(simW, Math.max(90, Math.round((simW * h) / w)))
+    // At most four times as tall as wide in cells, so a collapsed box can never ask for a texture the GPU refuses.
+    const simH = Math.min(simW * 4, Math.round((simW * h) / w))
+    this.waves.size(simW, Math.max(90, simH))
     this.lastFrame = null
   }
 
