@@ -748,6 +748,55 @@ html:active-view-transition .plotter {
   animation-timing-function: var(--ease-io);
 }
 
+/* A photo flies from the grid into the viewer and back (Gallery.tsx) while the page fades under it. Nothing else
+   is lifted out of the page for it, so the navbar stays under the viewer. */
+html.vt-photo .nav,
+html.vt-photo .plotter {
+  view-transition-name: none;
+}
+
+html.vt-photo .plotter {
+  display: none;
+}
+
+html.vt-photo .lightbox[open],
+html.vt-photo .lightbox__img {
+  animation: none;
+}
+
+html.vt-photo::view-transition-old(root) {
+  animation: vt-fade-out 440ms var(--ease-io) both;
+}
+
+html.vt-photo::view-transition-new(root) {
+  animation: vt-fade-in 440ms var(--ease-io) both;
+}
+
+::view-transition-group(photo) {
+  animation-duration: 480ms;
+  animation-timing-function: var(--ease-io);
+}
+
+::view-transition-old(photo),
+::view-transition-new(photo) {
+  height: 100%;
+  object-fit: cover;
+  animation-duration: 480ms;
+  animation-timing-function: var(--ease-io);
+}
+
+@keyframes vt-fade-in {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes vt-fade-out {
+  to {
+    opacity: 0;
+  }
+}
+
 @keyframes plot-in {
   from {
     clip-path: inset(0 0 100% 0);
