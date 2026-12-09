@@ -137,7 +137,15 @@ export function Toolpath() {
   const [shown, setShown] = useState(path.cum.length)
   const read = readout(path, Math.min(shown, path.cum.length))
   const canvas = useRef<HTMLCanvasElement>(null)
-  const state = useRef({ yaw: -0.6, dragging: false, lastX: 0, len: Infinity, manual: false, dirty: true, right: 0 })
+  const state = useRef({
+    yaw: -0.6,
+    dragging: false,
+    lastX: 0,
+    len: Infinity,
+    manual: false,
+    dirty: true,
+    right: 0,
+  })
 
   // Print, turn and draw while on screen. A new piece starts printing from the bed.
   useEffect(() => {
@@ -300,8 +308,9 @@ export function Toolpath() {
         </div>
       </div>
       <figcaption className="toolpath__cap t-small">
-        Like the pieces I printed at SRLK: a vase as one continuous spiral, and a double-skin wall with a zigzag tying the
-        skins together. Drag to turn the piece, or scrub through its layers.
+        Like the pieces I printed at SRLK: a vase as one continuous spiral, and
+        a double-skin wall with a zigzag tying the skins together. Drag to turn
+        the piece, or scrub through its layers.
       </figcaption>
     </figure>
   )
@@ -392,7 +401,11 @@ function draw(
   for (let l = 0; l < count; l++) {
     const from = path.layers[l]
     const current = l === count - 1
-    const to = current ? n : l + 1 < path.layers.length ? path.layers[l + 1] + 1 : pts.length / 3
+    const to = current
+      ? n
+      : l + 1 < path.layers.length
+        ? path.layers[l + 1] + 1
+        : pts.length / 3
     ctx.strokeStyle = current
       ? `rgba(${COBALT}, 1)`
       : `rgba(${INK}, ${(0.14 + 0.52 * (l / Math.max(1, count - 2))).toFixed(3)})`

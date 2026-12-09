@@ -460,11 +460,7 @@ export default function Home() {
             tabIndex={-1}
             disablePictureInPicture
           />
-          <canvas
-            ref={water}
-            className="film__water"
-            aria-hidden="true"
-          />
+          <canvas ref={water} className="film__water" aria-hidden="true" />
           <div className="film__shade" aria-hidden="true" />
 
           <div
@@ -841,7 +837,8 @@ function ProjectsChapter({
         if (hit) {
           let gap = 44
           points.forEach((o, j) => {
-            if (j !== k) gap = Math.min(gap, Math.hypot(o.x - top.x, o.y - top.y))
+            if (j !== k)
+              gap = Math.min(gap, Math.hypot(o.x - top.x, o.y - top.y))
           })
           const r = Math.max(8, Math.min(22, gap / 2))
           hit.style.width = hit.style.height = `${(r * 2).toFixed(1)}px`
@@ -864,12 +861,7 @@ function ProjectsChapter({
       data-callouts="off"
       data-hot={hot === null ? undefined : ''}
     >
-      <svg
-        ref={svg}
-        className="callouts"
-        aria-hidden="true"
-        focusable="false"
-      >
+      <svg ref={svg} className="callouts" aria-hidden="true" focusable="false">
         {projects.map((p, i) => (
           <g
             key={p.slug}

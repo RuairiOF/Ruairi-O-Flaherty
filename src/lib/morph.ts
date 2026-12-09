@@ -22,12 +22,10 @@ export function morph(name: string, from: Element | null | undefined): void {
 export function clearMorph(): void {
   pending = null
   if (typeof document === 'undefined') return
-  document
-    .querySelectorAll<HTMLElement>('[data-morph]')
-    .forEach(el => {
-      el.style.removeProperty('view-transition-name')
-      el.style.removeProperty('view-transition-class')
-    })
+  document.querySelectorAll<HTMLElement>('[data-morph]').forEach(el => {
+    el.style.removeProperty('view-transition-name')
+    el.style.removeProperty('view-transition-class')
+  })
 }
 
 /** Every link click starts by forgetting the last followed picture (the link's own handler may then set one). */

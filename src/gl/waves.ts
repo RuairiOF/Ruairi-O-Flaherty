@@ -148,8 +148,19 @@ export class Wake {
   private last: { x: number; y: number; t: number } | null = null
 
   constructor(
-    private push: (x: number, y: number, radius: number, strength: number) => void,
-    private opts: { radius: number; touch: number; base: number; gain: number; max: number }
+    private push: (
+      x: number,
+      y: number,
+      radius: number,
+      strength: number
+    ) => void,
+    private opts: {
+      radius: number
+      touch: number
+      base: number
+      gain: number
+      max: number
+    }
   ) {}
 
   move(x: number, y: number, aspect: number, force = 1): void {

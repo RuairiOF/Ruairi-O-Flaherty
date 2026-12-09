@@ -25,8 +25,7 @@ export function startSmooth(): void {
     anchors: false,
     stopInertiaOnNavigate: true,
     // Anything that scrolls on its own (a menu, a lightbox) keeps native scrolling.
-    prevent: node =>
-      !!node.closest?.('[data-lenis-prevent], .menu, .lightbox'),
+    prevent: node => !!node.closest?.('[data-lenis-prevent], .menu, .lightbox'),
   })
   if (stops > 0) lenis.stop()
   off = onTick(time => lenis?.raf(time), ORDER.scroll)

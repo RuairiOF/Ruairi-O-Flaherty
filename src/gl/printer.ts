@@ -283,7 +283,10 @@ class Printer {
     const waves = f.waves && (f.wave ?? 0) > 0 ? f.waves : null
     if (waves) {
       const simW = Math.max(96, Math.min(320, Math.round(box.width / 3)))
-      waves.size(simW, Math.max(64, Math.round((simW * box.height) / box.width)))
+      waves.size(
+        simW,
+        Math.max(64, Math.round((simW * box.height) / box.width))
+      )
       waves.step(f.drops ?? [], box.width / box.height, 2, 0.985)
     }
 
@@ -300,11 +303,7 @@ class Printer {
     gl.uniform1i(u.uImg, 0)
     gl.uniform1i(u.uSim, 1)
     gl.uniform1f(u.uWave, waves ? (f.wave ?? 0) : 0)
-    gl.uniform2f(
-      u.uSimTexel,
-      waves ? 1 / waves.w : 0,
-      waves ? 1 / waves.h : 0
-    )
+    gl.uniform2f(u.uSimTexel, waves ? 1 / waves.w : 0, waves ? 1 / waves.h : 0)
     gl.uniform1f(u.uP, f.p)
     gl.uniform1f(u.uMode, f.mode)
     gl.uniform3f(u.uStart, f.start[0], f.start[1], f.start[2])
