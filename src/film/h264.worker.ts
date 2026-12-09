@@ -89,6 +89,13 @@ const DECODERS = 2
 const COVER = 2
 /** Seconds a request takes before its first byte, on top of the transfer. */
 const LATENCY = 0.06
+/** How long the glide's end must hold still before the group it lands in may stop other downloads: longer than a
+ *  pause between wheel notches, which would otherwise stop and restart downloads on every notch. */
+const REST_MS = 300
+/** A whole group is fetched for a moving reader only if it can be in within this share of the time before the
+ *  reader has gone through it: the reader's speed changes with every notch, and a group the reader passes before
+ *  its download ends is a download wasted. */
+const SPARE = 0.6
 
 /** Scroll position, in screen heights from the top of the film, where each frame first shows (frame48 rounds the
  *  master frame, so frame j shows from master frame (j - 0.5) / 2). The last entry, past the last frame, is never
@@ -119,6 +126,8 @@ let u = 0
 let speed = 0
 let target = 0
 let settled = true
+/** When the glide's end last came to a stop. */
+let settledAt = 0
 let lo = 0
 let hi = -1
 /** Only every stride-th frame is made into a picture: 1, or a power of two when the film runs past the reader
@@ -232,8 +241,8 @@ function plan(): { k: number; keyOnly: boolean } | null {
   const rate = bw || 6e6
   let pending = 0
   for (const c of chunks) if (c.loading) pending += c.until - c.got
-  // At rest, or at the end of a glide that no new input is moving on: the group it lands in, whole.
-  if (!speed || settled) {
+  // At rest, or at the end of a glide that no new input has moved on for a while: the group it lands in, whole.
+  if (resting()) {
     const kt = chunkOf(target)
     if (available(chunks[kt])) return { k: kt, keyOnly: false }
   }
@@ -243,9 +252,9 @@ function plan(): { k: number; keyOnly: boolean } | null {
     if (!speed) return { k, keyOnly: false }
     // Groups behind a moving reader wait until it stops.
     if (ahead(k) < 0) break
-    // The whole group if it can be in before the reader has gone through it, else its key frame if that can.
+    // The whole group if it can be in well before the reader has gone through it, else its key frame if that can.
     const time = leaves(k)
-    if ((pending + c.size - c.got) / rate + LATENCY < time)
+    if ((pending + c.size - c.got) / rate + LATENCY < time * SPARE)
       return { k, keyOnly: false }
     if (c.got < c.key && (pending + c.key - c.got) / rate + LATENCY < time)
       return { k, keyOnly: true }
@@ -253,9 +262,32 @@ function plan(): { k: number; keyOnly: boolean } | null {
   return null
 }
 
-/** The groups a download should never be stopped for: the reader's, and where it comes to rest. */
+/** At rest, or the glide's end has held still for longer than a pause between notches. */
+function resting(): boolean {
+  return !speed || (settled && performance.now() - settledAt > REST_MS)
+}
+
+/** The groups a download is never stopped for, and that can stop others: the reader's, and where it rests. */
 function vital(k: number): boolean {
-  return k === chunkOf(focus) || ((!speed || settled) && k === chunkOf(target))
+  return k === chunkOf(focus) || (resting() && k === chunkOf(target))
+}
+
+/** Whether the download of group v stops for a download of group `next`. One that has become useless stops on its
+ *  own account: its group is behind a reader moving away from it. Otherwise only a vital group stops one, and only
+ *  one at least two groups from both the reader and where it lands (a key frame alone, which is small, three).
+ *  Stopping a download that is still wanted throws away what is in flight: on a connection slower than the reader,
+ *  downloads near it stopped one another until none finished. */
+function givesWay(v: number, next: number): boolean {
+  if (vital(v)) return false
+  const near = Math.min(
+    Math.abs(v - chunkOf(focus)),
+    Math.abs(v - chunkOf(target))
+  )
+  if (near <= 1) return false
+  if (speed && ahead(v) < 0) return true
+  if (!vital(next)) return false
+  const c = chunks[v]
+  return c.until < c.size ? near > 2 : true
 }
 
 /** How much a group is worth fetching now, in the order of `order()`: higher first. */
@@ -314,20 +346,20 @@ async function load(k: number, keyOnly: boolean) {
 
 function pump() {
   let next = plan()
-  // A download gives way to one worth more: the reader's group, where it comes to rest, or a group nearer it.
+  // With every download slot busy, the least useful download that gives way (see givesWay) stops for this one.
   if (next && fetching >= MAX_FETCHES) {
-    let worst = -1
+    const nk = next.k
+    let victim = -1
     chunks.forEach((c, k) => {
       if (
         c.loading &&
         c.abort &&
-        !vital(k) &&
-        (worst < 0 || worth(k) < worth(worst))
+        givesWay(k, nk) &&
+        (victim < 0 || worth(k) < worth(victim))
       )
-        worst = k
+        victim = k
     })
-    if (worst >= 0 && (vital(next.k) || worth(next.k) > worth(worst) + 1))
-      chunks[worst].abort?.abort()
+    if (victim >= 0) chunks[victim].abort?.abort()
   }
   while (fetching < MAX_FETCHES && next) {
     const { k, keyOnly } = next
@@ -577,6 +609,11 @@ ctx.onmessage = (e: MessageEvent<ToH264>) => {
     u = m.u
     speed = m.speed
     target = Math.max(0, Math.min(N - 1, m.target))
+    if (m.settled && !settled) {
+      settledAt = performance.now()
+      // Look again once the glide's end has held still long enough to count as rest.
+      setTimeout(() => chunks.length && pump(), REST_MS + 20)
+    }
     settled = m.settled
     lo = Math.max(0, m.lo)
     hi = Math.min(N - 1, m.hi)

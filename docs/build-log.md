@@ -189,11 +189,14 @@ white and ink from per-frame brightness data, with hysteresis, so they never fli
 - Main delivery, H.264 (`tools/film/encode_film.py`): x264 veryslow, CRF 21 (`w1920`) and 20 (`w1280`, `p544`), the
   same settings across the whole film; closed groups of 32 frames, one file per group
   (`public/film/<cut>/h264-<hash>/<profile>/NNN.bin`, listed in `src/content/film-h264.json`). A chroma QP offset of
-  -3 and a lower CRF over the blueprint drawing were tried and left out (see the log, 14:05). A worker (`src/film/h264.worker.ts`) fetches the groups in the order the reader will
-  reach them (timed through the pacing table), fetches key frames alone (range requests) for groups the reader will
-  only pass, decodes with WebCodecs (hardware where there is one) and hands bitmaps over; above 480 frames a second it
-  decodes every second (fourth...) frame, never in the group the reader lands in. The player keeps a window of decoded
-  frames around the reader and draws only in the shared tick.
+  -3 and a lower CRF over the blueprint drawing were tried and left out (see the log, 14:05). A worker
+  (`src/film/h264.worker.ts`) fetches the groups in the order the reader will reach them (timed through the pacing
+  table), fetches key frames alone (range requests) for groups the reader will only pass, decodes with WebCodecs
+  (hardware where there is one) and hands bitmaps over; above 480 frames a second it decodes every second
+  (fourth...) frame, never in the group the reader lands in. A download is stopped only when it has become useless
+  (behind a reader moving away from it), or for the reader's own group or, after 300 ms at rest, the group it lands
+  in (see the log, 15:05). The player keeps a window of decoded frames around the reader and draws only in the shared
+  tick.
 - Fallback: AVIF per frame (`tools/film/export_film.py`, q52/q52/q56) where WebCodecs H.264 is missing or fails. No
   loader screen either way: the first frame is an `<img>` poster preloaded in the HTML.
 - Pacing from `film_v12.json` (`motion_px_per_frame`, `change_per_frame`): scroll per frame proportional to visual
@@ -358,6 +361,25 @@ white and ink from per-frame brightness data, with hysteresis, so they never fli
   stall shows only on a first visit (later runs of the old build had the shaders cached) and is gone.
 - 14:35 QA matrix: 135 page loads (9 viewports, 15 routes), no problems, max CLS 0.0003, median LCP 20 ms, max LCP
   996 ms. Interaction checks 17 of 17 with a clean console. ESLint, Prettier and tsc clean.
+- 14:50 Shipped dbed8e70: `site-v2` pushed, Vercel built the same bundles as the checked build (index-c14629af,
+  style-5d6c8fae, vendor-7d19331b, h264.worker-63de7c8d), `main` fast-forwarded f2f27b02..dbed8e70. On www: the 14
+  routes 200, /nope 404, /study, /study/ and /study.html unchanged byte for byte, the three old addresses 301, the bare
+  domain 308, film chunks and frames immutable, `data.json` and `luma.bin` one hour, range requests 206.
+- 15:05 The probe on production, over this Mac's Wi-Fi (about 20 Mbit/s in all, 3-8 Mbit/s on one connection), got
+  13% exact on a steady wheel at 1745x859, up to 700 frames behind; phones were fine (99%). A request log
+  (`tools/qa/netlog.mjs`, new) showed the worker stopping its own downloads: from 9.9 s to 14.6 s of a 15 s scroll
+  not one finished. The group the glide lands in counted as landed 150 ms after
+  each notch and stopped another download, and the next notch stopped it in turn; and a whole group was started
+  whenever the estimate said it would only just arrive in time, then dropped when the reader passed it. Locally at
+  10 Mbit/s with 60 ms latency: 53 of 82 downloads stopped, 7.6 MB in 19 s. Fixed: a download stops only when it is
+  useless (behind a reader moving away from it), or for the reader's own group or, after 300 ms at rest, the group
+  it lands in, and then only if it is at least two groups from both; the landing group is fetched whole only after
+  300 ms at rest; a whole group for a moving reader must fit in 60% of the time before the reader leaves it. Same
+  scroll after: at 10 Mbit/s 3 of 43 stopped, 19.3 MB, worst 48 frames off (was 121); at 20 Mbit/s none stopped, 73%
+  exact (was 63%), worst 16 (was 39). Probe at 50 Mbit/s unchanged (steady wheel, trackpad and upwards 100% at all
+  three desktop sizes, fast spin 96-100%, phone flicks 98-100% and never more than one frame off in three repeats);
+  at 20 Mbit/s steady wheel 62% exact with the worst 16 frames off (was 43), fast spin worst 31 (was 125), exact the
+  moment the scroll stops. Interaction checks 17 of 17.
 
 ## How to check the build
 
@@ -368,6 +390,9 @@ white and ink from per-frame brightness data, with hysteresis, so they never fli
 - Headless Chromium needs `--use-angle=metal --enable-gpu --ignore-gpu-blocklist`; the homepage never reaches
   networkidle (frames keep streaming), so wait for `load`.
 - `window.__film.probe` holds the frame-accuracy probe (wanted vs drawn frame per tick, long tasks).
+- `QA_THROTTLE_MBPS=20 node tools/qa/probe.mjs <url> [WxH@dpr ...]` measures the film's frame accuracy from a cold
+  cache; `tools/qa/netlog.mjs <url>` lists every film download (and any stopped) on a real or throttled line, which
+  is the check that matters on production; `tools/qa/trace.mjs` takes Chrome traces of every page.
 
 ## A new cut of the film
 
@@ -388,5 +413,6 @@ homepage-film venv (`~/Projects/homepage-film/.venv/bin/python`):
 - Wait for ROF's answers to the ten questions in the email (font, AI page, October video, degree wording, SRLK
   wording, film feel, EirPost wording, closing, adding projects, photos incl. Cashew source and SRLK photos).
 - `main` follows `site-v2` by fast-forward only, after the checks in "How to check the build" pass.
-- Slow lines: a fast spin at about 20 Mbit/s outruns the download (see 14:13). Smaller frames first are ruled out
-  (ROF); what is left is spending idle time on key frames further ahead.
+- Slow lines: below about 10 Mbit/s a steady wheel on desktop stays within a group (32 frames) at best, because whole
+  1080p groups cannot keep up (see 15:05). Smaller frames first are ruled out (ROF); what is left is spending idle
+  time on key frames further ahead.
