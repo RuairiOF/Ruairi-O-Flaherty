@@ -4,6 +4,7 @@ import { roles, studies } from '../content/experience'
 import { PageHead } from '../components/PageHead'
 import { Img } from '../components/Img'
 import { Print } from '../components/Print'
+import { Toolpath } from '../components/Toolpath'
 import { Closing } from '../components/Closing'
 import { ArrowRight } from '../components/Icons'
 import { Crosshair } from '../components/Marks'
@@ -61,6 +62,8 @@ export default function Experience() {
             )}
           </aside>
         </div>
+
+        <Toolpath />
 
         {srlk.photos && (
           <div className="feature__photos">

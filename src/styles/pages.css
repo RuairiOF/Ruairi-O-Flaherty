@@ -806,6 +806,134 @@ html.lightbox-open {
   margin-bottom: 24px;
 }
 
+/* The toolpath viewer under the placement: the piece on paper, the readouts and scrubber beside it. */
+.toolpath {
+  margin-top: clamp(48px, 6vw, 88px);
+  border-top: 1px solid var(--ink);
+}
+
+.toolpath__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px 24px;
+  padding: 18px 0 14px;
+  border-bottom: 1px solid var(--rule);
+}
+
+.toolpath__pick {
+  display: flex;
+  gap: 24px;
+}
+
+.toolpath__btn {
+  position: relative;
+  padding: 6px 0;
+  color: var(--ink-2);
+  font-weight: 600;
+  transition: color var(--t-fast) linear;
+}
+
+.toolpath__btn::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 1px;
+  background: currentColor;
+  transform: scaleX(0);
+  transform-origin: 0 50%;
+  transition: transform var(--t-base) var(--ease-io);
+}
+
+.toolpath__btn[aria-pressed='true'] {
+  color: var(--ink);
+}
+
+.toolpath__btn[aria-pressed='true']::after,
+.toolpath__btn:hover::after {
+  transform: none;
+}
+
+.toolpath__body {
+  display: grid;
+  grid-template-columns: minmax(0, 8fr) minmax(0, 4fr);
+  column-gap: var(--gap);
+  align-items: end;
+}
+
+.toolpath__canvas {
+  display: block;
+  width: 100%;
+  height: clamp(320px, 62vh, 600px);
+  cursor: grab;
+  touch-action: pan-y;
+}
+
+.toolpath__canvas:active {
+  cursor: grabbing;
+}
+
+.toolpath__side {
+  padding-bottom: 24px;
+}
+
+.toolpath__read {
+  font-size: var(--fs-ui);
+}
+
+.toolpath__read > div {
+  display: grid;
+  grid-template-columns: minmax(96px, 40%) minmax(0, 1fr);
+  gap: 16px;
+  padding: 12px 0;
+  border-top: 1px solid var(--rule);
+}
+
+.toolpath__read > div:last-child {
+  border-bottom: 1px solid var(--rule);
+}
+
+.toolpath__read dt {
+  color: var(--ink-3);
+  font-weight: 500;
+}
+
+.toolpath__read dd {
+  font-weight: 600;
+}
+
+.toolpath__scrub {
+  display: grid;
+  gap: 8px;
+  margin-top: 20px;
+  color: var(--ink-3);
+}
+
+.toolpath__scrub input {
+  width: 100%;
+  accent-color: var(--cobalt);
+}
+
+.toolpath__cap {
+  max-width: 62ch;
+  padding-top: 12px;
+  color: var(--ink-3);
+}
+
+@media (max-width: 900px) {
+  .toolpath__body {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .toolpath__canvas {
+    height: auto;
+    aspect-ratio: 1 / 1;
+  }
+}
+
 .feature__photos {
   display: grid;
   grid-template-columns: repeat(12, minmax(0, 1fr));
