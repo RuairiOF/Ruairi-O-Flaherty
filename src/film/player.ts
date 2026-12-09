@@ -111,6 +111,10 @@ export class FilmPlayer {
   private lastFocus = -1
   private dir = 1
   private velocity = 0
+  /** Frames and pixels moved on the last tick that moved: the size of a wheel notch. */
+  private jump = 0
+  private jumpPx = 0
+  private movedY = 0
   private hasFrame = false
   private videoShown = false
   private videoReady = false
@@ -421,9 +425,12 @@ export class FilmPlayer {
         const d = index - this.wanted
         this.dir = d >= 0 ? 1 : -1
         this.velocity = this.velocity * 0.6 + Math.abs(d) * 0.4
+        this.jump = Math.abs(d)
+        this.jumpPx = y - this.movedY
       }
       this.wanted = index
-      this.request(index)
+      this.movedY = y
+      this.request(index, y)
     } else {
       this.velocity *= 0.85
     }
@@ -453,7 +460,7 @@ export class FilmPlayer {
       p.firstExactAt = performance.now()
   }
 
-  private request(index: number) {
+  private request(index: number, y: number) {
     if (!this.worker) return
     if (this.lastFocus < 0 || Math.abs(index - this.lastFocus) >= 6) {
       this.lastFocus = index
@@ -471,6 +478,13 @@ export class FilmPlayer {
       if (i >= 0 && i <= LAST && !this.bitmaps.has(i)) list.push(i)
     }
     push(index)
+    // A mouse wheel moves in even notches of scroll, so the frames one, two and three notches on come first
+    // (worked out through the pacing, which gives each notch a different number of frames).
+    if (this.jump > 2)
+      for (let n = 1; n <= 3; n++) {
+        const u = (y + this.jumpPx * n - this.top) / this.unitPx
+        push(frame48(masterAt(Math.max(0, Math.min(u, UNITS)))))
+      }
     for (let k = 1; k <= ahead; k++) {
       if (k % stride === 0 || k <= 2) push(index + this.dir * k)
       if (k <= 4) push(index - this.dir * k)
