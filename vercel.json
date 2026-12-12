@@ -14,6 +14,21 @@
       "source": "/projects/laserlane",
       "destination": "/projects",
       "statusCode": 301
+    },
+    {
+      "source": "/mfg",
+      "destination": "/mfg/",
+      "statusCode": 308
+    }
+  ],
+  "rewrites": [
+    {
+      "source": "/mfg/",
+      "destination": "https://ruairis-mac-mini-3.tailc4b3ed.ts.net:10000/"
+    },
+    {
+      "source": "/mfg/:path*",
+      "destination": "https://ruairis-mac-mini-3.tailc4b3ed.ts.net:10000/:path*"
     }
   ],
   "headers": [
