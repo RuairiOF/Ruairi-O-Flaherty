@@ -19,6 +19,11 @@
       "source": "/mfg",
       "destination": "/mfg/",
       "statusCode": 308
+    },
+    {
+      "source": "/robotics",
+      "destination": "/robotics/",
+      "statusCode": 308
     }
   ],
   "rewrites": [
@@ -29,6 +34,14 @@
     {
       "source": "/mfg/:path*",
       "destination": "https://ruairis-mac-mini-3.tailc4b3ed.ts.net:10000/:path*"
+    },
+    {
+      "source": "/robotics/",
+      "destination": "https://ruairis-mac-mini-3.tailc4b3ed.ts.net:10000/robotics/"
+    },
+    {
+      "source": "/robotics/:path*",
+      "destination": "https://ruairis-mac-mini-3.tailc4b3ed.ts.net:10000/robotics/:path*"
     }
   ],
   "headers": [
