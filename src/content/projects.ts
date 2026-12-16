@@ -9,6 +9,11 @@ const gallery = (file: string, alt: string) => ({
   alt,
 })
 
+const sheet = (n: string, alt: string) => ({
+  src: `/images/photos/dcg/sheet-${n}.webp`,
+  alt: `DCG portfolio, sheet ${Number(n)}: ${alt}`,
+})
+
 export const projects: Project[] = [
   {
     slug: 'rofs-3d',
@@ -194,6 +199,87 @@ export const projects: Project[] = [
       },
     ],
     keywords: ['Raspberry Pi', 'sleep tracking', 'audio processing'],
+  },
+  {
+    slug: 'dcg-alarm-clock',
+    title: 'ACWA alarm clock',
+    summary:
+      'A desk alarm clock designed in SolidWorks for my Leaving Cert DCG project, on an ocean theme.',
+    kind: 'Leaving Cert DCG project',
+    art: {
+      src: '/images/art/dcg.webp',
+      alt: 'Cyanotype of a round desk clock on two short legs beside a dive mask and rising air bubbles',
+    },
+    facts: [
+      {
+        label: 'Subject',
+        value: 'Design and Communication Graphics, Leaving Cert 2023',
+      },
+      { label: 'Tools', value: 'SolidWorks and hand sketching' },
+      { label: 'Size', value: 'Twelve A3 sheets' },
+      { label: 'Grade', value: 'H1 in the subject' },
+    ],
+    body: [
+      'The 2023 DCG student assignment was an alarm clock. I started by measuring and modelling an existing one, the Gingko Edge Light clock, in SolidWorks, and worked through how each part was built: revolves, a helix for the thread, a circular pattern for the buttons, an oblique cut for the slanted top.',
+      'For my own design I took ocean exploration as the theme. The sheets go from a mood board through sketches of a diving bell, a scuba mask, a wetsuit and a turtle shell, to the shapes, textures and colours that came out of them.',
+      'The final design, ACWA, is a round desk clock 145 mm across standing on two angled legs, with the battery and movement held in a rear pocket. It ends in a full set of working drawings, a section, detail views and rendered views.',
+    ],
+    links: [
+      {
+        label: 'Full portfolio, 300 dpi PDF (19 MB)',
+        href: '/files/dcg-alarm-clock-portfolio-2023.pdf',
+      },
+    ],
+    photosTitle: 'Portfolio sheets',
+    photos: [
+      sheet(
+        '01',
+        'Cover sheet with diving photos and a render of the finished clock'
+      ),
+      sheet(
+        '02',
+        'Primary research: photos and notes on existing alarm clocks'
+      ),
+      sheet(
+        '03',
+        'Secondary research: analogue against digital, features and colour'
+      ),
+      sheet(
+        '04',
+        'Compare and contrast sheet on the Gingko Edge Light alarm clock'
+      ),
+      sheet(
+        '05',
+        'Hand-drawn study of the Gingko Edge on black card, with the SolidWorks features used'
+      ),
+      sheet(
+        '06',
+        'Working drawings and exploded view of the modelled Gingko Edge'
+      ),
+      sheet('07', 'Exploration of the ocean theme with a mood board'),
+      sheet(
+        '08',
+        'Development sketches: diving bell, scuba mask, wetsuit and turtle shell'
+      ),
+      sheet(
+        '09',
+        'Justification for the chosen solution, from dive mask to clock'
+      ),
+      sheet('10', 'ACWA concept sheet, drawn on blue card'),
+      sheet(
+        '11',
+        'Working drawings, section, details and rendered views of the ACWA clock'
+      ),
+      sheet('12', 'References'),
+    ],
+    related: { label: 'Leaving Certificate', to: '/experience#leaving-cert' },
+    keywords: [
+      'DCG',
+      'Design and Communication Graphics',
+      'SolidWorks',
+      'Leaving Cert project',
+      'product design',
+    ],
   },
   {
     slug: 'electric-dirt-bike-importing',

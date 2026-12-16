@@ -5,6 +5,7 @@ export const artGround: Record<string, string> = {
   '/images/art/ai.webp': '#0a3174',
   '/images/art/carechoice.webp': '#092c6a',
   '/images/art/cashew.webp': '#0b3276',
+  '/images/art/dcg.webp': '#0a3073',
   '/images/art/dirt-bikes.webp': '#113d82',
   '/images/art/eirpost.webp': '#092e6d',
   '/images/art/institute-of-education.webp': '#0a3175',

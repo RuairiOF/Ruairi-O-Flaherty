@@ -49,6 +49,8 @@ export interface Project {
   links?: LinkOut[]
   diagram?: Diagram
   photos?: Photo[]
+  /** Heading over the photos, if not "Photos". */
+  photosTitle?: string
   /** Where the project is mentioned elsewhere on the site. */
   related?: { label: string; to: string }
   /** Extra words for search engines. */

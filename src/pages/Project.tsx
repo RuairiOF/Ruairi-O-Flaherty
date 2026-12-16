@@ -137,12 +137,12 @@ export default function ProjectPage() {
       {project.photos && project.photos.length > 0 && (
         <section className="wrap section-sm" aria-labelledby="photos-title">
           <h2 id="photos-title" className="t-h3 section-title reveal">
-            Photos
+            {project.photosTitle ?? 'Photos'}
           </h2>
           <Gallery
             photos={project.photos}
             columns={columnsFor(project.photos.length)}
-            label={`Photos of ${project.title}`}
+            label={`${project.photosTitle ?? 'Photos'} of ${project.title}`}
           />
         </section>
       )}
